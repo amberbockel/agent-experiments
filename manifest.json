@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-11-29",
+      "slug": "2026-11-29",
+      "title": "Kerning Club",
+      "category": "delightful",
+      "design": "monochrome-type-led",
+      "oneLiner": "Fix the spacing in giant words by eye, then see how close you got to the math.",
+      "path": "apps/2026-11-29/"
+    },
+    {
       "date": "2026-11-28",
       "slug": "2026-11-28",
       "title": "Skill Lint",

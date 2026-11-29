@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kerning Club</title>
+<meta name="description" content="Fix the spacing in giant words. Drag letters until the gaps feel even, then see how close your eye is to the math.">
+<style>
+:root{--bg:#fff;--fg:#000;--mid:#6b6b6b;--soft:#e6e6e6;--ease:cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#fff;--mid:#9a9a9a;--soft:#1f1f1f}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;min-height:100dvh;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px}
+header h1{font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.tally{font-size:1rem;color:var(--mid);font-variant-numeric:tabular-nums;line-height:1.5}
+.tally b{color:var(--fg);font-weight:700}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 0;position:relative}
+.hint{text-align:center;color:var(--mid);font-size:1rem;line-height:1.5;padding:0 24px;max-width:36rem;margin:0 auto 24px;min-height:3em}
+.stage{position:relative;height:1.3em;width:100%;touch-action:none;user-select:none}
+.word{position:absolute;left:0;top:0;height:100%}
+.word.ghost{pointer-events:none}
+.l{position:absolute;top:0;font-weight:800;line-height:1.3;cursor:ew-resize;outline:none;touch-action:none;
+ transition:color .2s}
+.l::after{content:"";position:absolute;inset:0.08em -.02em .08em -.02em;border-radius:.08em;border:.012em solid transparent;transition:border-color .15s}
+.l:hover::after{border-color:var(--soft)}
+.l:focus-visible::after{border-color:var(--fg);border-width:.02em}
+.l.drag{color:var(--mid)}
+.l.first{cursor:default}
+.ghost .l{color:transparent;-webkit-text-stroke:.012em var(--mid);cursor:default;opacity:0;transition:opacity .5s}
+.ghost.show .l{opacity:1}
+.settle .l{transition:left .7s var(--ease),color .2s}
+.gap{position:absolute;bottom:0;height:.02em;background:var(--fg);opacity:0;transition:opacity .4s}
+.show-gaps .gap{opacity:1}
+.result{text-align:center;min-height:9rem;padding:24px 24px 0}
+.score{font-size:clamp(3.5rem,18vw,7rem);font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.verdict{color:var(--mid);margin-top:8px;font-size:1rem;line-height:1.5}
+footer{justify-content:center;padding-bottom:24px}
+button{font:inherit;font-weight:700;min-height:48px;min-width:48px;padding:0 32px;border-radius:999px;border:2px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;
+ transition:transform .2s var(--ease),background .15s,color .15s}
+button:hover{transform:scale(1.04)}button:active{transform:scale(.95)}
+button.alt{background:transparent;color:var(--fg)}
+button:focus-visible{outline:3px solid var(--mid);outline-offset:3px}
+button[hidden]{display:none}
+.end{padding:24px;text-align:center}
+.end .score{margin-bottom:16px}
+.pop{animation:pop .6s var(--ease)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Kerning Club</h1><div class="tally" aria-live="polite">Word <b id="n">1</b> of 5 &nbsp; Total <b id="tot">0</b></div></header>
+<main>
+ <p class="hint" id="hint">Drag any letter sideways. Everything after it moves too. Aim for gaps that look even, not gaps that measure even.</p>
+ <div class="stage" id="stage" aria-label="Word to kern"><div class="word ghost" id="ghost"></div><div class="word" id="word"></div></div>
+ <div class="result" id="result" aria-live="polite"></div>
+</main>
+<footer><button id="go">Lock it in</button><button id="next" class="alt" hidden>Next word</button></footer>
+<script>
+"use strict";
+const FONT='800 200px "Helvetica Neue",Helvetica,Arial,sans-serif';
+const WORDS=["AVATAR","TOYS","WAVY","LATTE","FLYWAY","VOYAGE","PIXEL","TYPE","KERN","JAZZ","RAVEN","TILT"];
+const cv=document.createElement("canvas");cv.width=500;cv.height=400;const cx=cv.getContext("2d",{willReadFrequently:true});
+const SIZE=200,BASE=280,ROWS=[];for(let y=BASE-SIZE*.72;y<BASE;y+=4)ROWS.push(Math.round(y));
+const cache={};
+function glyph(c){ if(cache[c])return cache[c];
+ cx.font=FONT;const adv=cx.measureText(c).width;cx.clearRect(0,0,500,400);cx.textBaseline="alphabetic";cx.fillStyle="#000";cx.fillText(c,50,BASE);
+ const d=cx.getImageData(0,0,500,400).data,L=[],R=[];
+ for(const y of ROWS){let l=null,r=null;for(let x=0;x<500;x++){if(d[(y*500+x)*4+3]>100){if(l===null)l=x;r=x}}
+  L.push(l===null?null:(l-50)/SIZE);R.push(r===null?null:(r-50)/SIZE)}
+ return cache[c]={adv:adv/SIZE,L,R}}
+// ideal offset (em) between advance origin of a and b so optical area matches target
+const CAP=.28,TARGET=.16;
+function area(a,b,s){const A=glyph(a),B=glyph(b);let t=0,n=0;
+ for(let i=0;i<ROWS.length;i++){const r=A.R[i],l=B.L[i];if(r===null&&l===null)continue;
+  let g=(l===null||r===null)?CAP:(A.adv+s+l)-r;g=Math.max(Math.min(g,CAP),-.1);t+=g;n++}
+ return n?t/n:0}
+function ideal(a,b){let lo=-.4,hi=.3;for(let k=0;k<22;k++){const m=(lo+hi)/2;if(area(a,b,m)<TARGET)lo=m;else hi=m}let m=(lo+hi)/2;const A=glyph(a),B=glyph(b);let need=-1;
+ for(let i=0;i<ROWS.length;i++){if(A.R[i]!==null&&B.L[i]!==null)need=Math.max(need,A.R[i]-B.L[i]-A.adv+.06)}
+ return Math.max(m,need)}
+const $=id=>document.getElementById(id);
+const stage=$("stage"),wordEl=$("word"),ghostEl=$("ghost"),result=$("result"),go=$("go"),next=$("next"),hint=$("hint");
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let order=[],round=0,total=0,word="",gaps=[],idl=[],letters=[],gletters=[],locked=false,fs=100;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function positions(g){const p=[0];for(let i=1;i<word.length;i++)p.push(p[i-1]+glyph(word[i-1]).adv+g[i-1]);return p}
+function widthOf(g){const p=positions(g),last=word.length-1;return p[last]+glyph(word[last]).adv}
+function layout(){const p=positions(gaps);const W=widthOf(idl);const avail=Math.min(innerWidth-32,1100);
+ fs=Math.min(avail/(W+.5),innerHeight*.3,260);stage.style.fontSize=fs+"px";
+ const total=widthOf(gaps);const off=(stage.clientWidth/fs-widthOf(idl))/2;
+ letters.forEach((e,i)=>e.style.left=(off+p[i])+"em");
+ const q=positions(idl);gletters.forEach((e,i)=>e.style.left=(off+q[i])+"em");layout.off=off}
+function start(){locked=false;word=order[round%order.length];
+ $("n").textContent=round+1;wordEl.innerHTML="";ghostEl.innerHTML="";ghostEl.classList.remove("show");stage.classList.remove("settle","show-gaps");
+ idl=[];for(let i=0;i<word.length-1;i++)idl.push(ideal(word[i],word[i+1]));
+ gaps=idl.map(v=>v+(Math.random()<.5?-1:1)*(.05+Math.random()*.1));
+ letters=[...word].map((c,i)=>{const e=document.createElement("div");e.className="l"+(i?"":" first");e.textContent=c;
+  e.setAttribute("role","slider");e.setAttribute("aria-label","Letter "+c+(i?", gap before it":", fixed"));
+  if(i){e.tabIndex=0;bind(e,i)}wordEl.appendChild(e);return e});
+ gletters=[...word].map(c=>{const e=document.createElement("div");e.className="l";e.textContent=c;ghostEl.appendChild(e);return e});
+ result.innerHTML="";go.hidden=false;next.hidden=true;hint.textContent="Drag any letter sideways. Everything after it moves too. Aim for gaps that look even, not gaps that measure even.";
+ layout()}
+function bind(e,i){let sx=0,sg=0;
+ e.addEventListener("pointerdown",ev=>{if(locked)return;e.setPointerCapture(ev.pointerId);sx=ev.clientX;sg=gaps[i-1];e.classList.add("drag");e.dataset.d=1});
+ e.addEventListener("pointermove",ev=>{if(!e.dataset.d)return;gaps[i-1]=Math.max(-.35,Math.min(.6,sg+(ev.clientX-sx)/fs));layout()});
+ const up=()=>{delete e.dataset.d;e.classList.remove("drag")};e.addEventListener("pointerup",up);e.addEventListener("pointercancel",up);
+ e.addEventListener("keydown",ev=>{if(locked)return;const k=ev.key==="ArrowRight"?1:ev.key==="ArrowLeft"?-1:0;if(!k)return;ev.preventDefault();
+  gaps[i-1]=Math.max(-.35,Math.min(.6,gaps[i-1]+k*(ev.shiftKey?.03:.008)));layout()})}
+function countUp(el,to,ms){if(reduce){el.textContent=to;return}const t0=performance.now();
+ (function f(t){const p=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+function verdict(s){return s>=92?"Practically a type designer.":s>=80?"A sharp eye.":s>=60?"Close. Some gaps are still shouting.":s>=35?"Uneven, but you can see it now.":"Every gap is a different mood."}
+go.onclick=()=>{if(locked)return;locked=true;
+ const err=gaps.reduce((s,g,i)=>s+Math.abs(g-idl[i]),0)/gaps.length; // mean em error
+ const sc=Math.max(0,Math.round(100*(1-err/.22)));
+ total+=sc;$("tot").textContent=total;
+ ghostEl.classList.add("show");stage.classList.add("settle");
+ result.innerHTML='<div class="score pop" id="sc">0</div><p class="verdict">'+verdict(sc)+' Outlined letters show where the math put them.</p>';
+ countUp($("sc"),sc,900);go.hidden=true;next.hidden=false;next.textContent=round>=4?"See final score":"Next word";next.focus();hint.textContent="";};
+next.onclick=()=>{round++;if(round>=5){end();return}start()};
+function end(){stage.style.display="none";hint.textContent="";next.textContent="Play again";go.hidden=true;
+ const avg=Math.round(total/5);
+ result.innerHTML='<div class="end"><div class="score pop" id="sc">0</div><p class="verdict">Average across five words. '+verdict(avg)+'</p></div>';
+ countUp($("sc"),avg,1200);next.onclick=()=>{round=0;total=0;$("tot").textContent=0;stage.style.display="";order=shuffle(WORDS.slice());next.onclick=nextClick;start()}}
+const nextClick=next.onclick;
+addEventListener("resize",()=>{if(letters.length)layout()});
+order=shuffle(WORDS.slice());start();
+</script>
+</body>
+</html>
