@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blast Radius</title>
+<meta name="description" content="Decide how much autonomy to give an AI agent. Set what it can touch, watch the blast radius change, and export a policy.">
+<style>
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#14202b; --muted:#5b6b7a; --line:#dde3e9;
+  --teal:#0e7c86; --teal-soft:#d6eef0; --amber:#d98a00; --red:#c8322d; --green:#1f8a54;
+  --risk:var(--green); --shadow:0 1px 2px rgba(20,32,43,.06),0 8px 24px rgba(20,32,43,.06);
+  --r:14px; --sp:8px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0d1319; --panel:#151d26; --ink:#e8eef3; --muted:#92a3b3; --line:#243240;
+  --teal:#4cc3cd; --teal-soft:#12323a; --amber:#f0b03a; --red:#ff6b62; --green:#4cc58a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100dvh;
+  font:16px/1.5 "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 56px}
+header{padding:16px 0 24px;max-width:640px}
+h1{font-size:clamp(2rem,6vw,2.75rem);line-height:1.08;margin:0 0 12px;letter-spacing:-.03em;font-weight:760}
+header p{margin:0;color:var(--muted);font-size:1.0625rem;line-height:1.55}
+.grid{display:grid;gap:24px}
+@media(min-width:900px){.grid{grid-template-columns:1fr 440px;align-items:start}.sticky{position:sticky;top:16px}}
+.panel{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:24px}
+h2{font-size:1.125rem;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0 0 16px;color:var(--muted);font-size:.9375rem}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:transform .15s cubic-bezier(.34,1.56,.64,1),background .15s,border-color .15s}
+.chip:hover{border-color:var(--teal)}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.cap{padding:16px 0;border-top:1px solid var(--line);display:grid;gap:12px}
+.cap:first-of-type{border-top:0;padding-top:0}
+@media(min-width:620px){.cap{grid-template-columns:1fr 292px;align-items:center}}
+.cap b{display:block;font-weight:650}
+.cap small{color:var(--muted);font-size:.875rem;line-height:1.4;display:block}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-radius:12px;padding:3px;gap:2px}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;border-radius:10px;font-size:.8125rem;font-weight:600;color:var(--muted);transition:background .2s,color .2s,transform .2s cubic-bezier(.34,1.56,.64,1)}
+.seg input:checked+span{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(20,32,43,.18)}
+.seg input:active+span{transform:scale(.94)}
+.seg input:focus-visible+span{outline:3px solid var(--teal)}
+.seg input[data-lv="3"]:checked+span{color:var(--red)}
+.guards{display:grid;gap:8px;margin-top:8px}
+.guard{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;transition:background .2s,border-color .2s}
+.guard:hover{border-color:var(--teal)}
+.guard input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--teal);flex:none}
+.guard b{font-weight:650;display:block}.guard small{color:var(--muted);font-size:.875rem}
+.guard:has(input:checked){background:var(--teal-soft);border-color:var(--teal)}
+.slider{margin:16px 0 8px}
+.slider div{display:flex;justify-content:space-between;font-weight:650}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal);margin:0}
+.score{display:flex;align-items:baseline;gap:12px;margin:0 0 4px}
+.score output{font-size:4rem;font-weight:780;letter-spacing:-.04em;line-height:1;color:var(--risk);transition:color .4s}
+.score span{color:var(--muted)}
+.tier{font-weight:700;font-size:1.25rem;margin:0}
+.verdict{margin:8px 0 0;color:var(--muted);max-width:52ch}
+svg{display:block;width:100%;height:auto;max-width:400px;margin:8px auto}
+.ring{fill:none;stroke:var(--line);stroke-width:1}
+.spoke{stroke:var(--line);stroke-width:1}
+.shape{fill:var(--risk);fill-opacity:.2;stroke:var(--risk);stroke-width:2.5;stroke-linejoin:round;transition:fill .4s,stroke .4s}
+.dot{fill:var(--risk);transition:fill .4s}
+.lbl{font-size:11.5px;fill:var(--muted);font-weight:600}
+.lever{margin:16px 0 0;padding:16px;border-radius:12px;background:var(--bg);font-size:.9375rem;line-height:1.5}
+.lever b{font-weight:700}
+.policy{margin-top:24px}
+pre{margin:0 0 16px;padding:16px;border-radius:12px;background:var(--bg);overflow:auto;font:.8125rem/1.65 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+.btn{min-height:48px;padding:0 24px;border-radius:12px;border:0;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+.btn:active{transform:scale(.96)}
+footer{margin-top:32px;color:var(--muted);font-size:.875rem;max-width:64ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Blast Radius</h1>
+  <p>Before an AI agent gets the keys, decide what it can touch and how closely you watch it. Move the dials and see how far a bad day could spread.</p>
+</header>
+
+<div class="grid">
+  <main class="panel" aria-label="Agent permissions">
+    <h2>Start from a setup</h2>
+    <p class="sub">Pick one, then adjust anything.</p>
+    <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+
+    <h2>What can the agent do?</h2>
+    <p class="sub">Off, suggest only, ask me first, or act on its own.</p>
+    <div id="caps"></div>
+
+    <div style="margin-top:32px">
+      <h2>Safety nets</h2>
+      <p class="sub">Each one shrinks the damage of a mistake.</p>
+      <div class="slider">
+        <div><label for="spend">Spending limit per day</label><span id="spendv"></span></div>
+        <input type="range" id="spend" min="0" max="5000" step="50" value="500">
+      </div>
+      <div class="guards" id="guards"></div>
+    </div>
+  </main>
+
+  <aside class="sticky">
+    <section class="panel" aria-live="polite" aria-label="Result">
+      <p class="score"><output id="score">0</output><span>of 100 blast radius</span></p>
+      <p class="tier" id="tier"></p>
+      <p class="verdict" id="verdict"></p>
+      <svg id="radar" viewBox="0 0 400 360" role="img" aria-label="Radar chart of risk by capability"></svg>
+      <p class="lever" id="lever"></p>
+    </section>
+    <section class="panel policy">
+      <h2>Your policy</h2>
+      <p class="sub">Paste this into your agent's system prompt or runbook.</p>
+      <pre id="policy"></pre>
+      <button class="btn" id="copy">Copy policy</button>
+    </section>
+  </aside>
+</div>
+<footer>Scores are a judgment aid, not an audit. Severity and reversibility weights are editable in the source.</footer>
+</div>
+
+<script>
+const LV=["Off","Suggest","Ask me","Auto"], MULT=[0,.08,.3,1];
+const CAPS=[
+ {id:"read",n:"Read inbox and docs",d:"Can see private messages and files",s:2,i:.15,short:"Inbox"},
+ {id:"draft",n:"Draft replies",d:"Writes text but never sends",s:1,i:0,short:"Drafts"},
+ {id:"send",n:"Send email as you",d:"Messages go out under your name",s:3,i:.7,short:"Email"},
+ {id:"pay",n:"Issue refunds and pay bills",d:"Moves real money, up to the daily limit",s:4,i:.6,short:"Money"},
+ {id:"edit",n:"Edit customer records",d:"Changes accounts, plans, and notes",s:3,i:.5,short:"Records"},
+ {id:"del",n:"Delete or archive data",d:"Removes files, tickets, and rows",s:4,i:.8,short:"Deletes"},
+ {id:"ship",n:"Deploy to production",d:"Pushes code live to users",s:5,i:.6,short:"Deploys"},
+ {id:"pub",n:"Post publicly",d:"Replies on social and support channels",s:4,i:.9,short:"Public"}
+];
+const GUARDS=[
+ {id:"audit",n:"Keep an audit log",d:"Every action recorded with its reason",f:.9},
+ {id:"kill",n:"One-click kill switch",d:"Pause the agent from your phone",f:.82},
+ {id:"rate",n:"Rate limit actions",d:"No more than 20 actions an hour",f:.88},
+ {id:"dry",n:"Dry run first",d:"Preview each change before it applies",f:.8}
+];
+const PRESETS={
+ "Inbox helper":{lv:[2,3,1,0,0,0,0,0],g:[1,0,0,0],spend:0},
+ "Support agent":{lv:[3,3,2,2,2,0,0,1],g:[1,1,1,0],spend:300},
+ "Ops autopilot":{lv:[3,3,3,3,3,2,2,2],g:[0,0,0,0],spend:3000}
+};
+const st={lv:CAPS.map(()=>0),g:GUARDS.map(()=>false),spend:500};
+const $=id=>document.getElementById(id);
+const el=(t,a={},h="")=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=h;return e};
+
+CAPS.forEach((c,ci)=>{
+  const row=el("div",{class:"cap"});
+  row.innerHTML=`<div><b>${c.n}</b><small>${c.d}</small></div>`;
+  const seg=el("div",{class:"seg",role:"radiogroup","aria-label":c.n});
+  LV.forEach((l,li)=>{
+    const lab=el("label");
+    lab.innerHTML=`<input type="radio" name="c${ci}" value="${li}" data-lv="${li}" ${li==0?"checked":""}><span>${l}</span>`;
+    lab.firstChild.addEventListener("change",()=>{st.lv[ci]=li;unpreset();render()});
+    seg.appendChild(lab)});
+  row.appendChild(seg);$("caps").appendChild(row)});
+
+GUARDS.forEach((g,gi)=>{
+  const lab=el("label",{class:"guard"});
+  lab.innerHTML=`<input type="checkbox"><span><b>${g.n}</b><small>${g.d}</small></span>`;
+  lab.firstChild.addEventListener("change",e=>{st.g[gi]=e.target.checked;unpreset();render()});
+  $("guards").appendChild(lab)});
+$("spend").addEventListener("input",e=>{st.spend=+e.target.value;unpreset();render()});
+
+Object.keys(PRESETS).forEach(k=>{
+  const b=el("button",{class:"chip","aria-pressed":"false"},k);
+  b.addEventListener("click",()=>{const p=PRESETS[k];st.lv=[...p.lv];st.g=p.g.map(Boolean);st.spend=p.spend;sync();render();
+    document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("presets").appendChild(b)});
+function unpreset(){document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"))}
+function sync(){
+  CAPS.forEach((c,i)=>document.querySelector(`input[name=c${i}][value="${st.lv[i]}"]`).checked=true);
+  document.querySelectorAll(".guard input").forEach((x,i)=>x.checked=st.g[i]);
+  $("spend").value=st.spend}
+
+function guardF(){return GUARDS.reduce((f,g,i)=>f*(st.g[i]?g.f:1),1)}
+function vals(lv=st.lv,f=guardF()){
+  return CAPS.map((c,i)=>{
+    let r=c.s/5*(.35+.65*c.i)*MULT[lv[i]];
+    if(c.id==="pay")r*=(.35+.65*st.spend/5000);
+    return r*f})}
+const scoreOf=v=>Math.round(100*(1-Math.exp(-0.7*v.reduce((a,b)=>a+b,0))));
+function tierOf(s){return s<12?["Contained",.0,"var(--green)"]:s<32?["Notable",1,"var(--teal)"]:s<58?["Wide",2,"var(--amber)"]:["Company-wide",3,"var(--red)"]}
+
+// radar
+const NS="http://www.w3.org/2000/svg",CX=200,CY=180,R=118;
+const ang=i=>-Math.PI/2+i*2*Math.PI/CAPS.length;
+const pt=(i,r)=>[CX+Math.cos(ang(i))*r,CY+Math.sin(ang(i))*r];
+const svg=$("radar");
+[.33,.66,1].forEach(f=>{const c=document.createElementNS(NS,"circle");c.setAttribute("cx",CX);c.setAttribute("cy",CY);c.setAttribute("r",R*f);c.setAttribute("class","ring");svg.appendChild(c)});
+CAPS.forEach((c,i)=>{
+  const [x,y]=pt(i,R),l=document.createElementNS(NS,"line");
+  l.setAttribute("x1",CX);l.setAttribute("y1",CY);l.setAttribute("x2",x);l.setAttribute("y2",y);l.setAttribute("class","spoke");svg.appendChild(l);
+  const [tx,ty]=pt(i,R+16),t=document.createElementNS(NS,"text");
+  t.setAttribute("x",tx);t.setAttribute("y",ty+4);t.setAttribute("class","lbl");
+  t.setAttribute("text-anchor",Math.abs(tx-CX)<8?"middle":tx>CX?"start":"end");t.textContent=c.short;svg.appendChild(t)});
+const shape=document.createElementNS(NS,"polygon");shape.setAttribute("class","shape");svg.appendChild(shape);
+const dots=CAPS.map(()=>{const d=document.createElementNS(NS,"circle");d.setAttribute("r",4);d.setAttribute("class","dot");svg.appendChild(d);return d});
+let cur=CAPS.map(()=>0),tgt=cur.slice(),shown=0,raf=0;
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const rad=v=>R*Math.min(1,Math.sqrt(v/.6));
+function draw(){
+  const pts=cur.map((r,i)=>pt(i,Math.max(r,2)));
+  shape.setAttribute("points",pts.map(p=>p.join(",")).join(" "));
+  pts.forEach((p,i)=>{dots[i].setAttribute("cx",p[0]);dots[i].setAttribute("cy",p[1])})}
+function tick(){
+  let moving=false;
+  cur=cur.map((c,i)=>{const d=tgt[i]-c;if(Math.abs(d)<.3)return tgt[i];moving=true;return c+d*.18});
+  const sd=targetScore-shown;if(Math.abs(sd)<.5)shown=targetScore;else{shown+=sd*.18;moving=true}
+  $("score").textContent=Math.round(shown);draw();
+  raf=moving?requestAnimationFrame(tick):0}
+let targetScore=0;
+
+function render(){
+  const v=vals(),s=scoreOf(v),[name,,col]=tierOf(s);
+  targetScore=s;tgt=v.map(rad);
+  document.documentElement.style.setProperty("--risk",col);
+  $("tier").textContent=name;
+  $("spendv").textContent="$"+st.spend.toLocaleString();
+  const idx=v.indexOf(Math.max(...v)),top=CAPS[idx];
+  const verdicts=[
+    "Safe to start this week. Keep watching the first few outputs.",
+    "Fine to ship with a weekly review of what the agent did.",
+    "Pilot with one team for two weeks before rolling out wider.",
+    "Not yet. One mistake could reach customers or production before anyone notices."];
+  $("verdict").textContent=verdicts[tierOf(s)[1]];
+  const lever=$("lever");
+  if(v[idx]<=0.0001){lever.innerHTML="Give the agent a first permission to see the chart move."}
+  else{
+    const lv=[...st.lv];lv[idx]=Math.max(0,lv[idx]-1);
+    const s2=scoreOf(vals(lv));
+    const guardTip=st.g.every(Boolean)?"":" Turning on more safety nets helps everywhere.";
+    lever.innerHTML=s2<s?`<b>Biggest lever: ${top.n.toLowerCase()}.</b> Stepping it down from ${LV[st.lv[idx]].toLowerCase()} to ${LV[lv[idx]].toLowerCase()} takes the score from ${s} to ${s2}.${guardTip}`:`<b>Biggest lever: ${top.n.toLowerCase()}.</b>${guardTip}`}
+  const on=GUARDS.filter((g,i)=>st.g[i]).map(g=>g.n.toLowerCase());
+  $("policy").textContent=
+`Agent policy (blast radius ${s}/100, ${name.toLowerCase()})
+
+Permissions
+${CAPS.map((c,i)=>`- ${c.n}: ${["not allowed","suggest only","ask for approval first","act on its own"][st.lv[i]]}`).join("\n")}
+
+Limits
+- Spending: $${st.spend.toLocaleString()} per day
+- Safety nets: ${on.length?on.join(", "):"none yet"}
+
+If unsure, stop and ask.`;
+  if(reduce){cur=tgt.slice();shown=s;$("score").textContent=s;draw()}
+  else if(!raf)raf=requestAnimationFrame(tick)}
+$("copy").addEventListener("click",async e=>{
+  const b=e.target,txt=$("policy").textContent;
+  try{await navigator.clipboard.writeText(txt)}catch(_){const r=document.createRange();r.selectNodeContents($("policy"));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy")}catch(_){}}
+  b.textContent="Copied";setTimeout(()=>b.textContent="Copy policy",1600)});
+sync();render();
+setTimeout(()=>document.querySelector(".chip:nth-child(2)").click(),50);
+</script>
+</body>
+</html>
