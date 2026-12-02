@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Slow Learner</title>
+<meta name="description" content="Draw a garden, then watch a snail teach itself the way to the lettuce.">
+<style>
+:root{
+  --moss:#2F4A2E; --forest:#18291B; --sage:#DDE7D3; --sage2:#C9D8BC; --lichen:#BFD24A;
+  --pond:#4F93A8; --stone:#80867C; --bloom:#E2788A; --paper:#F3F6EC; --ink:#1B2A1D; --mute:#5B6B58;
+  --r:14px; --sp:8px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:ui-rounded,"Avenir Next","Segoe UI",system-ui,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--sage);color:var(--ink);font-family:var(--sans);min-height:100dvh}
+body{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:radial-gradient(900px 500px at 85% -10%,#EEF3DB 0,transparent 60%),radial-gradient(700px 500px at -10% 100%,#C3D6B5 0,transparent 60%),var(--sage)}
+main{max-width:1000px;margin:0 auto;display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:860px){main{grid-template-columns:minmax(0,520px) 1fr;align-items:start;gap:40px;padding-top:24px}}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(36px,8vw,56px);line-height:1.02;letter-spacing:-.02em;color:var(--forest)}
+.lede{font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--mute);margin-top:8px;max-width:46ch}
+.board-wrap{position:relative}
+.board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:6px;border-radius:22px;
+  background:var(--moss);box-shadow:0 24px 40px -18px rgba(24,41,27,.55),0 2px 0 rgba(255,255,255,.25) inset;aspect-ratio:1;touch-action:none;user-select:none}
+.cell{position:relative;border:0;border-radius:10px;background:var(--paper);cursor:pointer;padding:0;overflow:hidden;
+  transition:transform .25s var(--spring),background-color .4s;font:inherit;color:inherit}
+.cell::before{content:"";position:absolute;inset:0;background:var(--lichen);opacity:var(--v,0);transition:opacity .35s}
+.cell:hover{transform:scale(1.06);z-index:2}
+.cell:active{transform:scale(.94)}
+.cell:focus-visible{outline:3px solid var(--bloom);outline-offset:1px;z-index:3}
+.cell.stone{background:var(--stone);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.25);border-radius:14px}
+.cell.stone::before{display:none}
+.cell.pond{background:var(--pond)}
+.cell.pond::before{display:none}
+.cell.pond::after{content:"";position:absolute;left:18%;right:18%;top:42%;height:2px;border-radius:2px;background:rgba(255,255,255,.55);box-shadow:0 7px 0 -0px rgba(255,255,255,.4)}
+.cell.goal{background:#fff}
+.cell.goal::before{display:none}
+.arrow{position:absolute;left:50%;top:50%;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid var(--moss);
+  transform:translate(-50%,-50%) rotate(var(--a,0deg));opacity:0;transition:opacity .3s,transform .3s}
+.show-arrows .arrow{opacity:var(--ao,0)}
+.tag{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.tag svg{width:70%;height:70%}
+.snail{position:absolute;pointer-events:none;width:calc((100% - 12px - 21px)/8);aspect-ratio:1;left:0;top:0;
+  transition:transform .22s cubic-bezier(.3,1.3,.5,1);z-index:4;will-change:transform}
+.snail svg{width:100%;height:100%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+.snail.flip svg{transform:scaleX(-1)}
+.snail.hop svg{animation:hop .3s}
+@keyframes hop{50%{transform:translateY(-14%) scaleX(var(--fx,1))}}
+.panel{display:grid;gap:16px}
+.card{background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:var(--r);padding:16px;box-shadow:0 10px 24px -14px rgba(24,41,27,.4)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat b{display:block;font-family:var(--serif);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--forest)}
+.stat span{font-size:13px;color:var(--mute)}
+.spark{width:100%;height:72px;margin-top:8px;display:block}
+.spark-label{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.4}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid transparent;background:#fff;font:600 15px/1 var(--sans);color:var(--forest);cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;transition:transform .2s var(--spring),background .2s,box-shadow .2s;box-shadow:0 3px 0 rgba(24,41,27,.18)}
+.btn:hover{background:#F3F8E4}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(24,41,27,.18)}
+.btn:focus-visible{outline:3px solid var(--bloom);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--forest);color:#fff}
+.btn.primary{background:var(--lichen);}
+.btn.primary[aria-pressed=true]{background:var(--forest);color:var(--lichen)}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+label.rng{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--mute);min-height:44px;flex:1 1 200px}
+input[type=range]{flex:1;accent-color:var(--moss);min-height:44px}
+h2{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:8px}
+.note{font-size:14px;line-height:1.5;color:var(--mute);max-width:56ch}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--forest);color:var(--lichen);padding:12px 20px;border-radius:999px;
+  font-weight:600;opacity:0;transition:.4s var(--spring);pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;pointer-events:none;width:10px;height:14px;border-radius:3px;z-index:8}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="board-wrap">
+    <header style="margin-bottom:16px">
+      <h1>Slow Learner</h1>
+      <p class="lede">The snail starts out knowing nothing. Draw rocks and ponds, then watch it work out the way to the lettuce.</p>
+    </header>
+    <div class="board" id="board" role="grid" aria-label="Garden, 8 by 8"></div>
+  </section>
+
+  <section class="panel">
+    <div class="card" aria-live="polite">
+      <div class="stats">
+        <div class="stat"><b id="sEp">0</b><span>walks so far</span></div>
+        <div class="stat"><b id="sLast">–</b><span>steps last walk</span></div>
+        <div class="stat"><b id="sBest">–</b><span>shortest walk</span></div>
+      </div>
+      <svg class="spark" id="spark" viewBox="0 0 300 72" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="spark-label" id="mood">Press play and let it wander.</p>
+    </div>
+
+    <div class="card">
+      <h2>Draw the garden</h2>
+      <div class="tools" role="group" aria-label="Brush">
+        <button class="btn" data-tool="stone" aria-pressed="true"><span class="sw" style="background:var(--stone)"></span>Rock</button>
+        <button class="btn" data-tool="pond" aria-pressed="false"><span class="sw" style="background:var(--pond)"></span>Pond</button>
+        <button class="btn" data-tool="clear" aria-pressed="false"><span class="sw" style="background:#fff;border:1px solid #aaa"></span>Erase</button>
+        <button class="btn" data-tool="start" aria-pressed="false">Move snail</button>
+        <button class="btn" data-tool="goal" aria-pressed="false">Move lettuce</button>
+      </div>
+      <p class="note" style="margin-top:12px">Ponds end a walk and sting. Rocks just bump. Change the garden mid-lesson and the snail has to unlearn its old route.</p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <button class="btn primary" id="play" aria-pressed="false">Play</button>
+        <button class="btn" id="skip">Skip 50 walks</button>
+        <button class="btn" id="forget">Forget everything</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="rng">Speed <input type="range" id="speed" min="1" max="10" value="4" aria-label="Speed"></label>
+        <button class="btn" id="arrows" aria-pressed="true">Show what it thinks</button>
+      </div>
+      <p class="note" style="margin-top:8px">Green glow is how good the snail thinks a square is. Arrows are the way it would go from there.</p>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+(()=>{
+const N=8, A=[[0,-1],[1,0],[0,1],[-1,0]]; // up right down left
+const ang=[0,90,180,270];
+let grid=Array(N*N).fill(0); // 0 empty 1 stone 2 pond
+let start=0*N+0, goal=7*N+7;
+let Q=new Float32Array(N*N*4), eps=1, ep=0, hist=[], best=null, tool='stone', playing=false;
+const board=document.getElementById('board');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const snailSvg=`<svg viewBox="0 0 48 48"><ellipse cx="22" cy="40" rx="19" ry="5" fill="#9BBF5B"/><path d="M34 40c0-10 2-16 6-16 3 0 4 3 3 5-1 2-3 2-3 4v7z" fill="#B7D26B"/><circle cx="40" cy="25" r="1.8" fill="#18291B"/><circle cx="22" cy="24" r="14" fill="#E2788A"/><circle cx="22" cy="24" r="9.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4"/><circle cx="22" cy="24" r="4.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4"/></svg>`;
+const lettuce=`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="16" fill="#6CAF4E"/><path d="M24 12c-6 6-6 14 0 26 6-12 6-20 0-26z" fill="#9BD072"/><path d="M10 24c8 0 10 6 14 14M38 24c-8 0-10 6-14 14" stroke="#3E7F2E" stroke-width="2" fill="none"/></svg>`;
+const cells=[];
+for(let i=0;i<N*N;i++){
+  const b=document.createElement('button');b.className='cell';b.setAttribute('role','gridcell');
+  b.innerHTML='<i class="arrow"></i><span class="tag"></span>';
+  b.addEventListener('pointerdown',e=>{e.preventDefault();dragging=true;paint(i)});
+  b.addEventListener('pointerenter',()=>{if(dragging&&(tool==='stone'||tool==='pond'||tool==='clear'))paint(i)});
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();paint(i)}});
+  board.appendChild(b);cells.push(b);
+}
+let dragging=false;addEventListener('pointerup',()=>dragging=false);
+const snail=document.createElement('div');snail.className='snail';snail.innerHTML=snailSvg;board.appendChild(snail);
+const nm=['empty','rock','pond'];
+function label(i){
+  const x=i%N+1,y=Math.floor(i/N)+1;let t=i===start?'snail':i===goal?'lettuce':nm[grid[i]];
+  cells[i].setAttribute('aria-label',`Row ${y}, column ${x}: ${t}`);
+}
+function paint(i){
+  if(tool==='start'){if(grid[i]===0&&i!==goal){start=i;pos=i;place(true);changed()}}
+  else if(tool==='goal'){if(grid[i]===0&&i!==start){goal=i;changed()}}
+  else{
+    if(i===start||i===goal)return;
+    const v=tool==='stone'?1:tool==='pond'?2:0;
+    if(grid[i]!==v){grid[i]=v;changed()}
+  }
+  render();
+}
+function changed(){eps=Math.max(eps,.35);}
+function render(){
+  const vals=[];let mx=0.0001,mn=0;
+  for(let s=0;s<N*N;s++){const m=Math.max(...Q.slice(s*4,s*4+4));vals[s]=m;if(m>mx)mx=m}
+  cells.forEach((c,i)=>{
+    c.className='cell'+(grid[i]===1?' stone':grid[i]===2?' pond':'')+(i===goal?' goal':'');
+    c.querySelector('.tag').innerHTML=i===goal?lettuce:'';
+    if(grid[i]===0&&i!==goal){
+      const v=Math.max(0,vals[i]/mx);c.style.setProperty('--v',(Math.pow(v,1.5)*.85).toFixed(2));
+      let bi=0;for(let a=1;a<4;a++)if(Q[i*4+a]>Q[i*4+bi])bi=a;
+      c.style.setProperty('--a',ang[bi]+'deg');c.style.setProperty('--ao',vals[i]>0.02?.55:0);
+    }else{c.style.setProperty('--v',0);c.style.setProperty('--ao',0)}
+    label(i);
+  });
+}
+let pos=start,steps=0,lastX=0;
+function place(instant){
+  const cw=board.clientWidth, pad=6, gap=3, cell=(cw-pad*2-gap*7)/8;
+  const x=pad+(pos%N)*(cell+gap), y=pad+Math.floor(pos/N)*(cell+gap);
+  if(instant)snail.style.transition='none';
+  snail.style.transform=`translate(${x}px,${y}px)`;
+  if(instant){snail.offsetWidth;snail.style.transition=''}
+}
+addEventListener('resize',()=>place(true));
+function step(){
+  const s=pos;let a;
+  if(Math.random()<eps)a=Math.random()*4|0;else{a=0;let m=-9;for(let k=0;k<4;k++){const q=Q[s*4+k]+Math.random()*1e-4;if(q>m){m=q;a=k}}}
+  const x=s%N+A[a][0],y=Math.floor(s/N)+A[a][1];
+  let ns=s,r=-0.02,done=false;
+  if(x<0||y<0||x>=N||y>=N||grid[y*N+x]===1){r=-0.1}
+  else{ns=y*N+x;if(ns===goal){r=1;done=true}else if(grid[ns]===2){r=-1;done=true}}
+  const nm2=done?0:Math.max(...Q.slice(ns*4,ns*4+4));
+  Q[s*4+a]+=.5*(r+.93*nm2-Q[s*4+a]);
+  pos=ns;steps++;
+  if(ns!==s){snail.classList.toggle('flip',A[a][0]<0)}
+  if(!done&&steps>=150){done=true;r=-.2}
+  return done?(ns===goal?'goal':ns!==s&&grid[ns]===2?'pond':'lost'):null;
+}
+function endWalk(res){
+  ep++;eps=Math.max(.04,eps*.975);
+  hist.push(res==='goal'?steps:null);
+  if(res==='goal'&&(best===null||steps<best))best=steps;
+  mood(res);
+  pos=start;steps=0;
+  stats();spark();
+}
+function mood(res){
+  const m=document.getElementById('mood');const rec=hist.filter(v=>v!==null).slice(-10);
+  const opt=Math.max(Math.abs(goal%N-start%N)+Math.abs(Math.floor(goal/N)-Math.floor(start/N)),1);
+  if(ep<5)m.textContent='Wandering at random. Everything is new.';
+  else if(rec.length<3)m.textContent='Found the lettuce by luck. Now it is trying to remember how.';
+  else if(best===opt&&rec.slice(-5).every(v=>v===best))m.textContent='Straight to the lettuce. It found the shortest path.';
+  else if(rec.length&&rec.slice(-5).every(v=>v&&v<=best+4))m.textContent='Getting confident. Close to the shortest route.';
+  else m.textContent='Better each walk. Watch the glow spread back from the lettuce.';
+}
+const cnt={};
+function tween(id,to){
+  const el=document.getElementById(id);
+  if(to===null){el.textContent='–';return}
+  const from=parseInt(el.textContent)||0;if(reduce||from===to){el.textContent=to;return}
+  const t0=performance.now();cancelAnimationFrame(cnt[id]);
+  (function f(t){const p=Math.min(1,(t-t0)/300);el.textContent=Math.round(from+(to-from)*p);if(p<1)cnt[id]=requestAnimationFrame(f)})(t0);
+}
+function stats(){tween('sEp',ep);const l=hist[hist.length-1];document.getElementById('sLast').textContent=l??'miss';tween('sBest',best);}
+function spark(){
+  const d=hist.slice(-60),sv=document.getElementById('spark');if(!d.length)return;
+  const mx=Math.max(20,...d.filter(Boolean));let p='';
+  d.forEach((v,i)=>{const x=d.length>1?i/(d.length-1)*300:0,y=v===null?4:72-6-(v/mx)*60;p+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)});
+  sv.innerHTML=`<path d="${p}" fill="none" stroke="#2F4A2E" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`+d.map((v,i)=>v===null?`<circle cx="${d.length>1?i/(d.length-1)*300:0}" cy="4" r="2" fill="#4F93A8"/>`:'').join('');
+}
+function celebrate(){
+  if(reduce)return;
+  const r=board.getBoundingClientRect();
+  for(let i=0;i<14;i++){const c=document.createElement('i');c.className='confetti';
+    c.style.background=['#BFD24A','#E2788A','#4F93A8','#fff'][i%4];
+    const x=r.left+r.width*(goal%N+.5)/N,y=r.top+r.height*(Math.floor(goal/N)+.5)/N;
+    c.style.left=x+'px';c.style.top=y+'px';document.body.appendChild(c);
+    c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*160}px,${-40-Math.random()*90}px) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>c.remove();}
+}
+let timer=null,acc=0,milestone=false;
+function tick(){
+  const sp=+document.getElementById('speed').value;
+  const res=step();place();snail.classList.remove('hop');void snail.offsetWidth;if(!reduce)snail.classList.add('hop');
+  if(res){
+    if(res==='goal'){celebrate()}
+    endWalk(res);render();
+    if(hist.length>=8){const l=hist.slice(-8);const opt=Math.abs(goal%N-start%N)+Math.abs(Math.floor(goal/N)-Math.floor(start/N));
+      if(!milestone&&best&&l.every(v=>v&&v<=best+0)&&best<=opt+2){milestone=true;toast(`Learned it in ${ep} walks.`)}}
+    if(res!=='goal'){setTimeout(()=>{pos=start;place(true)},0)}else{pos=start;setTimeout(()=>place(true),220)}
+  }
+  render();
+  timer=setTimeout(tick,[0,520,380,280,200,140,90,60,40,25,15][sp]);
+}
+function setPlay(v){playing=v;const b=document.getElementById('play');b.setAttribute('aria-pressed',v);b.textContent=v?'Pause':'Play';
+  clearTimeout(timer);if(v)tick();}
+document.getElementById('play').onclick=()=>setPlay(!playing);
+document.getElementById('skip').onclick=()=>{
+  const was=playing;setPlay(false);let n=0,guard=0;
+  while(n<50&&guard++<20000){const r=step();if(r){endWalk(r);n++}}
+  pos=start;place(true);render();toast('Skipped 50 walks.');if(was)setPlay(true);
+};
+document.getElementById('forget').onclick=()=>{
+  Q=new Float32Array(N*N*4);eps=1;ep=0;hist=[];best=null;milestone=false;pos=start;steps=0;place(true);
+  document.getElementById('sEp').textContent='0';document.getElementById('sLast').textContent='–';document.getElementById('sBest').textContent='–';
+  document.getElementById('spark').innerHTML='';document.getElementById('mood').textContent='Memory wiped. Press play to start over.';render();
+};
+const ab=document.getElementById('arrows');
+ab.onclick=()=>{const on=ab.getAttribute('aria-pressed')!=='true';ab.setAttribute('aria-pressed',on);board.classList.toggle('show-arrows',on)};
+board.classList.add('show-arrows');
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
+  tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
+let tt;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+// starter garden
+[[3,0],[3,1],[3,2],[3,3],[5,4],[5,5],[5,6],[5,7],[1,5],[2,5]].forEach(([x,y])=>grid[y*N+x]=1);
+[[6,3],[6,4],[4,6],[4,7]].forEach(([x,y])=>grid[y*N+x]=2);
+render();pos=start;requestAnimationFrame(()=>place(true));
+})();
+</script>
+</body>
+</html>

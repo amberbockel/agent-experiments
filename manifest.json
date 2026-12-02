@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-02",
+      "slug": "2026-12-02",
+      "title": "Slow Learner",
+      "category": "delightful",
+      "design": "organic-nature",
+      "oneLiner": "Draw a garden, then watch a snail teach itself the way to the lettuce.",
+      "path": "apps/2026-12-02/"
+    },
+    {
       "date": "2026-12-01",
       "slug": "2026-12-01",
       "title": "Hidden Orders",
