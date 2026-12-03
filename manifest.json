@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-03",
+      "slug": "2026-12-03",
+      "title": "Flight Recorder",
+      "category": "games",
+      "design": "soft-gradient-depth",
+      "oneLiner": "Watch an AI agent work in real time and hit stop on the exact step where it goes wrong.",
+      "path": "apps/2026-12-03/"
+    },
+    {
       "date": "2026-12-02",
       "slug": "2026-12-02",
       "title": "Slow Learner",
