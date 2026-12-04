@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-04",
+      "slug": "2026-12-04",
+      "title": "Lanes",
+      "category": "productivity",
+      "design": "minimal-dark",
+      "oneLiner": "Split a job across parallel coding agents so none edit the same file, then copy one brief per agent.",
+      "path": "apps/2026-12-04/"
+    },
+    {
       "date": "2026-12-03",
       "slug": "2026-12-03",
       "title": "Flight Recorder",

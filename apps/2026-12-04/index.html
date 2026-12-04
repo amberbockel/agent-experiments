@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lanes</title>
+<meta name="description" content="Split a job across parallel coding agents without them editing the same files, then copy one brief per agent.">
+<style>
+:root{
+  --bg:#0e1117; --bg2:#131824; --surface:#171c28; --surface2:#1e2433; --line:#2a3245;
+  --text:#e9ecf4; --muted:#9aa4b8; --faint:#6c768b;
+  --danger:#ff7a7a; --ok:#6ee7b7;
+  --a:#6ee7b7; --b:#fcd34d; --c:#7dd3fc; --d:#f5a5d0;
+  --ease:cubic-bezier(.34,1.56,.64,1);
+  --font:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:var(--font);color:var(--text);min-height:100dvh;line-height:1.5;font-size:16px;
+  background:radial-gradient(900px 500px at 85% -10%,#22305a55,transparent 60%),radial-gradient(700px 400px at -10% 20%,#1d3a3544,transparent 60%),var(--bg);
+  padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto}
+:focus-visible{outline:3px solid #a9c4ff;outline-offset:2px;border-radius:8px}
+button,input,textarea,select{font:inherit;color:inherit}
+header{display:grid;gap:24px;padding:16px 0 32px}
+h1{font-size:clamp(2.75rem,9vw,5.25rem);line-height:.95;letter-spacing:-.04em;font-weight:700}
+.lede{color:var(--muted);max-width:52ch;font-size:1.125rem;line-height:1.55}
+.goal{display:grid;gap:8px;max-width:640px}
+label,.lbl{font-size:.875rem;color:var(--muted);font-weight:600}
+input[type=text],textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:44px;transition:border-color .2s,box-shadow .2s}
+input[type=text]:hover,textarea:hover{border-color:#3b4660}
+input[type=text]:focus,textarea:focus{outline:none;border-color:#a9c4ff;box-shadow:0 0 0 3px #a9c4ff33}
+::placeholder{color:var(--faint)}
+.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:16px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--surface),var(--bg2));box-shadow:0 20px 50px -30px #000}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{min-width:44px;min-height:44px;border:0;background:transparent;border-radius:999px;cursor:pointer;color:var(--muted);font-weight:600;transition:background .2s,color .2s,transform .2s var(--ease)}
+.seg button:hover{color:var(--text)}
+.seg button:active{transform:scale(.92)}
+.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.stat{display:flex;gap:24px;flex-wrap:wrap}
+.stat div{display:grid;gap:0}
+.stat b{font-size:1.75rem;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;transition:color .3s}
+.stat span{font-size:.875rem;color:var(--muted)}
+.stat b.bad{color:var(--danger)} .stat b.good{color:var(--ok)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;font-weight:600;transition:transform .2s var(--ease),background .2s,border-color .2s,box-shadow .2s}
+.btn:hover{border-color:#44506b;background:#252c3e}
+.btn:active{transform:scale(.95)}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text);box-shadow:0 10px 30px -10px #a9c4ff88}
+.btn.primary:hover{background:#fff}
+.btn.sm{min-height:44px;padding:0 16px;font-size:.9375rem}
+.grid{display:grid;gap:32px;margin-top:32px;grid-template-columns:1fr}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.lanes{position:sticky;top:16px}}
+h2{font-size:1.5rem;letter-spacing:-.02em;line-height:1.2;margin-bottom:16px}
+.tasks{display:grid;gap:12px;list-style:none;padding:0}
+.task{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;transition:border-color .3s,box-shadow .3s,transform .3s var(--ease);animation:in .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.task.l0{border-left-color:var(--a)} .task.l1{border-left-color:var(--b)} .task.l2{border-left-color:var(--c)} .task.l3{border-left-color:var(--d)}
+.task.clash{box-shadow:0 0 0 1px var(--danger),0 12px 30px -16px var(--danger)}
+.trow{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.ttl{font-weight:600;font-size:1.0625rem;line-height:1.35}
+.size{font-size:.875rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:.8125rem;padding:2px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.chip.hot{color:var(--danger);border-color:var(--danger);background:#ff7a7a14}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;transition:transform .2s var(--ease),background .2s,color .2s,border-color .2s}
+.pick button:hover{border-color:#44506b}
+.pick button:active{transform:scale(.9)}
+.pick button[aria-pressed=true]{color:#0e1117;border-color:transparent}
+.pick button.l0[aria-pressed=true]{background:var(--a)} .pick button.l1[aria-pressed=true]{background:var(--b)} .pick button.l2[aria-pressed=true]{background:var(--c)} .pick button.l3[aria-pressed=true]{background:var(--d)}
+.pick .x{margin-left:auto;color:var(--faint);border:0;background:transparent;min-width:44px}
+.pick .x:hover{color:var(--danger)}
+.add{margin-top:16px;background:var(--bg2);border:1px dashed #3a455f;border-radius:16px;padding:16px;display:grid;gap:12px}
+.add .r{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:560px){.add .r{grid-template-columns:1.2fr 1.4fr 96px}}
+.add .f{display:grid;gap:4px}
+.warn{margin:0 0 16px;padding:16px;border-radius:16px;border:1px solid #ff7a7a66;background:#ff7a7a12;display:grid;gap:8px}
+.warn[hidden]{display:none}
+.warn p{font-size:.9375rem;color:#ffd0d0;line-height:1.5}
+.warn .btn{justify-self:start}
+.clean{margin:0 0 16px;padding:16px;border-radius:16px;border:1px solid #6ee7b777;background:#6ee7b712;color:#c9fbe6;display:flex;gap:12px;align-items:center}
+.clean[hidden]{display:none}
+.clean svg{flex:none}
+.clean.pop{animation:pop .7s var(--ease)}
+@keyframes pop{from{transform:scale(.94);opacity:.4}}
+.lane{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;display:grid;gap:12px;position:relative;overflow:hidden}
+.lane::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--lc)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-left:8px}
+.lh h3{font-size:1.125rem;display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--lc);box-shadow:0 0 14px var(--lc)}
+.load{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin-left:8px}
+.load i{display:block;height:100%;width:0;background:var(--lc);border-radius:99px;transition:width .7s var(--ease)}
+.meta{padding-left:8px;font-size:.875rem;color:var(--muted)}
+pre{margin:0 0 0 8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;font-family:var(--mono);font-size:.8125rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:#c8d0e2;max-height:260px;overflow:auto}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:center}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:all .4s var(--ease);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Lanes</h1>
+  <p class="lede">Two coding agents editing the same file means a merge fight later. Give each agent its own lane, see where tasks collide, and copy a brief for each one.</p>
+  <div class="goal"><label for="goal">What is the whole job?</label>
+  <input type="text" id="goal" placeholder="Ship dark mode for the settings area"></div>
+</header>
+
+<section class="bar" aria-label="Plan summary">
+  <div>
+    <div class="lbl" id="alab">Parallel agents</div>
+    <div class="seg" role="group" aria-labelledby="alab" id="agents"></div>
+  </div>
+  <div class="stat" aria-live="polite">
+    <div><b id="sCl">0</b><span>collisions</span></div>
+    <div><b id="sUn">0</b><span>unassigned</span></div>
+    <div><b id="sSp">0</b><span>points in the busiest lane</span></div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="auto">Split for me</button>
+    <button class="btn" id="reset">Reset example</button>
+  </div>
+</section>
+
+<div class="grid">
+  <section aria-labelledby="th">
+    <h2 id="th">Tasks</h2>
+    <ul class="tasks" id="tasks"></ul>
+    <form class="add" id="add">
+      <div class="r">
+        <div class="f"><label for="nt">Task</label><input type="text" id="nt" placeholder="Add a toggle to the header" required></div>
+        <div class="f"><label for="nf">Files it touches, separated by commas</label><input type="text" id="nf" placeholder="src/Header.tsx, src/theme/"></div>
+        <div class="f"><label for="ns">Points</label><input type="text" id="ns" inputmode="numeric" value="2" aria-describedby="nsh"></div>
+      </div>
+      <p class="sr" id="nsh">A number from 1 to 8</p>
+      <button class="btn" type="submit" style="justify-self:start">Add task</button>
+    </form>
+  </section>
+
+  <section class="lanes" aria-labelledby="lh2">
+    <h2 id="lh2">Lanes</h2>
+    <div class="warn" id="warn" hidden></div>
+    <div class="clean" id="clean" hidden>
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#6ee7b7" stroke-width="2"/><path d="M8 14.5l4 4 8-9" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Clean split. No two agents touch the same file.</span>
+    </div>
+    <div id="lanes"></div>
+  </section>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+var NAMES=["A","B","C","D"], COLORS=["--a","--b","--c","--d"];
+var EX=[
+ {t:"Add a theme toggle to the header",f:["src/Header.tsx","src/theme/tokens.ts"],s:2,l:null},
+ {t:"Define dark color tokens",f:["src/theme/tokens.ts"],s:3,l:null},
+ {t:"Restyle the settings form",f:["src/settings/Form.tsx","src/settings/form.css"],s:3,l:null},
+ {t:"Fix contrast on charts",f:["src/charts/"],s:2,l:null},
+ {t:"Persist the choice per user",f:["src/api/prefs.ts","src/Header.tsx"],s:2,l:null},
+ {t:"Update screenshot tests",f:["tests/visual/"],s:1,l:null}
+];
+var S={n:3,goal:"",tasks:JSON.parse(JSON.stringify(EX))};
+try{var raw=localStorage.getItem("lanes-v1");if(raw){var p=JSON.parse(raw);if(p&&p.tasks&&p.tasks.length){S=p;}}}catch(e){}
+function save(){try{localStorage.setItem("lanes-v1",JSON.stringify(S));}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function overlap(a,b){
+  for(var i=0;i<a.length;i++)for(var j=0;j<b.length;j++){
+    var x=a[i],y=b[j];
+    if(x===y)return x;
+    if(x.slice(-1)==="/"&&y.indexOf(x)===0)return y;
+    if(y.slice(-1)==="/"&&x.indexOf(y)===0)return x;
+  }
+  return null;
+}
+function analyze(){
+  var cl=[],hot={};
+  S.tasks.forEach(function(a,i){S.tasks.forEach(function(b,j){
+    if(j<=i||a.l==null||b.l==null||a.l===b.l)return;
+    var o=overlap(a.f,b.f);
+    if(o){cl.push({i:i,j:j,file:o});hot[i]=hot[i]||{};hot[i][o]=1;hot[j]=hot[j]||{};hot[j][o]=1;
+      a.f.forEach(function(f){if(overlap([f],b.f)){hot[i][f]=1}});b.f.forEach(function(f){if(overlap([f],a.f)){hot[j][f]=1}});}
+  });});
+  return {cl:cl,hot:hot};
+}
+function load(k){return S.tasks.reduce(function(s,t){return s+(t.l===k?t.s:0)},0)}
+
+function tick(el,to){
+  var from=+el.dataset.v||0;el.dataset.v=to;
+  if(reduce||from===to){el.textContent=to;return}
+  var t0=performance.now();
+  (function f(n){var p=Math.min(1,(n-t0)/450),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
+}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function brief(k){
+  var mine=S.tasks.filter(function(t){return t.l===k});
+  if(!mine.length)return "";
+  var own=[],other=[];
+  mine.forEach(function(t){t.f.forEach(function(f){if(own.indexOf(f)<0)own.push(f)})});
+  S.tasks.forEach(function(t){if(t.l!=null&&t.l!==k)t.f.forEach(function(f){if(other.indexOf(f)<0&&own.indexOf(f)<0)other.push(f)})});
+  var o="You are agent "+NAMES[k]+" of "+S.n+", working in parallel with the others.\n";
+  o+="Overall job: "+(S.goal||"(not set)")+"\n\nYour tasks:\n"+mine.map(function(t){return "- "+t.t+" ("+t.s+" pts)"}).join("\n");
+  o+="\n\nYou may edit only:\n"+(own.length?own.map(function(f){return "- "+f}).join("\n"):"- (no files listed)");
+  o+="\n\nDo not edit, owned by other agents:\n"+(other.length?other.map(function(f){return "- "+f}).join("\n"):"- (none)");
+  o+="\n\nIf you need a change outside your files, stop and say so instead of making it.\nDone when your tasks work, tests for your files pass, and you have summarized what changed.";
+  return o;
+}
+
+function render(){
+  var an=analyze();
+  // agents segmented
+  var ag=$("agents");ag.innerHTML="";
+  [2,3,4].forEach(function(n){var b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",S.n===n);b.setAttribute("aria-label",n+" agents");
+    b.onclick=function(){S.n=n;S.tasks.forEach(function(t){if(t.l>=n)t.l=null});save();render()};ag.appendChild(b)});
+  // tasks
+  var ul=$("tasks");ul.innerHTML="";
+  S.tasks.forEach(function(t,i){
+    var li=document.createElement("li");li.className="task"+(t.l!=null?" l"+t.l:"")+(an.hot[i]?" clash":"");li.style.setProperty("--i",i);
+    var h='<div class="trow"><div class="ttl">'+esc(t.t)+'</div><div class="size">'+t.s+' pts</div></div><div class="files">';
+    h+=t.f.length?t.f.map(function(f){return '<span class="chip'+(an.hot[i]&&an.hot[i][f]?' hot':'')+'">'+esc(f)+'</span>'}).join(""):'<span class="chip">no files</span>';
+    h+='</div><div class="pick" role="group" aria-label="Assign '+esc(t.t)+' to an agent">';
+    for(var k=0;k<S.n;k++)h+='<button class="l'+k+'" data-k="'+k+'" aria-pressed="'+(t.l===k)+'" aria-label="Agent '+NAMES[k]+'">'+NAMES[k]+'</button>';
+    h+='<button class="x" data-del aria-label="Remove task">Remove</button></div>';
+    li.innerHTML=h;
+    li.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){var k=+b.dataset.k;t.l=t.l===k?null:k;save();render();}});
+    li.querySelector("[data-del]").onclick=function(){S.tasks.splice(i,1);save();render()};
+    ul.appendChild(li);
+  });
+  if(!S.tasks.length)ul.innerHTML='<li class="empty">No tasks yet. Add the first one below.</li>';
+  // lanes
+  var max=Math.max.apply(null,[1].concat([0,1,2,3].map(load)));
+  var L=$("lanes");L.innerHTML="";
+  for(var k=0;k<S.n;k++){
+    var d=document.createElement("article");d.className="lane";d.style.setProperty("--lc","var("+COLORS[k]+")");
+    var cnt=S.tasks.filter(function(t){return t.l===k}).length,br=brief(k),ld=load(k);
+    d.innerHTML='<div class="lh"><h3><span class="dot"></span>Agent '+NAMES[k]+'</h3><button class="btn sm" '+(br?'':'disabled style="opacity:.4;cursor:default"')+' data-copy="'+k+'">Copy brief</button></div>'
+      +'<div class="load" aria-hidden="true"><i data-w="'+Math.round(ld/max*100)+'"></i></div>'
+      +'<div class="meta">'+cnt+(cnt===1?' task':' tasks')+', '+ld+' pts</div>'
+      +(br?'<pre tabindex="0" aria-label="Brief for agent '+NAMES[k]+'">'+esc(br)+'</pre>':'<div class="empty" style="margin-left:8px">Nothing assigned. Pick '+NAMES[k]+' on a task.</div>');
+    L.appendChild(d);
+  }
+  requestAnimationFrame(function(){requestAnimationFrame(function(){L.querySelectorAll("i[data-w]").forEach(function(i){i.style.width=i.dataset.w+"%"})})});
+  L.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){
+    var k=+b.dataset.copy,txt=brief(k);
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast("Copied brief for agent "+NAMES[k])},function(){
+      var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copied brief for agent "+NAMES[k])}catch(e){toast("Select the text and copy it")}ta.remove()});
+  }});
+  // summary
+  var un=S.tasks.filter(function(t){return t.l==null}).length;
+  var cl=an.cl.length, mx=Math.max.apply(null,[0,1,2,3].slice(0,S.n).map(load));
+  tick($("sCl"),cl);tick($("sUn"),un);tick($("sSp"),mx);
+  $("sCl").className=cl?"bad":(un?"":"good");
+  var w=$("warn");
+  if(cl){
+    var fl={};an.cl.forEach(function(c){fl[c.file]=(fl[c.file]||0)+1});
+    w.hidden=false;
+    w.innerHTML='<strong>'+cl+(cl===1?' collision':' collisions')+' between agents</strong>'
+      +an.cl.slice(0,3).map(function(c){var a=S.tasks[c.i],b=S.tasks[c.j];return '<p>“'+esc(a.t)+'” (agent '+NAMES[a.l]+') and “'+esc(b.t)+'” (agent '+NAMES[b.l]+') both touch <code>'+esc(c.file)+'</code>.</p>'}).join("")
+      +(cl>3?'<p>And '+(cl-3)+' more.</p>':'')
+      +'<button class="btn" id="fix">Put colliding tasks in one lane</button>';
+    $("fix").onclick=function(){autoSplit(true)};
+  }else w.hidden=true;
+  var ok=!cl&&!un&&S.tasks.length>0, c=$("clean");
+  var was=!c.hidden;c.hidden=!ok;
+  if(ok&&!was){c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}
+}
+
+function autoSplit(keep){
+  var T=S.tasks,par=T.map(function(_,i){return i});
+  function find(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x}
+  T.forEach(function(a,i){T.forEach(function(b,j){if(j>i&&overlap(a.f,b.f))par[find(i)]=find(j)})});
+  var g={};T.forEach(function(t,i){var r=find(i);(g[r]=g[r]||[]).push(i)});
+  var groups=Object.keys(g).map(function(r){return g[r]});
+  groups.forEach(function(a){a.w=a.reduce(function(s,i){return s+T[i].s},0)});
+  groups.sort(function(a,b){return b.w-a.w});
+  var tot=[0,0,0,0];
+  groups.forEach(function(a){var best=0;for(var k=1;k<S.n;k++)if(tot[k]<tot[best])best=k;a.forEach(function(i){T[i].l=best});tot[best]+=a.w});
+  save();render();toast(keep?"Colliding tasks now share a lane":"Split into "+S.n+" lanes with no shared files");
+}
+
+$("auto").onclick=function(){autoSplit(false)};
+$("reset").onclick=function(){S.tasks=JSON.parse(JSON.stringify(EX));S.n=3;S.goal="";$("goal").value="";save();render()};
+$("goal").value=S.goal||"";
+$("goal").oninput=function(){S.goal=this.value;save();clearTimeout(render.h);render.h=setTimeout(function(){var L=$("lanes");L.querySelectorAll("pre").forEach(function(p,i){});render()},400)};
+$("add").onsubmit=function(e){
+  e.preventDefault();
+  var t=$("nt").value.trim();if(!t)return;
+  var f=$("nf").value.split(",").map(function(x){return x.trim()}).filter(Boolean);
+  var s=Math.max(1,Math.min(8,parseInt($("ns").value,10)||1));
+  S.tasks.push({t:t,f:f,s:s,l:null});$("nt").value="";$("nf").value="";save();render();$("nt").focus();toast("Task added");
+};
+render();
+})();
+</script>
+</body>
+</html>
