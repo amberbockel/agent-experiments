@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-05",
+      "slug": "2026-12-05",
+      "title": "Pick Me",
+      "category": "business",
+      "design": "swiss-minimal",
+      "oneLiner": "Rewrite a service listing so an AI agent shopping on its own books you over three rivals.",
+      "path": "apps/2026-12-05/"
+    },
+    {
       "date": "2026-12-04",
       "slug": "2026-12-04",
       "title": "Lanes",

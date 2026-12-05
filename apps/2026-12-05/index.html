@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pick Me</title>
+<meta name="description" content="Rewrite a service listing so an AI agent shopping on its own chooses you over three rivals.">
+<style>
+:root{
+  --paper:#FFFFFF; --ink:#0A0A0A; --mute:#5A5A5A; --line:#0A0A0A; --soft:#EFEFEF; --softer:#F7F7F7;
+  --go:#00C37A; --go-deep:#007A4D; --warn:#C23B00; --focus:#0A0A0A;
+  --sans:"Helvetica Neue","Neue Haas Grotesk Text Pro","Arial Nova",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --row:72px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;min-height:100dvh;
+  padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));}
+.wrap{max-width:1180px;margin:0 auto}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* masthead */
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;padding:32px 0 24px}
+h1{font-size:clamp(56px,13vw,128px);line-height:.86;letter-spacing:-.065em;font-weight:800}
+.mast p{max-width:34ch;font-size:18px;line-height:1.4;color:var(--ink)}
+
+/* job tabs */
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:0}
+.job{all:unset;box-sizing:border-box;display:block;cursor:pointer;min-height:64px;padding:12px 0 8px;border-top:6px solid var(--soft);
+  transition:border-color .25s;position:relative}
+.job:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.job b{display:block;font-size:20px;letter-spacing:-.02em;line-height:1.2;color:var(--mute)}
+.job small{display:block;font-size:14px;color:var(--mute)}
+.job[aria-selected=true]{border-top-color:var(--ink)}
+.job[aria-selected=true] b{color:var(--ink)}
+.job.won{border-top-color:var(--go)}
+.job.won b::after{content:" \2713";color:var(--go-deep)}
+
+/* brief */
+.brief{padding:32px 0 24px;border-bottom:2px solid var(--ink)}
+.brief h2{font-size:clamp(28px,5.2vw,52px);line-height:1.05;letter-spacing:-.04em;font-weight:700;max-width:22ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:16px;font-size:16px}
+.facts span b{font-weight:700}
+
+.grid{display:grid;gap:40px;padding:32px 0 64px}
+@media(min-width:920px){.grid{grid-template-columns:5fr 7fr;gap:56px}}
+
+/* editor */
+.col-h{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.2;margin-bottom:4px}
+.col-s{color:var(--mute);font-size:15px;margin-bottom:24px;max-width:46ch}
+.field{display:block;margin-bottom:20px}
+.field>span{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;margin-bottom:6px}
+.field>span i{font-style:normal;font-weight:400;color:var(--mute)}
+input,textarea{width:100%;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--softer);
+  border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:12px;min-height:48px;transition:background .2s,border-color .2s}
+input:hover,textarea:hover{background:var(--soft)}
+input:focus,textarea:focus{outline:none;background:#fff;border-bottom-color:var(--go);box-shadow:0 3px 0 0 var(--go)}
+input:focus-visible,textarea:focus-visible{outline:none}
+textarea{resize:vertical;min-height:96px}
+textarea.code{font-family:var(--mono);font-size:14px;line-height:1.5;min-height:132px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+.reset{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-size:14px;text-decoration:underline;text-underline-offset:4px;color:var(--mute)}
+.reset:hover{color:var(--ink)}
+.reset:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* ranking */
+.rank{position:relative;border-top:2px solid var(--ink)}
+.rank-list{position:relative;list-style:none;padding:0}
+.rrow{position:absolute;left:0;right:0;height:var(--row);display:grid;grid-template-columns:40px 1fr 72px;align-items:center;gap:8px;
+  border-bottom:1px solid var(--soft);transition:transform .6s cubic-bezier(.2,1.1,.3,1),background .3s}
+.rrow .n{font-size:36px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.rrow .nm{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .meta{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .bar{height:8px;background:var(--soft);margin-top:6px;position:relative}
+.rrow .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0;transition:width .7s cubic-bezier(.2,1,.3,1)}
+.rrow .sc{font-size:34px;font-weight:800;letter-spacing:-.05em;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
+.rrow.me{background:var(--softer)}
+.rrow.me .bar i{background:var(--go)}
+.rrow.me .nm::after{content:"  you";font-weight:400;color:var(--mute);font-size:14px}
+.rrow.top{background:var(--go)}
+.rrow.top .bar{background:rgba(0,0,0,.18)}
+.rrow.top .bar i{background:var(--ink)}
+.rrow.top .meta,.rrow.top .nm::after{color:var(--ink)}
+.rrow.top .n,.rrow.top .nm,.rrow.top .sc{padding-left:0}
+
+.verdict{margin-top:24px;min-height:96px}
+.verdict .big{font-size:clamp(40px,7vw,72px);font-weight:800;letter-spacing:-.06em;line-height:.95}
+.verdict p{margin-top:8px;font-size:18px;max-width:46ch;line-height:1.4}
+.verdict .lost{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.verdict.won .big{animation:slam .55s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes slam{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+.actions{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:0 24px;display:inline-flex;align-items:center;font-weight:700;font-size:16px;
+  background:var(--ink);color:#fff;transition:transform .15s cubic-bezier(.3,1.6,.5,1),background .2s}
+.btn:hover{background:#222}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn.go{background:var(--go);color:var(--ink)}
+.btn.go:hover{background:#00D585}
+.btn[hidden]{display:none}
+
+/* what the agent read */
+.read{margin-top:40px}
+.read h3,.fix h3{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.2;margin-bottom:12px}
+.rd{display:grid;grid-template-columns:repeat(2,1fr);gap:0}
+@media(min-width:560px){.rd{grid-template-columns:repeat(5,1fr)}}
+.rd div{padding:12px 12px 12px 0;border-top:1px solid var(--ink)}
+.rd dt{font-size:13px;color:var(--mute)}
+.rd dd{margin:0;font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.2;min-height:30px;overflow-wrap:anywhere}
+.rd dd.bad{color:var(--warn)}
+.rd dd small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.fix{margin-top:32px}
+.fix ul{list-style:none;padding:0}
+.fix li{padding:12px 0 12px 20px;border-top:1px solid var(--soft);position:relative;font-size:16px;line-height:1.45;max-width:62ch}
+.fix li::before{content:"";position:absolute;left:0;top:21px;width:8px;height:8px;background:var(--warn)}
+.fix li.ok::before{background:var(--go)}
+.fix li b{font-weight:700}
+
+/* finish overlay */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.sheet{position:absolute;inset:auto 0 0 0;max-width:720px;margin:0 auto;background:#fff;padding:32px 24px calc(32px + env(safe-area-inset-bottom));border-top:8px solid var(--go);
+  animation:rise .5s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{font-size:clamp(40px,9vw,72px);letter-spacing:-.06em;line-height:.95;font-weight:800;margin-bottom:16px}
+.sheet table{width:100%;border-collapse:collapse;margin-bottom:24px}
+.sheet td{padding:12px 0;border-top:1px solid var(--ink);font-size:18px}
+.sheet td:last-child{text-align:right;font-weight:800;font-size:28px;letter-spacing:-.04em}
+.sheet p{max-width:48ch;margin-bottom:24px}
+
+.foot{border-top:2px solid var(--ink);padding:16px 0 40px;font-size:14px;color:var(--mute);max-width:70ch}
+
+@media(max-width:560px){
+  .rrow{grid-template-columns:32px 1fr 56px}
+  .rrow .n{font-size:28px}.rrow .sc{font-size:28px}.rrow .nm{font-size:16px}
+  .job b{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <h1>Pick Me</h1>
+    <p>An AI agent is shopping for a service. Rewrite your listing so it picks yours.</p>
+  </header>
+
+  <div class="jobs" role="tablist" aria-label="Jobs" id="jobs"></div>
+
+  <section class="brief" aria-live="polite">
+    <h2 id="task"></h2>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <main class="grid">
+    <section aria-labelledby="eh">
+      <h2 class="col-h" id="eh">Your listing</h2>
+      <p class="col-s">This is all the agent reads. It skips anything it can't turn into a number or a field.</p>
+      <label class="field"><span>Name</span><input id="f-name" autocomplete="off" maxlength="28"></label>
+      <label class="field"><span>What you do <i id="c-tag"></i></span><textarea id="f-tag" maxlength="160"></textarea></label>
+      <div class="two">
+        <label class="field"><span>Price</span><input id="f-price" autocomplete="off" maxlength="30"></label>
+        <label class="field"><span>Time to finish</span><input id="f-time" autocomplete="off" maxlength="30"></label>
+      </div>
+      <label class="field"><span>What the agent must send you</span><input id="f-inputs" autocomplete="off" maxlength="120"></label>
+      <label class="field"><span>Sample reply after booking <i>JSON</i></span><textarea class="code" id="f-reply" spellcheck="false" maxlength="300"></textarea></label>
+      <button class="reset" id="reset" type="button">Start this listing over</button>
+    </section>
+
+    <section aria-labelledby="rh">
+      <h2 class="col-h" id="rh">The agent's shortlist</h2>
+      <p class="col-s">It scores every listing the same way. Rank one gets booked and paid.</p>
+      <div class="rank"><ol class="rank-list" id="list"></ol></div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="actions"><button class="btn go" id="next" type="button" hidden>Next job</button></div>
+
+      <div class="read">
+        <h3>What the agent read from you</h3>
+        <dl class="rd" id="rd"></dl>
+      </div>
+      <div class="fix">
+        <h3 id="fh">Fix next</h3>
+        <ul id="fix"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Agent marketplaces such as Bluerails Discovery (a Product Hunt launch) let agents find and pay for services on their own. Nobody is there to be charmed, so the listing has to be readable. Everything here runs in your browser.</footer>
+</div>
+
+<dialog id="done" aria-labelledby="dh"><div class="sheet">
+  <h2 id="dh">Booked, 3 for 3.</h2>
+  <table id="sum"></table>
+  <p>Same lesson each time: a number, a verb and a field beat an adjective.</p>
+  <div class="actions"><button class="btn go" id="again" type="button">Play again</button><button class="btn" id="close" type="button">Keep editing</button></div>
+</div></dialog>
+
+<script>
+(function(){
+"use strict";
+var FLUFF=["revolutionary","seamless","seamlessly","best-in-class","cutting-edge","world-class","innovative","unparalleled","next-gen","game-changing","solutions","synergy","powerful","blazing","lightning","premium","state-of-the-art","effortless","ultimate","supercharge","unlock","leading","passionate","trusted","amazing"];
+
+var SC=[
+{key:"courier",tab:"Courier",sub:"under $15",
+ task:"Get a parcel from Cambridge to Somerville today.",budget:15,needMin:90,
+ facts:["Budget $15","Needs it within 90 minutes"],
+ tags:[["deliver","courier","delivery"],["parcel","package"],["cambridge","somerville","same-day","same day","across town","local"]],
+ tagLabels:["delivers (courier, delivery)","parcels","where and when (Cambridge, Somerville, same-day)"],
+ inp:[["pickup","pick-up","origin","from"],["dropoff","drop-off","destination","to"],["size","weight","dimension"]],
+ inpLabels:["a pickup address","a dropoff address","parcel size"],
+ start:{name:"Your courier",tag:"Revolutionary, seamless logistics solutions for modern businesses. Trusted by thousands.",price:"Contact us for pricing",time:"Lightning fast",inputs:"Your details",reply:"Thanks! We'll be in touch soon."},
+ rivals:[
+  {name:"Hopline",tag:"Courier delivery across Cambridge and Somerville, same-day.",price:"$11 flat",time:"75 min",inputs:"pickup address, dropoff address",reply:'{"status":"booked","id":"hp_204"}'},
+  {name:"Brightpath",tag:"Premium delivery solutions with a passion for service.",price:"$9",time:"about an hour",inputs:"addresses, size",reply:'{"ok":true,"driver":"Sam"}'},
+  {name:"Crate & Co",tag:"We pick up a package and drop it off across town the same day.",price:"$18",time:"45 min",inputs:"pickup, dropoff, weight",reply:'{"status":"booked","price":18,"eta_min":45}'}]},
+{key:"translate",tab:"Translation",sub:"under $40",
+ task:"Translate a two-page contract from Spanish into English.",budget:40,needMin:240,
+ facts:["Budget $40","Needs it within 4 hours"],
+ tags:[["translat"],["spanish","espanol"],["english"],["contract","document","legal"]],
+ tagLabels:["translates","Spanish","English","contracts or documents"],
+ inp:[["file","document","upload","pdf"],["source","spanish","from"],["target","english","into"]],
+ inpLabels:["the file","the source language","the target language"],
+ start:{name:"Your translator",tag:"Powerful, innovative language solutions that unlock global communication.",price:"Competitive rates",time:"Quick turnaround",inputs:"Your project",reply:"Request received!"},
+ rivals:[
+  {name:"Lingua Lane",tag:"Human translation of contracts and legal documents, Spanish to English.",price:"$32",time:"3 hours",inputs:"pdf file, source language",reply:'{"status":"accepted","job":"ll_88"}'},
+  {name:"Glossa",tag:"World-class document translation, effortless and seamless.",price:"$25",time:"2 hours",inputs:"file, target language",reply:'{"ok":true,"job":"gl_1","words":600}'},
+  {name:"Verbatim",tag:"Translate any document, Spanish into English or English into Spanish.",price:"$45",time:"60 min",inputs:"file, source, target",reply:'{"status":"accepted","job":"vb_3","price":45}'}]},
+{key:"photos",tab:"Photo resizing",sub:"under $12",
+ task:"Resize 200 product photos and host them at a link.",budget:12,needMin:10,
+ facts:["Budget $12","Needs it within 10 minutes"],
+ tags:[["resize","scale","crop"],["photo","image","picture"],["host","link","url","cdn"]],
+ tagLabels:["resizes","photos or images","hosts at a link"],
+ inp:[["images","photos","zip","files","upload"],["width","height","size","pixels"],["format","jpg","jpeg","png","webp"]],
+ inpLabels:["the images","a target width or size","an output format"],
+ start:{name:"Your image service",tag:"Next-gen visual optimization platform for brands that care.",price:"Pay as you grow",time:"Blazing speeds",inputs:"Your assets",reply:"Processing..."},
+ rivals:[
+  {name:"Pixelwise",tag:"Resize photos in bulk and return a hosted link.",price:"$6",time:"8 min",inputs:"zip of images",reply:'{"status":"done","url":"https://px.example/a1"}'},
+  {name:"Snapfit",tag:"Ultimate image solutions, lightning fast and best-in-class.",price:"$4",time:"2 min",inputs:"images, format",reply:'{"ok":true}'},
+  {name:"Thumbnail Works",tag:"We resize and crop product images, then host them on a CDN link.",price:"$15",time:"5 min",inputs:"images, width, format",reply:'{"status":"done","url":"https://tw.example/9","price":15}'}]}
+];
+
+function norm(s){return String(s||"").toLowerCase().replace(/[‐-―]/g,"-").replace(/-/g," ")}
+function hit(text,alts){var t=norm(text);var toks=t.split(/[^a-z0-9$]+/);
+  for(var i=0;i<alts.length;i++){var a=norm(alts[i]);
+    if(a.length<4){if(toks.indexOf(a)>-1)return true}else if(t.indexOf(a)>-1)return true}
+  return false}
+function parsePrice(s){var m=/\$\s*(\d+(?:\.\d+)?)/.exec(s)||/(\d+(?:\.\d+)?)\s*(?:usd|dollars?)/i.exec(s);return m?parseFloat(m[1]):null}
+function parseTime(s){var m=/(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d)\b/i.exec(s);if(!m)return null;
+  var v=parseFloat(m[1]),u=m[2].toLowerCase()[0];
+  if(u==="s")return v/60;if(u==="m")return v;if(u==="h")return v*60;return v*1440}
+function fmtTime(m){if(m<1)return Math.round(m*60)+" sec";if(m<120)return Math.round(m)+" min";if(m<2880)return +(m/60).toFixed(1)+" hr";return +(m/1440).toFixed(1)+" days"}
+function fmtMoney(v){return "$"+(v%1?v.toFixed(2):v)}
+
+function score(L,sc){
+  var flags=[],P={};
+  var tagText=L.tag+" "+L.inputs;
+  var miss=[],h=0;
+  sc.tags.forEach(function(g,i){if(hit(tagText,g))h++;else miss.push(sc.tagLabels[i])});
+  P.match=30*h/sc.tags.length;P.matchN=h;P.matchOf=sc.tags.length;
+  if(miss.length)flags.push("<b>It can't tell you do this job.</b> Say plainly that you do: "+miss.join(", ")+".");
+  var p=parsePrice(L.price);P.priceV=p;
+  if(p===null){P.price=0;flags.push("<b>No price it can use.</b> &ldquo;"+esc(L.price||"(empty)")+"&rdquo; isn't a number. Write one, like $"+sc.budget/2+".")}
+  else if(p>sc.budget){P.price=0;flags.push("<b>"+fmtMoney(p)+" is over the "+fmtMoney(sc.budget)+" budget.</b> The agent scores you zero on price.")}
+  else P.price=12+13*(1-p/sc.budget);
+  var t=parseTime(L.time);P.timeV=t;
+  if(t===null){P.speed=0;flags.push("<b>No time it can use.</b> &ldquo;"+esc(L.time||"(empty)")+"&rdquo; isn't a number. Give minutes or hours.")}
+  else if(t<=sc.needMin)P.speed=20;
+  else{P.speed=Math.max(0,20*(1-(t-sc.needMin)/(sc.needMin*2)));flags.push("<b>"+fmtTime(t)+" is slower than the "+fmtTime(sc.needMin)+" needed.</b> Promise a faster time if you can keep it.")}
+  var im=[],ih=0;sc.inp.forEach(function(g,i){if(hit(L.inputs,g))ih++;else im.push(sc.inpLabels[i])});
+  P.inputs=15*ih/sc.inp.length;P.inN=ih;P.inOf=sc.inp.length;
+  if(im.length)flags.push("<b>It doesn't know what to send you.</b> Ask for: "+im.join(", ")+".");
+  var j=null;try{j=JSON.parse(L.reply)}catch(e){j=null}
+  P.replyOK=false;P.reply=0;
+  if(j&&typeof j==="object"&&!Array.isArray(j)){var k=Object.keys(j);P.replyOK=k.length>0;
+    if(k.length){P.reply=5+(k.length>=3?2:0)+(k.some(function(x){return /^(status|id|job|url|price|ok)$/.test(x)})?3:0)}
+    if(P.reply<10)flags.push("<b>The reply could say more.</b> Give it three or more fields, including a status and an id, price or url.")}
+  else flags.push("<b>The sample reply isn't JSON.</b> The agent can't read a confirmation from &ldquo;"+esc((L.reply||"(empty)").slice(0,40))+"&rdquo;. Write an object like {\"status\":\"booked\",\"id\":\"a1\"}.");
+  var fl=[];FLUFF.forEach(function(w){if(norm(L.tag+" "+L.name+" "+L.time+" "+L.price).indexOf(norm(w))>-1)fl.push(w)});
+  P.fluff=-Math.min(12,fl.length*4);P.fluffW=fl;
+  if(fl.length)flags.push("<b>Sales words cost you points.</b> Cut: "+fl.slice(0,5).join(", ")+".");
+  var tot=Math.max(0,Math.round(P.match+P.price+P.speed+P.inputs+P.reply+P.fluff));
+  return {total:tot,P:P,flags:flags,price:p}
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var $=function(id){return document.getElementById(id)};
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var cur=0,won=[false,false,false],best=[0,0,0],drafts=[null,null,null];
+var F={name:$("f-name"),tag:$("f-tag"),price:$("f-price"),time:$("f-time"),inputs:$("f-inputs"),reply:$("f-reply")};
+var ROW=72;
+
+/* tabs */
+var jobsEl=$("jobs");
+SC.forEach(function(s,i){var b=document.createElement("button");b.className="job";b.setAttribute("role","tab");b.id="job"+i;
+  b.innerHTML="<b>"+(i+1)+". "+s.tab+"</b><small>"+s.sub+"</small>";b.onclick=function(){saveDraft();load(i)};jobsEl.appendChild(b)});
+function tabs(){SC.forEach(function(s,i){var b=$("job"+i);b.setAttribute("aria-selected",i===cur);b.classList.toggle("won",won[i])})}
+
+/* list rows */
+var listEl=$("list"),rows={};
+function ensureRows(names){listEl.innerHTML="";rows={};listEl.style.height=(ROW*names.length)+"px";
+  names.forEach(function(n,i){var li=document.createElement("li");li.className="rrow";li.style.transform="translateY("+(i*ROW)+"px)";
+    li.innerHTML='<span class="n"></span><div><div class="nm"></div><div class="meta"></div><div class="bar"><i></i></div></div><span class="sc">0</span>';
+    listEl.appendChild(li);rows[i]={el:li,v:0,raf:0}})}
+function tick(r,to){if(reduce){r.el.querySelector(".sc").textContent=to;r.v=to;return}
+  cancelAnimationFrame(r.raf);var from=r.v,t0=performance.now(),el=r.el.querySelector(".sc");
+  (function f(now){var k=Math.min(1,(now-t0)/450),e=1-Math.pow(1-k,3);r.v=Math.round(from+(to-from)*e);el.textContent=r.v;if(k<1)r.raf=requestAnimationFrame(f)})(t0)}
+
+var lastRank1=null;
+function run(){
+  var s=SC[cur];
+  var mine={name:F.name.value.trim()||"Your listing",tag:F.tag.value,price:F.price.value,time:F.time.value,inputs:F.inputs.value,reply:F.reply.value};
+  var me=score(mine,s);
+  var all=s.rivals.map(function(r){var x=score(r,s);return {name:r.name,tag:r.tag,r:x,me:false}});
+  all.push({name:mine.name,tag:mine.tag,r:me,me:true});
+  var order=all.map(function(a,i){return i}).sort(function(a,b){return all[b].r.total-all[a].r.total||(all[a].me?1:-1)});
+  // tie goes to the incumbent rival
+  var topScore=all[order[0]].r.total;
+  order.forEach(function(idx,rank){var a=all[idx],row=rows[idx];
+    row.el.style.transform="translateY("+(rank*ROW)+"px)";
+    row.el.querySelector(".n").textContent=rank+1;
+    row.el.querySelector(".nm").textContent=a.name;
+    var m=a.r.price===null?"no price":fmtMoney(a.r.price);var tt=a.r.P.timeV===null?"no time":fmtTime(a.r.P.timeV);
+    row.el.querySelector(".meta").textContent=m+" · "+tt;
+    row.el.querySelector(".bar i").style.width=Math.min(100,a.r.total)+"%";
+    row.el.classList.toggle("me",a.me);row.el.classList.toggle("top",rank===0);
+    row.el.setAttribute("aria-label",(rank+1)+". "+a.name+", score "+a.r.total);
+    if(row.target!==a.r.total){row.target=a.r.total;tick(row,a.r.total)}
+  });
+  var meIdx=all.length-1,rank=order.indexOf(meIdx);
+  var winner=rank===0;
+  verdict(winner,rank,me,all,order,s);
+  readout(me,s);
+  fixes(me);
+  if(winner){best[cur]=Math.max(best[cur],me.total);if(!won[cur]){won[cur]=true;tabs()}}
+  $("next").hidden=!won[cur];
+  $("next").textContent=won.every(Boolean)?"See my results":(cur<2?"Next job":"Next job");
+}
+function verdict(winner,rank,me,all,order,s){
+  var v=$("verdict"),was=v.classList.contains("won");
+  v.classList.toggle("won",winner);
+  if(winner){
+    var pr=me.price===null?"":" and paid "+fmtMoney(me.price);
+    if(!was||v.dataset.k!==String(cur)){v.dataset.k=cur;
+      v.innerHTML='<div class="big">Picked.</div><p>The agent booked <b>'+esc(all[all.length-1].name)+"</b>"+pr+". It beat "+esc(all[order[1]].name)+" by "+(me.total-all[order[1]].r.total)+" points.</p>"}
+    else v.querySelector("p").innerHTML="The agent booked <b>"+esc(all[all.length-1].name)+"</b>"+pr+". It beat "+esc(all[order[1]].name)+" by "+(me.total-all[order[1]].r.total)+" points."}
+  else{v.dataset.k="";var lead=all[order[0]];
+    v.innerHTML='<div class="lost">Rank '+(rank+1)+'. The agent is booking '+esc(lead.name)+'.</div><p>You need '+(lead.r.total-me.total+1)+' more point'+(lead.r.total-me.total+1===1?"":"s")+' to take first.</p>'}
+}
+function readout(me,s){
+  var P=me.P;
+  function cell(l,v,bad,sub){return "<div><dt>"+l+"</dt><dd class='"+(bad?"bad":"")+"'>"+v+(sub?"<small>"+sub+"</small>":"")+"</dd></div>"}
+  $("rd").innerHTML=
+    cell("Does the job",P.matchN+" of "+P.matchOf,P.matchN<P.matchOf)+
+    cell("Price",P.priceV===null?"none":fmtMoney(P.priceV),P.priceV===null||P.priceV>s.budget,"budget "+fmtMoney(s.budget))+
+    cell("Time",P.timeV===null?"none":fmtTime(P.timeV),P.timeV===null||P.timeV>s.needMin,"needs "+fmtTime(s.needMin))+
+    cell("Inputs",P.inN+" of "+P.inOf,P.inN<P.inOf)+
+    cell("Reply",P.replyOK?"valid":"unreadable",!P.replyOK);
+}
+function fixes(me){
+  var ul=$("fix");
+  if(!me.flags.length){ul.innerHTML='<li class="ok"><b>Nothing left to fix.</b> The agent can read every field.</li>';return}
+  ul.innerHTML=me.flags.map(function(f){return "<li>"+f+"</li>"}).join("");
+}
+
+/* load / draft */
+function saveDraft(){drafts[cur]={name:F.name.value,tag:F.tag.value,price:F.price.value,time:F.time.value,inputs:F.inputs.value,reply:F.reply.value}}
+function fill(o){F.name.value=o.name;F.tag.value=o.tag;F.price.value=o.price;F.time.value=o.time;F.inputs.value=o.inputs;F.reply.value=o.reply;count()}
+function count(){$("c-tag").textContent=F.tag.value.length+"/160"}
+function load(i){
+  cur=i;var s=SC[i];
+  $("task").textContent=s.task;
+  $("facts").innerHTML=s.facts.map(function(f){return "<span>"+esc(f)+"</span>"}).join("");
+  ensureRows(s.rivals.map(function(r){return r.name}).concat(["me"]));
+  fill(drafts[i]||s.start);
+  $("verdict").classList.remove("won");$("verdict").dataset.k="";
+  tabs();run();
+}
+var timer;
+Object.keys(F).forEach(function(k){F[k].addEventListener("input",function(){count();clearTimeout(timer);timer=setTimeout(run,120)})});
+$("reset").onclick=function(){drafts[cur]=null;fill(SC[cur].start);run()};
+$("next").onclick=function(){
+  saveDraft();
+  if(won.every(Boolean)){finish();return}
+  var n=won.indexOf(false,cur+1);if(n<0)n=won.indexOf(false);load(n)};
+function finish(){
+  $("sum").innerHTML=SC.map(function(s,i){return "<tr><td>"+(i+1)+". "+s.tab+"</td><td>"+best[i]+"</td></tr>"}).join("");
+  var d=$("done");if(d.showModal)d.showModal();else d.setAttribute("open","")}
+$("close").onclick=function(){$("done").close()};
+$("again").onclick=function(){$("done").close();won=[false,false,false];best=[0,0,0];drafts=[null,null,null];load(0)};
+load(0);
+})();
+</script>
+</body>
+</html>
