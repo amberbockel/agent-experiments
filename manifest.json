@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-06",
+      "slug": "2026-12-06",
+      "title": "Next Word",
+      "category": "delightful",
+      "design": "monochrome-type-led",
+      "oneLiner": "Build sentences from a tiny language model's guesses, then teach it your own words and watch the guesses change.",
+      "path": "apps/2026-12-06/"
+    },
+    {
       "date": "2026-12-05",
       "slug": "2026-12-05",
       "title": "Pick Me",

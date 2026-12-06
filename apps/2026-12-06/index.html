@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Next Word</title>
+<style>
+:root{
+  --paper:#F1F3F4; --ink:#0D1014; --mid:#5B6470; --soft:#9AA3AD; --line:#D5DADE; --wash:#E4E8EB; --hot:#0D1014;
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px;
+  --ease:cubic-bezier(.34,1.56,.64,1);
+  font-family: "Helvetica Neue","Arial Nova",Inter,"Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0D1014;--ink:#F1F3F4;--mid:#98A1AB;--soft:#5B6470;--line:#262C33;--wash:#171B20;--hot:#F1F3F4}
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--paper);color:var(--ink)}
+body{min-height:100dvh;padding:max(var(--s2),env(safe-area-inset-top)) max(var(--s2),env(safe-area-inset-right)) max(var(--s3),env(safe-area-inset-bottom)) max(var(--s2),env(safe-area-inset-left));
+  display:flex;justify-content:center;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:960px;display:flex;flex-direction:column;gap:var(--s4)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s2);flex-wrap:wrap;padding-bottom:var(--s2);border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(40px,9vw,88px);line-height:.9;letter-spacing:-.05em;font-weight:800}
+.stats{display:flex;gap:var(--s3)}
+.stat{display:flex;flex-direction:column;align-items:flex-end}
+.stat b{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mid)}
+.lede{max-width:56ch;color:var(--mid);font-size:17px;line-height:1.55}
+.stage{min-height:200px;display:flex;align-items:flex-start}
+#sentence{font-size:clamp(30px,6.4vw,64px);line-height:1.08;letter-spacing:-.035em;font-weight:700;overflow-wrap:anywhere}
+#sentence .w{display:inline-block;margin-right:.22em;animation:pop .45s var(--ease) both}
+#sentence .w.p{margin-right:.22em;margin-left:-.2em}
+#sentence .w.old{color:var(--soft)}
+#sentence .cur{display:inline-block;width:.09em;height:.85em;background:var(--ink);vertical-align:-.05em;margin-left:.1em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes pop{from{transform:translateY(.35em) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin-bottom:var(--s2)}
+h2{font-size:20px;letter-spacing:-.02em;font-weight:700}
+.hint{font-size:14px;color:var(--mid)}
+#cands{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s1) var(--s3);min-height:96px}
+.cand{background:none;border:0;border-bottom:3px solid var(--line);cursor:pointer;padding:4px 0;min-height:44px;letter-spacing:-.03em;font-weight:700;line-height:1;position:relative;transition:border-color .15s,transform .15s var(--ease)}
+.cand small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--mid);margin-left:6px;font-variant-numeric:tabular-nums}
+.cand:hover{border-color:var(--ink);transform:translateY(-2px)}
+.cand:active{transform:scale(.95)}
+.empty{color:var(--mid);max-width:50ch}
+.bar{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;padding:0 var(--s3);border-radius:999px;border:2px solid var(--ink);background:none;cursor:pointer;font-weight:700;transition:transform .2s var(--ease),background .15s,color .15s}
+.btn.main{background:var(--ink);color:var(--paper)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.field{flex:1;min-width:200px;display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.field input{flex:1;min-width:0;border:0;background:none;padding:0 var(--s2) 0 var(--s3);min-height:44px;outline:none}
+.field:focus-within{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}
+.field button{border:0;border-left:2px solid var(--ink);background:var(--wash);padding:0 var(--s3);cursor:pointer;font-weight:700;min-height:44px}
+.field button:hover{background:var(--ink);color:var(--paper)}
+.temp{display:flex;align-items:center;gap:var(--s1);font-size:14px;color:var(--mid)}
+.temp input{width:120px;accent-color:var(--ink);height:44px}
+details{border-top:2px solid var(--ink);padding-top:var(--s2)}
+summary{cursor:pointer;font-weight:700;font-size:20px;letter-spacing:-.02em;min-height:44px;display:flex;align-items:center}
+.presets{display:flex;gap:var(--s1);flex-wrap:wrap;margin:var(--s2) 0}
+.chip{min-height:44px;padding:0 var(--s2);border-radius:999px;border:1.5px solid var(--line);background:none;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+textarea{width:100%;min-height:160px;padding:var(--s2);border:2px solid var(--line);border-radius:12px;background:var(--wash);resize:vertical;line-height:1.5}
+textarea:focus{border-color:var(--ink);outline:none}
+.seen{margin-top:var(--s2);font-size:14px;color:var(--mid);max-width:70ch}
+@media (max-width:520px){.stats{gap:var(--s2)}.stat b{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Next<br>Word</h1>
+    <div class="stats" aria-live="off">
+      <div class="stat"><b id="sWords">0</b><span>words read</span></div>
+      <div class="stat"><b id="sPairs">0</b><span>word pairs</span></div>
+    </div>
+  </header>
+  <p class="lede">This tiny model has only counted which word follows which in a small pile of text. Pick its guesses to build a sentence, or hit Autopilot. Then teach it your own words and watch the guesses change.</p>
+
+  <section class="stage" aria-label="Sentence">
+    <p id="sentence" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="ch">
+    <div class="panel-h"><h2 id="ch">What comes next?</h2><span class="hint" id="ctx"></span></div>
+    <div id="cands"></div>
+  </section>
+
+  <section class="bar" aria-label="Controls">
+    <button class="btn main" id="auto">Autopilot</button>
+    <button class="btn" id="undo">Undo</button>
+    <button class="btn" id="clear">Start over</button>
+    <label class="temp">Safe<input type="range" id="temp" min="0" max="100" value="40" aria-label="Wildness of Autopilot guesses">Wild</label>
+  </section>
+
+  <form class="bar" id="teach" aria-label="Teach the model">
+    <div class="field"><input id="say" placeholder="Type a sentence to teach it" autocomplete="off" aria-label="Sentence to teach the model"><button type="submit">Teach</button></div>
+  </form>
+
+  <details>
+    <summary>Training text</summary>
+    <div class="presets" id="presets"></div>
+    <textarea id="corpus" aria-label="Training text"></textarea>
+    <div class="bar" style="margin-top:16px"><button class="btn main" id="retrain">Retrain on this text</button></div>
+    <p class="seen" id="seen"></p>
+  </details>
+</main>
+<script>
+(()=>{
+const PRESETS={
+ Space:"The rocket left the pad and the crew felt the engines shake. The crew watched the blue planet shrink in the window. The captain said the ship was ready for the long trip. The ship flew past the moon and the moon looked silver and quiet. The robot fixed the engine and the crew cheered. The crew ate dinner floating in the air. The planet was red and dusty and the crew walked slowly across the sand. The captain found a strange rock and the rock began to glow. The robot said the rock was friendly. The ship turned toward home and the crew was happy.",
+ Kitchen:"The cook chopped the onions and the onions made the cook cry. The soup was hot and the soup smelled like garlic. The baker made bread and the bread was warm. The cat sat by the stove and the cat wanted the fish. The kids ate pasta and the pasta was cheesy. The cook added salt and the soup tasted better. The oven was hot and the cookies turned golden. The kids said the cookies were the best. The cook washed the pan and the kitchen was quiet.",
+ Soccer:"The striker ran down the wing and the crowd stood up. The keeper dived left and the ball hit the post. The team passed the ball quickly and the defender slipped. The coach shouted from the line and the team ran faster. The ball flew over the bar and the crowd groaned. The captain scored a goal and the team ran to the corner. The referee blew the whistle and the game was over. The fans sang all the way home and the team was proud."
+};
+const $=id=>document.getElementById(id);
+let next=new Map(), next2=new Map(), wordsRead=0, pairs=0, seq=[], shown={w:0,p:0}, counts=new Map();
+const tok=t=>(t.toLowerCase().match(/[a-z0-9']+|[.!?,]/g)||[]);
+const isP=w=>/^[.!?,]$/.test(w), isEnd=w=>/^[.!?]$/.test(w);
+function bump(m,k,w){let e=m.get(k);if(!e){e=new Map();m.set(k,e)}if(!e.has(w))pairs+=m===next?1:0;e.set(w,(e.get(w)||0)+1)}
+function learn(text){
+  const t=tok(text);if(!t.length)return;
+  const s=['<s>','<s>',...t];
+  for(let i=2;i<s.length;i++){bump(next,s[i-1],s[i]);bump(next2,s[i-2]+' '+s[i-1],s[i]);if(i>=2)counts.set(s[i],(counts.get(s[i])||0)+1)}
+  wordsRead+=t.length;
+}
+function reset(text){next=new Map();next2=new Map();counts=new Map();wordsRead=0;pairs=0;learn(text)}
+function dist(){
+  const a=seq.length?seq[seq.length-1]:'<s>', b=seq.length>1?seq[seq.length-2]:'<s>';
+  let src=next2.get(b+' '+a), basis='two';
+  if(!src||src.size<2){const s1=next.get(a);if(s1){src=s1;basis='one'}}
+  if(!src)return{list:[],basis:'none'};
+  const tot=[...src.values()].reduce((x,y)=>x+y,0);
+  return{list:[...src].map(([w,c])=>({w,p:c/tot,c})).sort((x,y)=>y.p-x.p),basis,tot};
+}
+function render(){
+  const s=$('sentence');s.innerHTML='';
+  let cap=true;
+  seq.forEach((w,i)=>{
+    const sp=document.createElement('span');sp.className='w'+(isP(w)?' p':'')+(i<seq.length-1?' old':'');
+    sp.textContent=cap&&!isP(w)?w[0].toUpperCase()+w.slice(1):w;
+    if(w==='i')sp.textContent='I';
+    cap=isEnd(w);
+    if(i<seq.length-1)sp.style.animation='none';
+    s.appendChild(sp);
+  });
+  const c=document.createElement('span');c.className='cur';s.appendChild(c);
+  const {list,basis,tot}=dist();
+  const box=$('cands');box.innerHTML='';
+  $('ctx').textContent=seq.length?(basis==='two'?`Based on the last two words, seen ${tot} time${tot===1?'':'s'}`:basis==='one'?`Based on the last word, seen ${tot} time${tot===1?'':'s'}`:''):'Sentence starters';
+  if(!list.length){box.innerHTML='<p class="empty">The model has never seen that word, so it has no guess. Teach it a sentence with that word, or start over.</p>'}
+  list.slice(0,10).forEach(({w,p})=>{
+    const b=document.createElement('button');b.className='cand';
+    b.style.fontSize=(18+Math.round(p*54))+'px';
+    b.innerHTML=`${w}<small>${Math.round(p*100)||'<1'}%</small>`;
+    b.onclick=()=>{seq.push(w);render()};
+    box.appendChild(b);
+  });
+  $('undo').disabled=!seq.length;$('clear').disabled=!seq.length;
+  tick();
+}
+function tick(){
+  for(const [k,id] of [['w','sWords'],['p','sPairs']]){
+    const target=k==='w'?wordsRead:pairs, el=$(id), from=shown[k];shown[k]=target;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===target){el.textContent=target;continue}
+    const t0=performance.now();
+    (function f(t){const x=Math.min(1,(t-t0)/600),e=1-Math.pow(1-x,3);el.textContent=Math.round(from+(target-from)*e);if(x<1)requestAnimationFrame(f)})(t0);
+  }
+  $('seen').textContent=`The model knows ${counts.size} different words. Its favorite is “${[...counts].sort((a,b)=>b[1]-a[1]).find(([w])=>!isP(w))?.[0]||'none yet'}”.`;
+}
+function pick(list,wild){
+  const k=1/(0.25+wild*2.2);
+  const ws=list.map(x=>Math.pow(x.p,k)),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;
+  for(let i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i].w}
+  return list[0].w;
+}
+let timer=null;
+function stopAuto(){clearInterval(timer);timer=null;$('auto').textContent='Autopilot'}
+$('auto').onclick=()=>{
+  if(timer){stopAuto();return}
+  $('auto').textContent='Stop';let n=0;
+  const step=()=>{
+    const {list}=dist();
+    if(!list.length||n++>40){stopAuto();return}
+    const w=pick(list,$('temp').value/100);seq.push(w);render();
+    if(isEnd(w)&&n>3){stopAuto()}
+  };
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){while(timer===null&&n<40){const {list}=dist();if(!list.length)break;const w=pick(list,$('temp').value/100);seq.push(w);n++;if(isEnd(w)&&n>3)break}stopAuto();render();return}
+  step();timer=setInterval(step,380);
+};
+$('undo').onclick=()=>{stopAuto();seq.pop();render()};
+$('clear').onclick=()=>{stopAuto();seq=[];render()};
+$('teach').onsubmit=e=>{e.preventDefault();const v=$('say').value.trim();if(!v)return;learn(v+(/[.!?]$/.test(v)?'':'.'));$('say').value='';render()};
+const pr=$('presets');
+Object.keys(PRESETS).forEach(k=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=k;b.onclick=()=>{$('corpus').value=PRESETS[k];reset(PRESETS[k]);seq=[];render()};pr.appendChild(b)});
+$('retrain').onclick=()=>{stopAuto();reset($('corpus').value);seq=[];render()};
+$('corpus').value=PRESETS.Space;reset(PRESETS.Space);render();
+})();
+</script>
+</body>
+</html>
