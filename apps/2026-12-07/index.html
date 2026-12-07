@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compaction</title>
+<meta name="description" content="An agent's context window is full. Choose what to keep, shrink, or drop, then see what it can still answer.">
+<style>
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#12203A; --muted:#5B6B86; --line:#DCE3EE;
+  --keep:#1F6FEB; --keep-soft:#E4EEFF;
+  --sum:#E8A317; --sum-soft:#FFF3D6;
+  --drop:#C7CFDD; --drop-soft:#EEF1F6;
+  --good:#12805C; --good-soft:#DDF4EA; --bad:#C23B4B; --bad-soft:#FBE4E7;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0C1424;--panel:#131E34;--ink:#E7EDF8;--muted:#92A2BF;--line:#26344F;
+  --keep:#5B9BFF;--keep-soft:#173058;--sum:#F2B73C;--sum-soft:#3A2F12;--drop:#3A4864;--drop-soft:#18233B;
+  --good:#45C79A;--good-soft:#12362B;--bad:#F07585;--bad-soft:#3C1A22}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;min-height:100dvh;
+  padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:720px;margin:0 auto}
+header{padding:calc(32px + env(safe-area-inset-top)) 0 16px}
+h1{font-size:clamp(2rem,7vw,2.75rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px;font-weight:750}
+header p{margin:0;color:var(--muted);max-width:52ch;font-size:1.0625rem}
+.tabs{display:flex;gap:8px;margin:24px 0 8px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:transform .2s var(--spring),background .2s}
+.tab:active{transform:scale(.96)}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--keep);outline-offset:2px}
+
+.meter{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);padding:12px 0 12px;margin-top:8px;border-bottom:1px solid var(--line)}
+.meter-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+.big{font-size:1.75rem;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big small{font-size:1rem;color:var(--muted);font-weight:500}
+.status{font-size:.9375rem;color:var(--muted);text-align:right}
+.status.over{color:var(--bad);font-weight:650}
+.bar{display:flex;height:28px;border-radius:8px;background:var(--drop-soft);overflow:hidden;border:1px solid var(--line)}
+.seg{height:100%;transition:width .45s var(--spring),background .25s;border-right:2px solid var(--bg);min-width:0}
+.seg.keep{background:var(--keep)}.seg.sum{background:var(--sum)}
+.bar.over{outline:2px solid var(--bad)}
+.legend{display:flex;gap:16px;margin-top:8px;font-size:.8125rem;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+ul.items{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:grid;gap:8px;transition:opacity .25s,border-color .25s}
+.item[data-mode=drop]{opacity:.55}
+.item[data-mode=keep]{border-color:color-mix(in srgb,var(--keep) 50%,var(--line))}
+.item[data-mode=sum]{border-color:color-mix(in srgb,var(--sum) 60%,var(--line))}
+.row1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.name{font-weight:650}
+.src{color:var(--muted);font-size:.875rem;margin-top:2px;max-width:60ch}
+.cost{font-family:var(--mono);font-size:.875rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--drop-soft);padding:4px;border-radius:10px}
+.seg3 label{position:relative}
+.seg3 input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.seg3 span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:7px;font-size:.9375rem;font-weight:600;color:var(--muted);transition:background .2s,color .2s,transform .2s var(--spring)}
+.seg3 input:active+span{transform:scale(.95)}
+.seg3 input:focus-visible+span{outline:3px solid var(--keep)}
+.seg3 input:checked+span{color:#fff}
+.seg3 label.k input:checked+span{background:var(--keep)}
+.seg3 label.s input:checked+span{background:var(--sum);color:#2A1E00}
+.seg3 label.d input:checked+span{background:var(--drop);color:var(--ink)}
+
+.run{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font:inherit;font-size:1.0625rem;font-weight:700;cursor:pointer;transition:transform .2s var(--spring),opacity .2s;margin:8px 0 48px}
+.run:active:not(:disabled){transform:scale(.98)}
+.run:disabled{opacity:.35;cursor:not-allowed}
+
+.results{margin:8px 0 64px}
+.results[hidden]{display:none}
+.score{display:flex;align-items:baseline;gap:12px;margin:8px 0 16px}
+.score .n{font-size:3.5rem;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.score p{margin:0;color:var(--muted)}
+.q{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:16px;margin-bottom:8px;animation:pop .5s var(--spring) both}
+.q.ok{border-left-color:var(--good)}.q.no{border-left-color:var(--bad)}
+.q h3{margin:0 0 8px;font-size:1rem}
+.ans{margin:0;padding:8px 12px;border-radius:8px;font-size:.9375rem}
+.ok .ans{background:var(--good-soft)}.no .ans{background:var(--bad-soft)}
+.why{margin:8px 0 0;color:var(--muted);font-size:.875rem}
+.verdict{font-weight:700}
+.ok .verdict{color:var(--good)}.no .verdict{color:var(--bad)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.again{min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:650;cursor:pointer;margin-top:8px}
+footer{padding:0 0 40px;color:var(--muted);font-size:.8125rem;max-width:60ch}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.burst b{position:absolute;width:10px;height:10px;border-radius:3px;animation:fall 1.4s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Compaction</h1>
+  <p>An agent's context window is full. Decide what stays word for word, what shrinks to a summary, and what goes. Then quiz it.</p>
+  <div class="tabs" role="group" aria-label="Session"></div>
+</header>
+
+<section class="meter" aria-label="Context window">
+  <div class="meter-top">
+    <div class="big"><span id="used">0</span> <small>of <span id="cap">0</span> tokens</small></div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="legend"><span><i style="background:var(--keep)"></i>Kept in full</span><span><i style="background:var(--sum)"></i>Summarized to a quarter</span><span><i style="background:var(--drop)"></i>Dropped</span></div>
+</section>
+
+<ul class="items" id="items"></ul>
+<button class="run" id="run">Ask the agent 6 questions</button>
+
+<section class="results" id="results" hidden aria-live="polite">
+  <div class="score"><div class="n" id="scoreN">0</div><p id="scoreP"></p></div>
+  <div id="qs"></div>
+  <button class="again" id="again">Try again with a different plan</button>
+</section>
+
+<footer>Real agents hit this wall constantly: when the window fills, tools like Claude Code compact the history into a summary. Summaries keep the gist and lose the exact strings, which is usually what you needed. Inspired by the wave of agent tracing and memory tools on Product Hunt this week, such as Tracea.</footer>
+</div>
+
+<script>
+const SESSIONS=[
+{id:'bug',name:'Fix a login bug',cap:64,items:[
+ {id:'a',n:'System prompt',s:'Rules, tool list, "run tests before you finish"',t:10,gist:'Run the tests before finishing.'},
+ {id:'b',n:'Your request',s:'"Users get logged out in a loop. Fix it."',t:6,gist:'Fix the logout loop.'},
+ {id:'c',n:'auth/session.ts',s:'The file the agent read, 140 lines',t:24,detail:'Line 88 sets the cookie expiry.'},
+ {id:'d',n:'Test output',s:'Stack trace and 11 passing tests',t:20,detail:'The failing test is "session refreshes before expiry".'},
+ {id:'e',n:'Grep results',s:'Every file that mentions "session"',t:16},
+ {id:'f',n:'A failed attempt',s:'Raising the timeout, which changed nothing',t:14,gist:'Raising the timeout was tried and did not help.'},
+ {id:'g',n:'Your correction',s:'"Do not touch billing/"',t:4,detail:'The billing/ folder is off limits.'},
+ {id:'h',n:'Agent narration',s:'"Let me look at that... interesting..."',t:12},
+ {id:'i',n:'Fetched docs page',s:'A framework guide on cookies',t:18}],
+ qs:[
+ {i:'a',need:'gist',q:'Does it still know to run tests before finishing?',guess:'It forgets and declares victory without running anything.'},
+ {i:'b',need:'gist',q:'What was it asked to do?',guess:'It asks you to repeat the task.'},
+ {i:'c',need:'detail',q:'Which line sets the cookie expiry?',guess:'It guesses line 40. Wrong file region.'},
+ {i:'d',need:'detail',q:'Which test is failing, exactly?',guess:'It reruns the whole suite to find out again.'},
+ {i:'f',need:'gist',q:'What has it already tried that failed?',guess:'It raises the timeout again. Third time now.'},
+ {i:'g',need:'detail',q:'Which folder is off limits?',guess:'It edits billing/ "to be thorough".'}]},
+{id:'trip',name:'Plan a team offsite',cap:54,items:[
+ {id:'a',n:'Your brief',s:'"Offsite for 14 people, in October"',t:5,detail:'14 people are coming.'},
+ {id:'b',n:'Budget email',s:'Finance thread with one hard number',t:8,detail:'The cap is $9,500, hard.'},
+ {id:'c',n:'Venue search',s:'Twelve listings with photos and prices',t:26,gist:'The Lisbon quinta is the shortlisted venue.'},
+ {id:'d',n:'Flight price table',s:'Fares from five cities',t:22,detail:'The cheapest fare to Lisbon is $212.'},
+ {id:'e',n:'Priya\'s allergy note',s:'A short message before lunch',t:6,detail:'Marcus has a severe nut allergy.'},
+ {id:'f',n:'Rejected venues',s:'Why each one was ruled out',t:14,gist:'The Porto loft was ruled out for no step-free access.'},
+ {id:'g',n:'Weather chatter',s:'Forecast comparisons',t:12},
+ {id:'h',n:'Tool retry logs',s:'Three timeouts and a retry',t:10},
+ {id:'i',n:'Dinner brainstorm',s:'Sixteen restaurant ideas',t:16}],
+ qs:[
+ {i:'a',need:'detail',q:'How many people are coming?',guess:'"Around ten, maybe." Not close enough to book.'},
+ {i:'b',need:'detail',q:'What is the budget cap?',guess:'It assumes $15,000 and picks the nice hotel.'},
+ {i:'c',need:'gist',q:'Which venue is shortlisted?',guess:'It starts the venue search over.'},
+ {i:'d',need:'detail',q:'What is the cheapest fare to Lisbon?',guess:'It quotes last year\'s price from memory.'},
+ {i:'e',need:'detail',q:'Who has the severe nut allergy?',guess:'It books a satay dinner for everyone.'},
+ {i:'f',need:'gist',q:'Why was the Porto loft ruled out?',guess:'It proposes the Porto loft again.'}]}
+];
+const $=s=>document.querySelector(s);
+const summ=t=>Math.max(1,Math.round(t*.25));
+let cur=0,modes={};
+function size(it){const m=modes[it.id];return m==='keep'?it.t:m==='sum'?summ(it.t):0}
+function used(){return SESSIONS[cur].items.reduce((a,it)=>a+size(it),0)}
+function tween(el,to){const from=+el.textContent||0;if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===to){el.textContent=to;return}
+  const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/350);el.textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0)}
+function load(i){
+  cur=i;const S=SESSIONS[i];modes={};S.items.forEach(it=>modes[it.id]='keep');
+  document.querySelectorAll('.tab').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  $('#cap').textContent=S.cap;$('#results').hidden=true;
+  const ul=$('#items');ul.innerHTML='';
+  S.items.forEach(it=>{
+    const li=document.createElement('li');li.className='item';li.dataset.mode='keep';li.id='it-'+it.id;
+    li.innerHTML=`<div class="row1"><div><div class="name">${it.n}</div><div class="src">${it.s}</div></div><div class="cost" data-cost>${it.t} tk</div></div>
+    <div class="seg3" role="radiogroup" aria-label="${it.n}">
+    <label class="k"><input type="radio" name="r-${it.id}" value="keep" checked><span>Keep</span></label>
+    <label class="s"><input type="radio" name="r-${it.id}" value="sum"><span>Summarize</span></label>
+    <label class="d"><input type="radio" name="r-${it.id}" value="drop"><span>Drop</span></label></div>`;
+    li.querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{modes[it.id]=r.value;li.dataset.mode=r.value;
+      li.querySelector('[data-cost]').textContent=(r.value==='keep'?it.t:r.value==='sum'?summ(it.t):0)+' tk';update()}));
+    ul.appendChild(li)});
+  const bar=$('#bar');bar.innerHTML='';
+  S.items.forEach(it=>{const d=document.createElement('div');d.className='seg';d.id='sg-'+it.id;d.title=it.n;bar.appendChild(d)});
+  $('#used').textContent='0';update();
+}
+function update(){
+  const S=SESSIONS[cur],u=used(),over=u-S.cap;
+  S.items.forEach(it=>{const d=$('#sg-'+it.id),m=modes[it.id];d.style.width=(size(it)/Math.max(S.cap,u)*100)+'%';d.className='seg '+(m==='drop'?'':m)});
+  $('#bar').classList.toggle('over',over>0);
+  tween($('#used'),u);
+  const st=$('#status');st.className='status'+(over>0?' over':'');
+  st.textContent=over>0?`Over by ${over}. Shrink something.`:`${S.cap-u} tokens free`;
+  $('#run').disabled=over>0;
+}
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const b=document.createElement('div');b.className='burst';
+  const cs=['#1F6FEB','#E8A317','#12805C','#C23B4B'];
+  for(let i=0;i<40;i++){const p=document.createElement('b');p.style.left='50%';p.style.top='40%';p.style.background=cs[i%4];
+    p.style.setProperty('--dx',(Math.random()*600-300)+'px');p.style.setProperty('--dy',(Math.random()*500-100)+'px');b.appendChild(p)}
+  document.body.appendChild(b);setTimeout(()=>b.remove(),1500)}
+$('#run').addEventListener('click',()=>{
+  const S=SESSIONS[cur],box=$('#qs');box.innerHTML='';let score=0;
+  S.qs.forEach((q,i)=>{
+    const it=S.items.find(x=>x.id===q.i),m=modes[q.i];
+    const ok=m==='keep'||(m==='sum'&&q.need==='gist');
+    if(ok)score++;
+    const text=it.detail&&q.need==='detail'?it.detail:it.gist;
+    const why=ok?(m==='keep'?'Kept in full.':'The summary was enough for this.'):
+      m==='drop'?'You dropped it, so nothing was left.':'The summary lost the exact wording this needed.';
+    const d=document.createElement('div');d.className='q '+(ok?'ok':'no');d.style.animationDelay=(i*90)+'ms';
+    d.innerHTML=`<h3>${q.q}</h3><p class="ans"><span class="verdict">${ok?'Answers:':'Fumbles:'}</span> ${ok?text:q.guess}</p><p class="why">${why}</p>`;
+    box.appendChild(d)});
+  $('#results').hidden=false;$('#scoreN').textContent='0';
+  tween($('#scoreN'),score);
+  $('#scoreN').insertAdjacentText('beforeend','');
+  $('#scoreP').textContent=score===6?`out of 6. Perfect compaction, with ${S.cap-used()} tokens to spare.`:`out of 6. Each fumble is a detail the agent will now invent.`;
+  if(score===6)celebrate();
+  $('#results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+});
+$('#again').addEventListener('click',()=>{$('#results').hidden=true;window.scrollTo({top:0,behavior:'auto'})});
+SESSIONS.forEach((s,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=s.name;b.addEventListener('click',()=>load(i));document.querySelector('.tabs').appendChild(b)});
+load(0);
+</script>
+</body>
+</html>

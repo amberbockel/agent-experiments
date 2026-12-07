@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-07",
+      "slug": "2026-12-07",
+      "title": "Compaction",
+      "category": "trend",
+      "design": "clean-dashboard-dataviz",
+      "oneLiner": "An agent's context window is full: choose what to keep, shrink or drop, then see what it can still answer.",
+      "path": "apps/2026-12-07/"
+    },
+    {
       "date": "2026-12-06",
       "slug": "2026-12-06",
       "title": "Next Word",
