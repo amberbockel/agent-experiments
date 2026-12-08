@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spin and Solve</title>
+<meta name="description" content="A pass-and-play word wheel game for two to four players.">
+<style>
+:root{
+  --paper:#eef1f7; --card:#ffffff; --ink:#0e1a3c; --muted:#56608180; --soft:#5a6482;
+  --cobalt:#2c46ff; --gold:#ffb41f; --coral:#ff5a4d; --mint:#14b88a; --line:#d5dbea;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper)}
+body{min-height:100dvh;font:16px/1.5 var(--sans);color:var(--ink);background:
+ radial-gradient(900px 500px at 85% -10%,#dfe5ff 0,transparent 60%),var(--paper);
+ padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:960px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:8px}
+h1,h2{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.hidden{display:none!important}
+
+/* setup */
+#setup{padding:48px 0 24px;max-width:560px}
+#setup h1{font-size:clamp(48px,12vw,88px)}
+#setup p.lede{font-family:var(--serif);font-size:20px;line-height:1.6;color:var(--soft);margin:16px 0 32px;max-width:46ch}
+.players{display:grid;gap:8px;margin-bottom:16px}
+.prow{display:flex;gap:8px}
+.prow input{flex:1;min-height:48px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:17px;color:var(--ink)}
+.prow input:focus{border-color:var(--cobalt);outline:none;box-shadow:0 0 0 4px #2c46ff22}
+.iconbtn{width:48px;height:48px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:20px;transition:transform .2s var(--spring)}
+.iconbtn:active{transform:scale(.92)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:17px;transition:transform .2s var(--spring),box-shadow .2s}
+.btn.primary{background:var(--cobalt);color:#fff;box-shadow:0 10px 24px -8px #2c46ffaa}
+.btn.primary:hover{box-shadow:0 14px 28px -8px #2c46ffcc}
+.btn.primary:active{transform:scale(.96)}
+.btn.ghost{background:var(--card);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.rounds{display:flex;gap:8px;align-items:center;margin-top:24px;color:var(--soft)}
+.rounds select{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;color:var(--ink)}
+
+/* game */
+#game{display:grid;gap:24px;grid-template-columns:1fr;padding-top:8px}
+@media(min-width:860px){#game{grid-template-columns:1.15fr 1fr;align-items:start}}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.top h2{font-size:28px}
+.top .meta{color:var(--soft);font-size:15px}
+.scores{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.score{background:var(--card);border-radius:16px;padding:12px 16px;border:1.5px solid transparent;transition:transform .35s var(--spring),border-color .2s,box-shadow .3s}
+.score.on{border-color:var(--cobalt);transform:translateY(-4px);box-shadow:0 14px 26px -12px #2c46ff88}
+.score b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score .tot{font-family:var(--serif);font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.score .rnd{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.board{background:var(--ink);border-radius:24px;padding:20px;color:#fff;box-shadow:0 24px 48px -24px #0e1a3caa}
+.cat{font-family:var(--serif);font-size:20px;color:#b9c3ea;margin-bottom:16px}
+.words{display:flex;flex-wrap:wrap;gap:8px 24px;min-height:120px;align-content:flex-start}
+.word{display:flex;gap:4px}
+.tile{width:clamp(28px,7.4vw,44px);height:clamp(40px,10.4vw,60px);border-radius:8px;background:#1d2d5f;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:clamp(20px,5vw,30px);perspective:300px}
+.tile.live{background:#fff;color:var(--ink);animation:flip .5s var(--spring) both;animation-delay:var(--d,0s)}
+.tile.blank{background:#2a3c78}
+.tile.miss{background:var(--coral);color:#fff}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+.msg{margin-top:24px;min-height:52px;font-family:var(--serif);font-size:20px;line-height:1.4;color:#fff}
+.side{display:grid;gap:16px}
+.wheelbox{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto}
+#wheel{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.7,.1,1);filter:drop-shadow(0 18px 24px #0e1a3c33)}
+.pointer{position:absolute;left:50%;top:-6px;width:28px;height:36px;transform:translateX(-50%);background:var(--coral);clip-path:polygon(0 0,100% 0,50% 100%);z-index:2}
+.hub{position:absolute;inset:36% ;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:clamp(16px,4vw,22px);text-align:center;line-height:1;transition:transform .2s var(--spring);z-index:1}
+.hub:hover:not(:disabled){transform:scale(1.06)}
+.hub:disabled{opacity:.55;cursor:not-allowed}
+.kb{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.key{min-height:44px;border-radius:10px;background:var(--card);font-weight:700;border:1.5px solid var(--line);transition:transform .15s var(--spring),background .2s}
+.key:hover:not(:disabled){background:#e3e8ff}
+.key:active:not(:disabled){transform:scale(.9)}
+.key.vowel{border-color:var(--gold)}
+.key:disabled{opacity:.28;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .btn{flex:1}
+dialog{border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px);box-shadow:0 30px 60px -20px #0e1a3c88;color:var(--ink)}
+dialog::backdrop{background:#0e1a3c99;backdrop-filter:blur(4px)}
+dialog h2{font-size:28px;margin-bottom:8px}
+dialog input{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);font:inherit;font-size:20px;margin:16px 0;text-transform:uppercase}
+dialog .row{justify-content:flex-end}
+.final{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.final li{display:flex;justify-content:space-between;padding:12px 16px;background:var(--paper);border-radius:12px;font-variant-numeric:tabular-nums}
+.final li:first-child{background:var(--gold);font-weight:700}
+.pop{animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.8)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section id="setup">
+  <h1>Spin and Solve</h1>
+  <p class="lede">Spin the wheel, call a letter, and race to solve the hidden phrase. Pass one device around the table.</p>
+  <div class="players" id="plist"></div>
+  <div class="row">
+    <button class="btn ghost" id="addP">Add player</button>
+  </div>
+  <div class="rounds"><label for="nr">Puzzles to play</label>
+    <select id="nr"><option>3</option><option selected>4</option><option>5</option></select></div>
+  <div class="row" style="margin-top:32px"><button class="btn primary" id="start">Start game</button></div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="top"><h2 id="roundTitle"></h2><span class="meta" id="roundMeta"></span></div>
+  <div class="scores" id="scores"></div>
+  <div>
+    <div class="board">
+      <div class="cat" id="cat"></div>
+      <div class="words" id="words" aria-live="polite"></div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </div>
+  <div class="side">
+    <div class="wheelbox">
+      <div class="pointer"></div>
+      <svg id="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+      <button class="hub" id="spin">Spin</button>
+    </div>
+    <div class="kb" id="kb"></div>
+    <div class="actions">
+      <button class="btn ghost" id="solve">Solve it</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="solveDlg"><form method="dialog" id="solveForm">
+  <h2>Solve the puzzle</h2><p id="solveHint" style="color:var(--soft)">Type the whole phrase.</p>
+  <input id="solveIn" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your answer">
+  <div class="row"><button type="button" class="btn ghost" id="solveCancel">Cancel</button><button class="btn primary" value="ok">Check answer</button></div>
+</form></dialog>
+
+<dialog id="endDlg"><h2 id="endTitle"></h2><ol class="final" id="final"></ol>
+  <div class="row"><button class="btn primary" id="again">Play again</button></div></dialog>
+
+<script>
+const PUZZLES=[
+["Food","PEANUT BUTTER AND JELLY"],["Food","PEPPERONI PIZZA"],["Food","CHOCOLATE CHIP COOKIES"],["Food","MACARONI AND CHEESE"],
+["Place","THE GRAND CANYON"],["Place","A TROPICAL ISLAND"],["Place","THE NORTH POLE"],["Place","OUTER SPACE"],
+["Thing","A ROLLER COASTER"],["Thing","SKATEBOARD"],["Thing","A TELESCOPE"],["Thing","UNDERWATER CAMERA"],
+["Phrase","PIECE OF CAKE"],["Phrase","BREAK THE ICE"],["Phrase","ONCE IN A BLUE MOON"],["Phrase","THE EARLY BIRD CATCHES THE WORM"],
+["Animals","A SLEEPY PANDA"],["Animals","FLYING SQUIRREL"],["Animals","THE CURIOUS OCTOPUS"],["Animals","GIANT TORTOISE"],
+["Science","THE SOLAR SYSTEM"],["Science","GRAVITY"],["Science","A SHOOTING STAR"],["Science","VOLCANIC ERUPTION"],
+["Fun","A SLEEPOVER PARTY"],["Fun","HIDE AND SEEK"],["Fun","MOVIE NIGHT"],["Fun","SNOWBALL FIGHT"],
+["Boston","THE FREEDOM TRAIL"],["Boston","A FENWAY FRANK"],["Job","ASTRONAUT"],["Job","MARINE BIOLOGIST"]
+];
+const VALS=[100,500,200,BANK=-1,800,300,LOSE=-2,600,150,900,250,400];
+const COLS=['#2c46ff','#ffb41f','#14b88a','#0e1a3c','#ff5a4d','#8a4dff'];
+const $=s=>document.querySelector(s);
+const VOW='AEIOU';
+let S={};
+const names=['Player 1','Player 2'];
+
+function renderPlist(){
+  const el=$('#plist');el.innerHTML='';
+  names.forEach((n,i)=>{
+    const r=document.createElement('div');r.className='prow';
+    r.innerHTML=`<input value="${n.replace(/"/g,'&quot;')}" aria-label="Player ${i+1} name" maxlength="14">`;
+    r.firstChild.oninput=e=>names[i]=e.target.value;
+    if(names.length>2){const b=document.createElement('button');b.className='iconbtn';b.textContent='✕';b.setAttribute('aria-label','Remove player');b.onclick=()=>{names.splice(i,1);renderPlist()};r.append(b)}
+    el.append(r)});
+  $('#addP').disabled=names.length>=4;
+}
+$('#addP').onclick=()=>{names.push('Player '+(names.length+1));renderPlist()};
+renderPlist();
+
+// wheel
+(function(){
+  const svg=$('#wheel'),n=VALS.length,a=2*Math.PI/n;let h='';
+  VALS.forEach((v,i)=>{
+    const a0=i*a-Math.PI/2-a/2,a1=a0+a,p=(r,t)=>[r*Math.cos(t),r*Math.sin(t)];
+    const [x0,y0]=p(98,a0),[x1,y1]=p(98,a1);
+    const fill=v===BANK?'#0e1a3c':v===LOSE?'#fff':COLS[i%COLS.length===3?0:i%COLS.length];
+    const f=v===BANK?'#0e1a3c':v===LOSE?'#e9ecf6':['#2c46ff','#ffb41f','#14b88a','#ff5a4d','#8a4dff','#ff8a1f'][i%6];
+    const tc=v===BANK?'#ff5a4d':v===LOSE?'#0e1a3c':(f==='#ffb41f'||f==='#ff8a1f')?'#0e1a3c':'#fff';
+    const mid=a0+a/2,[tx,ty]=p(64,mid),rot=mid*180/Math.PI+90-90+90;
+    const label=v===BANK?'BANKRUPT':v===LOSE?'LOSE TURN':v;
+    h+=`<path d="M0 0L${x0} ${y0}A98 98 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#fff" stroke-width="1.5"/>`+
+      `<text x="${tx}" y="${ty}" fill="${tc}" font-size="${typeof label==='string'?6:10}" font-weight="800" font-family="Georgia,serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid*180/Math.PI} ${tx} ${ty})">${label}</text>`;
+  });
+  svg.innerHTML=h+'<circle r="98" fill="none" stroke="#0e1a3c" stroke-width="3"/>';
+})();
+
+function start(){
+  const ps=names.map((n,i)=>({name:(n||'').trim()||'Player '+(i+1),total:0,round:0,shown:0}));
+  const pool=PUZZLES.slice().sort(()=>Math.random()-.5);
+  S={ps,cur:0,n:+$('#nr').value,r:0,pool,rot:0,spinning:false,solving:false};
+  $('#setup').classList.add('hidden');$('#game').classList.remove('hidden');
+  nextPuzzle();
+}
+function nextPuzzle(){
+  S.r++;S.over=false;S.cur=(S.r-1)%S.ps.length;
+  const [c,t]=S.pool[S.r-1];S.cat=c;S.text=t;S.used=new Set();S.val=null;
+  S.ps.forEach(p=>p.round=0);
+  $('#roundTitle').textContent='Puzzle '+S.r+' of '+S.n;
+  $('#cat').textContent='Category: '+c;
+  buildKb();buildBoard();say(S.ps[S.cur].name+', spin the wheel or buy a vowel for 250.');update();
+}
+function buildKb(){
+  const kb=$('#kb');kb.innerHTML='';
+  for(const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
+    const b=document.createElement('button');b.className='key'+(VOW.includes(ch)?' vowel':'');b.textContent=ch;b.dataset.l=ch;
+    b.onclick=()=>pick(ch);kb.append(b)}
+}
+function buildBoard(reveal){
+  const w=$('#words');w.innerHTML='';
+  S.text.split(' ').forEach(word=>{
+    const d=document.createElement('div');d.className='word';
+    for(const ch of word){
+      const t=document.createElement('div');t.className='tile';
+      const show=S.used.has(ch)||reveal;
+      if(show){t.classList.add('live');t.textContent=ch;if(reveal&&!S.used.has(ch))t.classList.add('miss');t.style.setProperty('--d',(Math.random()*.4)+'s')}
+      else t.classList.add('blank');
+      d.append(t)}
+    w.append(d)})
+}
+function say(m){$('#msg').textContent=m}
+function update(){
+  const sc=$('#scores');sc.innerHTML='';
+  S.ps.forEach((p,i)=>{const d=document.createElement('div');d.className='score'+(i===S.cur&&!S.over?' on':'');
+    d.innerHTML=`<b>${esc(p.name)}</b><div class="tot" data-i="${i}">${p.shown}</div><div class="rnd">this puzzle: ${p.round}</div>`;sc.append(d)});
+  S.ps.forEach((p,i)=>count(i));
+  const p=S.ps[S.cur],letters=[...S.text].filter(c=>c!==' ');
+  const consLeft=letters.some(c=>!VOW.includes(c)&&!S.used.has(c));
+  $('#spin').disabled=S.spinning||S.val!==null||S.over||!consLeft;
+  $('#solve').disabled=S.spinning||S.over;
+  document.querySelectorAll('.key').forEach(k=>{
+    const l=k.dataset.l,v=VOW.includes(l);
+    k.disabled=S.over||S.spinning||S.used.has(l)||(v?(S.val!==null||p.round<250):S.val===null)});
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function count(i){
+  const p=S.ps[i],el=document.querySelector(`.tot[data-i="${i}"]`);if(!el)return;
+  const from=p.shown,to=p.total;if(from===to)return;
+  const t0=performance.now(),dur=600;
+  (function f(t){const k=Math.min(1,(t-t0)/dur);p.shown=Math.round(from+(to-from)*k);el.textContent=p.shown;if(k<1)requestAnimationFrame(f)})(t0);
+}
+function nextPlayer(){S.cur=(S.cur+1)%S.ps.length;S.val=null}
+$('#spin').onclick=()=>{
+  if(S.spinning)return;S.spinning=true;update();
+  const i=Math.floor(Math.random()*VALS.length),a=360/VALS.length;
+  S.rot+=360*5+((360-(i*a))-(S.rot%360)+360)%360;
+  const w=$('#wheel');w.style.transform=`rotate(${S.rot}deg)`;
+  say('Spinning…');
+  const done=()=>{S.spinning=false;const v=VALS[i],p=S.ps[S.cur];
+    if(v===BANK){p.round=0;say(p.name+' hit Bankrupt and loses this puzzle’s money.');nextPlayer();S.ps[S.cur];say($('#msg').textContent+' '+S.ps[S.cur].name+' is up.')}
+    else if(v===LOSE){say(p.name+' loses a turn.');nextPlayer();say($('#msg').textContent+' '+S.ps[S.cur].name+' is up.')}
+    else{S.val=v;say(p.name+' spun '+v+'. Pick a consonant.')}
+    update()};
+  const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?50:4300;
+  setTimeout(done,ms);
+};
+function pick(ch){
+  if(S.spinning||S.over)return;
+  const p=S.ps[S.cur],hits=[...S.text].filter(c=>c===ch).length;S.used.add(ch);
+  if(VOW.includes(ch)){p.round-=250;p.total-=0}
+  if(hits){
+    if(!VOW.includes(ch))p.round+=S.val*hits;
+    buildBoard();say(`${ch}: ${hits} found. ${p.name} keeps the turn.`);S.val=null;
+  }else{
+    buildBoard();say(`No ${ch}. ${S.ps[(S.cur+1)%S.ps.length].name} is up.`);nextPlayer();
+  }
+  S.val=null;update();checkFull();
+}
+function checkFull(){
+  if(S.over)return;
+  if([...S.text].filter(c=>c!==' ').every(c=>S.used.has(c)))win(S.cur,true);
+}
+$('#solve').onclick=()=>{$('#solveIn').value='';$('#solveDlg').showModal();setTimeout(()=>$('#solveIn').focus(),50)};
+$('#solveCancel').onclick=()=>$('#solveDlg').close();
+$('#solveForm').onsubmit=()=>{
+  const g=$('#solveIn').value.toUpperCase().replace(/[^A-Z ]/g,'').replace(/\s+/g,' ').trim();
+  if(g===S.text)win(S.cur);
+  else{const p=S.ps[S.cur];nextPlayer();say(`Not quite. ${S.ps[S.cur].name} is up.`);update()}
+};
+function win(i,full){
+  const p=S.ps[i];S.over=true;p.total+=Math.max(p.round,0)+(full?0:0)+500;
+  buildBoard(true);document.querySelectorAll('.tile.live').forEach(t=>t.classList.remove('miss'));
+  say(`${p.name} solved it! Banks ${Math.max(p.round,0)} plus a 500 bonus.`);
+  update();
+  setTimeout(()=>{
+    if(S.r>=S.n)finish();
+    else{const b=$('#solve');b.disabled=false;b.textContent='Next puzzle';b.onclick=()=>{b.textContent='Solve it';b.onclick=solveClick;nextPuzzle()}}
+  },200);
+}
+const solveClick=$('#solve').onclick;
+function finish(){
+  const o=S.ps.slice().sort((a,b)=>b.total-a.total);
+  $('#endTitle').textContent=(o[1]&&o[1].total===o[0].total)?'It’s a tie!':o[0].name+' wins!';
+  $('#final').innerHTML=o.map(p=>`<li><span>${esc(p.name)}</span><span>${p.total}</span></li>`).join('');
+  $('#endDlg').showModal();
+}
+$('#again').onclick=()=>{$('#endDlg').close();$('#game').classList.add('hidden');$('#setup').classList.remove('hidden')};
+$('#start').onclick=start;
+</script>
+</body>
+</html>

@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-08",
+      "slug": "2026-12-08",
+      "title": "Spin and Solve",
+      "category": "games",
+      "design": "modern-editorial",
+      "oneLiner": "A pass-and-play word wheel for two to four players: spin, call a letter, then solve the phrase.",
+      "path": "apps/2026-12-08/"
+    },
+    {
       "date": "2026-12-07",
       "slug": "2026-12-07",
       "title": "Compaction",
