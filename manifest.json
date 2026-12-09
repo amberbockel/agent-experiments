@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-09",
+      "slug": "2026-12-09",
+      "title": "Sixty Tuesdays",
+      "category": "trend",
+      "design": "maximalist-contemporary",
+      "oneLiner": "Replay the same sixty simulated delivery days with a courier agent, teach it lessons, and watch the failures disappear.",
+      "path": "apps/2026-12-09/"
+    },
+    {
       "date": "2026-12-08",
       "slug": "2026-12-08",
       "title": "Spin and Solve",

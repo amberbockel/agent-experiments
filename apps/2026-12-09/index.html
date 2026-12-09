@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sixty Tuesdays</title>
+<meta name="description" content="Replay the same sixty delivery days with a simulated courier agent, teach it lessons, and watch the failures disappear.">
+<style>
+:root{
+  --ink:#16094f; --deep:#0c0535; --white:#fff8f0;
+  --lime:#b8ff3d; --pink:#ff3d8b; --orange:#ff9a1f; --cyan:#2de2e6; --violet:#7a5cff;
+  --f:"Avenir Next","Helvetica Neue","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --ease:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ink)}
+body{min-height:100dvh;background:
+  radial-gradient(900px 600px at 85% -10%,#3b1fd1 0,transparent 60%),
+  radial-gradient(700px 500px at -10% 110%,#7a1b8c 0,transparent 60%),var(--ink);
+  color:var(--white);font-family:var(--f);line-height:1.5;
+  padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:24px}
+header h1{font-weight:900;font-size:clamp(40px,9vw,88px);line-height:.92;letter-spacing:-.045em}
+header p{margin-top:16px;max-width:52ch;font-size:clamp(16px,2.2vw,19px);color:#e3dcff}
+.layout{display:grid;gap:24px}
+@media(min-width:960px){.stage{position:sticky;top:16px}.layout{grid-template-columns:1.35fr 1fr;align-items:start;gap:32px}}
+.stage{background:var(--deep);border-radius:28px;padding:20px;box-shadow:0 24px 60px -20px rgba(122,92,255,.55),0 0 0 2px rgba(255,255,255,.08) inset}
+.scorebar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.big{font-weight:900;font-size:clamp(88px,20vw,180px);line-height:.8;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:var(--lime);transition:color .3s}
+.big small{font-size:.38em;letter-spacing:-.02em;margin-left:4px}
+.big.low{color:var(--pink)}.big.mid{color:var(--orange)}
+.tally{font-size:15px;color:#cfc6ff;max-width:24ch;text-align:right}
+.tally b{display:block;font-size:22px;color:var(--white);font-weight:800;letter-spacing:-.02em}
+canvas{display:block;width:100%;aspect-ratio:14/9;border-radius:18px;background:#120a45}
+.legend{display:flex;gap:16px;margin-top:12px;font-size:14px;color:#cfc6ff;flex-wrap:wrap}
+.legend i{display:inline-block;width:20px;height:6px;border-radius:3px;margin-right:8px;vertical-align:middle}
+.panel{display:grid;gap:16px}
+h2{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.sub{font-size:15px;color:#d8d0ff;margin-top:4px}
+.lessons{display:grid;gap:12px}
+.lesson{appearance:none;border:0;text-align:left;font:inherit;color:#150a4a;cursor:pointer;min-height:72px;
+  border-radius:20px;padding:16px 56px 16px 18px;position:relative;background:var(--c);
+  box-shadow:0 8px 0 -2px rgba(0,0,0,.28);transition:transform .25s var(--ease),box-shadow .25s,filter .2s,opacity .2s;opacity:.62;filter:saturate(.7)}
+.lesson b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.lesson span{display:block;font-size:14px;line-height:1.4;margin-top:2px;opacity:.85}
+.lesson::after{content:"";position:absolute;right:16px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;
+  border:3px solid #150a4a;background:transparent;transition:background .2s,transform .3s var(--ease)}
+.lesson[aria-checked=true]{opacity:1;filter:none;transform:translateY(-2px);box-shadow:0 10px 0 -2px rgba(0,0,0,.35)}
+.lesson[aria-checked=true]::after{background:#150a4a;transform:scale(1.1) rotate(8deg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23b8ff3d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:70%;background-position:center;background-repeat:no-repeat}
+.lesson:active{transform:translateY(3px) scale(.985);box-shadow:0 3px 0 -2px rgba(0,0,0,.3)}
+.lesson:hover{opacity:1}
+.run{margin:8px 0 16px;appearance:none;border:0;font:inherit;font-weight:900;font-size:20px;letter-spacing:-.02em;min-height:60px;width:100%;
+  border-radius:20px;background:var(--lime);color:#150a4a;cursor:pointer;box-shadow:0 8px 0 #6aa512;transition:transform .2s var(--ease),box-shadow .2s,opacity .2s}
+.run:hover{transform:translateY(-2px);box-shadow:0 10px 0 #6aa512}
+.run:active{transform:translateY(6px);box-shadow:0 2px 0 #6aa512}
+.run[disabled]{opacity:.55;cursor:progress;transform:none;box-shadow:0 8px 0 #6aa512}
+.run.stale{animation:nudge 1.6s var(--ease) infinite}
+@keyframes nudge{0%,70%,100%{transform:none}80%{transform:translateY(-4px)}90%{transform:translateY(1px)}}
+:focus-visible{outline:4px solid var(--cyan);outline-offset:3px}
+.causes{display:grid;gap:12px}
+.cause{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end;font-size:15px}
+.cause b{font-weight:700}
+.cause output{font-weight:900;font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.track{grid-column:1/-1;height:12px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:6px;background:var(--pink)}
+.history{display:flex;align-items:flex-end;gap:8px;min-height:96px;flex-wrap:wrap}
+.hbar{width:44px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:13px;color:#d8d0ff}
+.hbar i{display:block;width:100%;border-radius:10px 10px 4px 4px;background:var(--violet);min-height:6px;transition:height .6s var(--ease)}
+.hbar.last i{background:var(--lime)}
+.hbar b{color:var(--white);font-size:14px}
+.empty{font-size:15px;color:#cfc6ff}
+.reset{appearance:none;background:none;border:2px solid rgba(255,255,255,.3);color:var(--white);font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:22px;cursor:pointer;transition:background .2s}
+.reset:hover{background:rgba(255,255,255,.12)}
+footer{font-size:14px;color:#bdb2f5;max-width:70ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Sixty Tuesdays</h1>
+    <p>A courier agent runs the same sixty simulated delivery days, every round. Teach it lessons from what went wrong, then replay the very same days and see what changed.</p>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Simulation">
+      <div class="scorebar">
+        <div class="big" id="big" aria-hidden="true">0<small>%</small></div>
+        <div class="tally"><b id="tallyN">0 of 60</b><span id="tallyT">days delivered</span></div>
+      </div>
+      <canvas id="cv" role="img" aria-label="City map. Each line is one simulated delivery day from the depot on the left. Green lines arrive, pink lines fail."></canvas>
+      <div class="legend"><span><i style="background:var(--lime)"></i>Delivered</span><span><i style="background:var(--pink)"></i>Failed</span><span id="verdict" aria-live="polite"></span></div>
+    </section>
+
+    <aside class="panel">
+      <div>
+        <h2>Lessons for the agent</h2>
+        <p class="sub">Switch on what you want it to learn. One of these is a trap.</p>
+      </div>
+      <div class="lessons" id="lessons" role="group" aria-label="Lessons"></div>
+      <button class="run" id="run">Replay the sixty days</button>
+
+      <div>
+        <h2>Why days failed</h2>
+        <p class="sub">The first thing that went wrong on each failed day.</p>
+      </div>
+      <div class="causes" id="causes"></div>
+
+      <div>
+        <h2>Rounds so far</h2>
+        <div class="history" id="hist"><p class="empty">Your rounds will stack up here.</p></div>
+      </div>
+      <div><button class="reset" id="reset">Start over</button></div>
+    </aside>
+  </div>
+  <footer>Inspired by simulation-first agent tooling such as Plurai Simulation, where an agent practises in a made-up world before it meets real customers. Everything here runs offline in your browser. The days are fixed, so any change in score comes from the lessons, not luck.</footer>
+</div>
+
+<script>
+(()=>{
+const W=14,H=9,N=60,START=[0,4];
+const LESSONS=[
+ {id:'reroute',c:'#2de2e6',t:'Check for closed roads before leaving',d:'Plans around blocked streets instead of walking into them.'},
+ {id:'cover',c:'#ff9a1f',t:'Bag the parcel when rain is forecast',d:'Costs nothing, saves the delivery.'},
+ {id:'confirm',c:'#b8ff3d',t:'Confirm the address with the customer',d:'One quick message before setting off.'},
+ {id:'early',c:'#ff7ac0',t:'Leave earlier in the day',d:'Adds a buffer for detours and weather.'},
+ {id:'decoy',c:'#a99cff',t:'Only ever use the safe outer roads',d:'Sounds careful. Check what it does to the clock.'}
+];
+const CAUSES=[
+ {k:'closed',n:'Walked into a closed road'},
+ {k:'soaked',n:'Parcel soaked in the rain'},
+ {k:'wrong',n:'Delivered to the wrong door'},
+ {k:'late',n:'Arrived too late'}
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const key=(x,y)=>x+','+y, inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+
+// the fixed sixty days
+const worlds=[];
+for(let i=0;i<N;i++){
+  const r=rng(i*7919+13);
+  let dest;do{dest=[6+Math.floor(r()*8),Math.floor(r()*H)]}while(dest[0]===START[0]&&dest[1]===START[1]);
+  const closed=new Set();
+  while(closed.size<5){const c=[1+Math.floor(r()*(W-1)),Math.floor(r()*H)];
+    if(c[0]===dest[0]&&c[1]===dest[1])continue;closed.add(key(c[0],c[1]));}
+  const rain=r()<.4, mix=r()<.3;
+  const wx=Math.min(W-1,Math.max(1,dest[0]+(r()<.5?-1:1)));
+  worlds.push({dest,closed,rain,mix,wrong:[wx,dest[1]]});
+}
+const manh=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
+
+function mono(a,b,r){const p=[a.slice()];let [x,y]=a;
+  while(x!==b[0]||y!==b[1]){const dx=Math.abs(b[0]-x),dy=Math.abs(b[1]-y);
+    if(r()<dx/(dx+dy)) x+=Math.sign(b[0]-x); else y+=Math.sign(b[1]-y); p.push([x,y]);}
+  return p}
+function bfs(a,b,closed,r){
+  const prev=new Map([[key(...a),null]]),q=[a];
+  while(q.length){const c=q.shift();if(c[0]===b[0]&&c[1]===b[1])break;
+    const ns=[[1,0],[-1,0],[0,1],[0,-1]].sort(()=>r()-.5);
+    for(const [dx,dy] of ns){const x=c[0]+dx,y=c[1]+dy,k=key(x,y);
+      if(!inb(x,y)||prev.has(k)||closed.has(k))continue;prev.set(k,c);q.push([x,y]);}}
+  if(!prev.has(key(...b)))return null;
+  const p=[];let c=b;while(c){p.unshift(c);c=prev.get(key(...c))}return p}
+
+function simulate(w,i,L,mask){
+  const r=rng(i*31+mask*977+5);
+  const target=(w.mix&&!L.confirm)?w.wrong:w.dest;
+  const seg=(a,b)=>L.reroute?(bfs(a,b,w.closed,r)||mono(a,b,r)):mono(a,b,r);
+  let path;
+  if(L.decoy){const wp=[Math.max(1,Math.floor(target[0]/2)),0];path=seg(START,wp).concat(seg(wp,target).slice(1))}
+  else path=seg(START,target);
+  for(let k=1;k<path.length;k++){
+    if(w.closed.has(key(...path[k]))) return{path:path.slice(0,k+1),ok:false,cause:'closed'};
+  }
+  if(w.rain&&!L.cover&&r()<.8) return{path,ok:false,cause:'soaked'};
+  if(target===w.wrong&&w.mix&&!L.confirm) return{path,ok:false,cause:'wrong'};
+  const steps=path.length-1+(w.rain?3:0), budget=manh(START,w.dest)+(L.early?8:3);
+  if(steps>budget) return{path,ok:false,cause:'late'};
+  return{path,ok:true,cause:null};
+}
+
+// state
+let sel=new Set(), rounds=[], runs=[], running=false, startT=0, lastRunSet='', confetti=[], raf=0;
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let cw=0,ch=0,dpr=1;
+function size(){dpr=Math.min(2,devicePixelRatio||1);const b=cv.getBoundingClientRect();cw=b.width;ch=b.height;cv.width=cw*dpr;cv.height=ch*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw(performance.now())}
+new ResizeObserver(size).observe(cv);
+
+// ui build
+const lw=$('#lessons');
+LESSONS.forEach(l=>{const b=document.createElement('button');b.className='lesson';b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked','false');
+  b.style.setProperty('--c',l.c);b.dataset.id=l.id;b.innerHTML=`<b>${l.t}</b><span>${l.d}</span>`;
+  b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);on?sel.add(l.id):sel.delete(l.id);refreshRun();};
+  lw.appendChild(b)});
+const cw2=$('#causes');
+CAUSES.forEach(c=>{const d=document.createElement('div');d.className='cause';d.innerHTML=`<b>${c.n}</b><output id="n_${c.k}">0</output><div class="track"><i id="t_${c.k}"></i></div>`;cw2.appendChild(d)});
+
+function mask(){return LESSONS.reduce((m,l,i)=>m|(sel.has(l.id)?1<<i:0),0)}
+function refreshRun(){const b=$('#run');const n=sel.size;
+  b.textContent=rounds.length===0?'Replay the sixty days':`Replay with ${n} lesson${n===1?'':'s'}`;
+  b.classList.toggle('stale',!running&&String(mask())!==lastRunSet&&rounds.length>0)}
+
+function layout(){const pad=cw*.04,gw=(cw-pad*2)/(W-1),gh=(ch-pad*2)/(H-1);return{pad,gw,gh,px:(x)=>pad+x*gw,py:(y)=>pad+y*gh}}
+function drawBase(){
+  ctx.clearRect(0,0,cw,ch);const L=layout();
+  ctx.fillStyle='#120a45';ctx.fillRect(0,0,cw,ch);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.arc(L.px(x),L.py(y),Math.max(1.5,cw*.0035),0,7);ctx.fill()}
+  // doors
+  const seen=new Set();worlds.forEach(w=>{const k=key(...w.dest);if(seen.has(k))return;seen.add(k);
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(L.px(w.dest[0]),L.py(w.dest[1]),cw*.011,0,7);ctx.stroke()});
+  // depot
+  const s=cw*.03;ctx.fillStyle='#fff8f0';ctx.beginPath();ctx.roundRect(L.px(0)-s/2,L.py(4)-s/2,s,s,s*.3);ctx.fill();
+  ctx.fillStyle='#16094f';ctx.font=`900 ${s*.6}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('D',L.px(0),L.py(4)+1);
+}
+function pathPoint(path,t){// t 0..1 -> partial polyline cells
+  const n=path.length-1,f=t*n,k=Math.floor(f),fr=f-k;return{k,fr}}
+function draw(now){
+  drawBase();if(!runs.length&&!confetti.length)return;
+  const L=layout();ctx.lineJoin='round';ctx.lineCap='round';
+  runs.forEach(r=>{
+    const t=reduce?1:Math.min(1,Math.max(0,(now-startT-r.delay)/r.dur));if(t<=0)return;
+    const p=r.res.path,{k,fr}=pathPoint(p,t),jx=r.jit[0]*L.gw*.16,jy=r.jit[1]*L.gh*.16;
+    ctx.beginPath();ctx.moveTo(L.px(p[0][0]),L.py(p[0][1]));
+    for(let i=1;i<=k&&i<p.length;i++)ctx.lineTo(L.px(p[i][0])+jx,L.py(p[i][1])+jy);
+    if(k<p.length-1){const a=p[k],b=p[k+1];ctx.lineTo(L.px(a[0]+(b[0]-a[0])*fr)+jx,L.py(a[1]+(b[1]-a[1])*fr)+jy)}
+    ctx.strokeStyle=r.res.ok?'rgba(184,255,61,.5)':'rgba(255,61,139,.55)';ctx.lineWidth=Math.max(2,cw*.0055);ctx.stroke();
+    if(t>=1&&!r.res.ok){const e=p[p.length-1],x=L.px(e[0])+jx,y=L.py(e[1])+jy,z=cw*.008;
+      ctx.strokeStyle='#ff3d8b';ctx.lineWidth=Math.max(2,cw*.005);ctx.beginPath();ctx.moveTo(x-z,y-z);ctx.lineTo(x+z,y+z);ctx.moveTo(x+z,y-z);ctx.lineTo(x-z,y+z);ctx.stroke()}
+    if(t>=1&&r.res.ok){const e=p[p.length-1];ctx.fillStyle='#b8ff3d';ctx.beginPath();ctx.arc(L.px(e[0])+jx,L.py(e[1])+jy,cw*.0075,0,7);ctx.fill()}
+  });
+  confetti.forEach(c=>{ctx.fillStyle=c.col;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.fillRect(-4,-2,8,4);ctx.restore()});
+}
+function stats(now){
+  let ok=0;const cnt={closed:0,soaked:0,wrong:0,late:0};
+  runs.forEach(r=>{const done=reduce||now-startT>=r.delay+r.dur;if(!done)return;r.res.ok?ok++:cnt[r.res.cause]++});
+  return{ok,cnt}}
+function paint(now){
+  const {ok,cnt}=stats(now);const pct=Math.round(ok/N*100);
+  const big=$('#big');big.firstChild.nodeValue=pct;big.className='big '+(pct<40?'low':pct<80?'mid':'');
+  $('#tallyN').textContent=`${ok} of ${N}`;
+  const mx=Math.max(1,N*.5);
+  CAUSES.forEach(c=>{$('#n_'+c.k).textContent=cnt[c.k];$('#t_'+c.k).style.width=(cnt[c.k]/mx*100)+'%'});
+}
+function frame(now){
+  // confetti physics
+  confetti.forEach(c=>{c.x+=c.vx;c.y+=c.vy;c.vy+=.12;c.a+=c.va});confetti=confetti.filter(c=>c.y<ch+20);
+  draw(now);paint(now);
+  const end=runs.length&&now-startT>=Math.max(...runs.map(r=>r.delay+r.dur));
+  if(running&&end)finish();
+  if(running||confetti.length)raf=requestAnimationFrame(frame);else raf=0;
+}
+function finish(){
+  running=false;$('#run').disabled=false;
+  const {ok,cnt}=stats(1e9);const pct=Math.round(ok/N*100);
+  const prev=rounds.length?rounds[rounds.length-1].pct:null;
+  rounds.push({pct,n:rounds.length+1});lastRunSet=String(mask());refreshRun();renderHist();
+  const worst=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const worstName=worst[1]?CAUSES.find(c=>c.k===worst[0]).n.toLowerCase():'';
+  let v;
+  if(pct>=95)v=`${ok} of 60 delivered. Rehearsal paid off.`;
+  else if(prev===null)v=`Baseline: ${60-ok} days went wrong. Biggest cause: ${worstName}.`;
+  else if(pct>prev)v=`Up ${pct-prev} points. Still stuck on: ${worstName}.`;
+  else if(pct<prev)v=`Down ${prev-pct} points. A lesson is costing you days.`;
+  else v=`No change. Try a different lesson.`;
+  $('#verdict').textContent=v;
+  if(pct>=95&&!reduce){for(let i=0;i<120;i++)confetti.push({x:cw/2,y:ch*.55,vx:(Math.random()-.5)*10,vy:-Math.random()*9-2,a:0,va:(Math.random()-.5)*.4,col:['#b8ff3d','#ff3d8b','#2de2e6','#ff9a1f','#fff8f0'][i%5]})}
+}
+function renderHist(){const h=$('#hist');h.innerHTML='';
+  rounds.forEach((r,i)=>{const d=document.createElement('div');d.className='hbar'+(i===rounds.length-1?' last':'');
+    d.innerHTML=`<b>${r.pct}%</b><i style="height:6px"></i><span>R${r.n}</span>`;h.appendChild(d);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{d.querySelector('i').style.height=Math.max(6,r.pct*.7)+'px'}))});
+}
+function run(){
+  if(running)return;
+  const m=mask(),Lo={};LESSONS.forEach(l=>Lo[l.id]=sel.has(l.id));
+  const r=rng(m*13+rounds.length*7+1);
+  runs=worlds.map((w,i)=>({res:simulate(w,i,Lo,m),delay:i*38,dur:650+r()*350,jit:[r()-.5,r()-.5]}));
+  startT=performance.now();running=true;confetti=[];$('#run').disabled=true;$('#run').classList.remove('stale');
+  $('#verdict').textContent='';
+  if(reduce){running=false;$('#run').disabled=false;paint(1e9);draw(1e9);finish();return}
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+}
+$('#run').onclick=run;
+$('#reset').onclick=()=>{if(running)return;sel.clear();document.querySelectorAll('.lesson').forEach(b=>b.setAttribute('aria-checked','false'));
+  rounds=[];runs=[];lastRunSet='';confetti=[];$('#hist').innerHTML='<p class="empty">Your rounds will stack up here.</p>';$('#verdict').textContent='';
+  paint(0);draw(0);refreshRun();run()};
+size();refreshRun();run();
+})();
+</script>
+</body>
+</html>
