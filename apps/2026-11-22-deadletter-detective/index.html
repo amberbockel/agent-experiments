@@ -340,39 +340,106 @@ var OCR=(function(){
   }
   function read(canvas,singleWord){
     return get().then(function(w){
-      return w.setParameters({
-        tessedit_pageseg_mode: singleWord?"8":"7",
-        tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz '-"
-      }).then(function(){ return w.recognize(canvas); })
-       .then(function(r){ return { text:(r.data.text||""), conf:r.data.confidence||0 }; });
+      var primary = singleWord?"8":"7";
+      function pass(psm){
+        return w.setParameters({
+          tessedit_pageseg_mode: psm,
+          tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz '-",
+          user_defined_dpi:"300"
+        }).then(function(){ return w.recognize(canvas); })
+         .then(function(r){ return { text:(r.data.text||""), conf:r.data.confidence||0 }; });
+      }
+      /* two segmentations: the fitted word/line pass and a raw-line pass.
+         handwriting trips one or the other, so keep whichever read more confidently. */
+      return pass(primary).then(function(a){
+        return pass("13").then(function(b){
+          var aL=(a.text||"").replace(/[^A-Za-z]/g,"").length;
+          var bL=(b.text||"").replace(/[^A-Za-z]/g,"").length;
+          if(aL===0 && bL>0) return b;
+          if(bL===0 && aL>0) return a;
+          if(b.conf > a.conf + 4) return b;
+          if(a.conf > b.conf + 4) return a;
+          return bL>aL ? b : a;
+        });
+      });
     });
   }
   return { get:get, read:read, onProgress:function(f){prog=f;}, warm:function(){ return get(); } };
 })();
 
-/* image -> cleaned canvas (grayscale, Otsu threshold, polarity fix) */
+/* image -> { display, ocr }. Isolate the written word and clean it for the
+   recognizer: adaptive (local) threshold that shrugs off shadow and uneven
+   light, a stroke-thickening pass, auto-crop to the ink, upscale, and pad.
+   display = the cropped photo for the evidence frame; ocr = the binary Tesseract reads. */
 function preprocess(img){
   var w0=img.naturalWidth||img.width, h0=img.naturalHeight||img.height;
-  var scale=1;
-  if(h0>900) scale=900/h0;
-  else if(h0<260) scale=260/h0;
-  var w=Math.max(1,Math.round(w0*scale)), h=Math.max(1,Math.round(h0*scale));
-  var c=document.createElement("canvas"); c.width=w; c.height=h;
-  var x=c.getContext("2d"); x.drawImage(img,0,0,w,h);
-  var d, p;
-  try{ d=x.getImageData(0,0,w,h); p=d.data; }catch(e){ return c; }
-  var hist=new Array(256).fill(0), g=new Uint8Array(w*h), i,j;
-  for(i=0,j=0;i<p.length;i+=4,j++){ var v=(p[i]*0.299+p[i+1]*0.587+p[i+2]*0.114)|0; g[j]=v; hist[v]++; }
-  var total=w*h, sum=0, t;
-  for(t=0;t<256;t++) sum+=t*hist[t];
-  var sumB=0,wB=0,wF=0,maxv=0,thr=127;
-  for(t=0;t<256;t++){ wB+=hist[t]; if(!wB)continue; wF=total-wB; if(!wF)break; sumB+=t*hist[t]; var mB=sumB/wB, mF=(sum-sumB)/wF, bt=wB*wF*(mB-mF)*(mB-mF); if(bt>maxv){maxv=bt;thr=t;} }
-  var dark=0;
-  for(j=0;j<g.length;j++){ if(g[j]<thr) dark++; }
-  var invert = dark > total*0.5; /* background is dark -> invert so text stays dark */
-  for(i=0,j=0;i<p.length;i+=4,j++){ var on=g[j]<thr; if(invert)on=!on; var val=on?30:245; p[i]=p[i+1]=p[i+2]=val; }
-  x.putImageData(d,0,0);
-  return c;
+  var AMAX=1800, s=1; if(Math.max(w0,h0)>AMAX) s=AMAX/Math.max(w0,h0);
+  var w=Math.max(1,Math.round(w0*s)), h=Math.max(1,Math.round(h0*s));
+  var src=document.createElement("canvas"); src.width=w; src.height=h;
+  var sx=src.getContext("2d"); sx.drawImage(img,0,0,w,h);
+  var d,p; try{ d=sx.getImageData(0,0,w,h); p=d.data; }catch(e){ return {display:src, ocr:src}; }
+  var N=w*h, g=new Float32Array(N), i,j, x, y;
+  for(i=0,j=0;i<p.length;i+=4,j++){ g[j]=p[i]*0.299+p[i+1]*0.587+p[i+2]*0.114; }
+
+  /* integral image -> O(1) local mean for the adaptive threshold */
+  var IW=w+1, II=new Float64Array(IW*(h+1));
+  for(y=0;y<h;y++){ var rs=0; for(x=0;x<w;x++){ rs+=g[y*w+x]; II[(y+1)*IW+(x+1)]=II[y*IW+(x+1)]+rs; } }
+  function winMean(x0,y0,x1,y1){
+    if(x0<0)x0=0; if(y0<0)y0=0; if(x1>=w)x1=w-1; if(y1>=h)y1=h-1;
+    var A=II[y0*IW+x0], B=II[y0*IW+(x1+1)], C=II[(y1+1)*IW+x0], D=II[(y1+1)*IW+(x1+1)];
+    return (D-B-C+A)/((x1-x0+1)*(y1-y0+1));
+  }
+  var rad=Math.max(10, Math.round(Math.min(w,h)/18)), BIAS=7;
+  var ink=new Uint8Array(N), inkN=0;
+  for(y=0;y<h;y++) for(x=0;x<w;x++){ var id=y*w+x; if(g[id] < winMean(x-rad,y-rad,x+rad,y+rad)-BIAS){ ink[id]=1; inkN++; } }
+  /* polarity guard: mostly-ink means dark paper / light strokes -> flip the test */
+  if(inkN > N*0.45){
+    inkN=0;
+    for(y=0;y<h;y++) for(x=0;x<w;x++){ var id2=y*w+x; var on=g[id2] > winMean(x-rad,y-rad,x+rad,y+rad)+BIAS; ink[id2]=on?1:0; if(on)inkN++; }
+  }
+  /* one-pass 4-connected dilation reconnects thin pencil strokes */
+  var dil=new Uint8Array(N);
+  for(y=0;y<h;y++) for(x=0;x<w;x++){ var k=y*w+x;
+    if(ink[k] || (x>0&&ink[k-1]) || (x<w-1&&ink[k+1]) || (y>0&&ink[k-w]) || (y<h-1&&ink[k+w])) dil[k]=1; }
+  ink=dil;
+
+  /* crop to the ink band */
+  var colC=new Float64Array(w), rowC=new Float64Array(h), tot=0;
+  for(y=0;y<h;y++) for(x=0;x<w;x++){ if(ink[y*w+x]){ colC[x]++; rowC[y]++; tot++; } }
+  /* outermost rows/cols carrying a real stroke (fraction of the peak), so thin
+     leading letters like a P or M survive while stray specks are ignored */
+  function bounds(arr){
+    var peak=0,t; for(t=0;t<arr.length;t++) if(arr[t]>peak) peak=arr[t];
+    var thr=Math.max(2, peak*0.06), a=0, b=arr.length-1;
+    for(t=0;t<arr.length;t++){ if(arr[t]>=thr){a=t;break;} }
+    for(t=arr.length-1;t>=0;t--){ if(arr[t]>=thr){b=t;break;} }
+    return [a,b];
+  }
+  var x0,y0,x1,y1;
+  if(tot<24){ x0=0;y0=0;x1=w-1;y1=h-1; }
+  else { var bx=bounds(colC), by=bounds(rowC); x0=bx[0];x1=bx[1];y0=by[0];y1=by[1]; }
+  var bw=x1-x0+1, bh=y1-y0+1;
+  var padx=Math.round(bw*0.08)+8, pady=Math.round(bh*0.16)+8;
+  x0=Math.max(0,x0-padx); x1=Math.min(w-1,x1+padx); y0=Math.max(0,y0-pady); y1=Math.min(h-1,y1+pady);
+  bw=x1-x0+1; bh=y1-y0+1;
+
+  /* OCR canvas: upscale the band to a comfortable reading height, black ink on white, quiet zone */
+  var up=360/bh; if(up>4)up=4; if(up<1)up=1;
+  var ow=Math.max(1,Math.round(bw*up)), oh=Math.max(1,Math.round(bh*up)), QZ=36;
+  var oc=document.createElement("canvas"); oc.width=ow+QZ*2; oc.height=oh+QZ*2;
+  var ox=oc.getContext("2d"); ox.fillStyle="#fff"; ox.fillRect(0,0,oc.width,oc.height);
+  var od=ox.getImageData(0,0,oc.width,oc.height), opx=od.data, oy, oxx;
+  for(oy=0;oy<oh;oy++){ var sYy=y0+Math.min(bh-1,(oy/up)|0);
+    for(oxx=0;oxx<ow;oxx++){ var sXx=x0+Math.min(bw-1,(oxx/up)|0);
+      if(ink[sYy*w+sXx]){ var di=((oy+QZ)*oc.width+(oxx+QZ))*4; opx[di]=20;opx[di+1]=20;opx[di+2]=20; } } }
+  ox.putImageData(od,0,0);
+
+  /* display canvas: the cropped photo (in color) for the evidence frame */
+  var dMax=560, ds=Math.min(dMax/bw, 2); if(ds<0.25)ds=0.25;
+  var dw=Math.max(1,Math.round(bw*ds)), dh=Math.max(1,Math.round(bh*ds));
+  var dc=document.createElement("canvas"); dc.width=dw; dc.height=dh;
+  dc.getContext("2d").drawImage(src, x0,y0,bw,bh, 0,0,dw,dh);
+  return {display:dc, ocr:oc};
 }
 
 /* ============================ MATCHING ============================ */
@@ -403,8 +470,12 @@ function bestMatch(got, clue){
   return { score:best, target:which };
 }
 
-/* verdict thresholds */
-var PASS=0.8, SOFT=0.5, CLEARWRONG=0.45, CONF_WRONG=58;
+/* verdict thresholds. PASS is forgiving because real handwriting OCR often drops
+   or swaps one letter on a word that's written clearly (an open-top P reads as none).
+   CONF_WRONG is high because the engine's confidence is unreliable on handwriting --
+   it will report a wrong read at mid-confidence -- so we never call a correct word
+   "wrong" on that basis; an unclear read falls to the rewrite-bigger loop instead. */
+var PASS=0.72, SOFT=0.5, CLEARWRONG=0.45, CONF_WRONG=80;
 function judge(got, conf, clue){
   var bm=bestMatch(got,clue);
   var isCopy=clue.kind==="copy";
@@ -538,10 +609,10 @@ function runScan(img){
   var clean=preprocess(img);
   var clue=M.c.clues[M.i];
   var singleWord = squish(clue.answer).length>0 && norm(clue.answer).indexOf(" ")<0;
-  OCR.read(clean, singleWord).then(function(res){
+  OCR.read(clean.ocr, singleWord).then(function(res){
     M.attempted=true;
     var verdict=judge(res.text, res.conf, clue);
-    showVerdict(clean, res, verdict, clue);
+    showVerdict(clean.display, res, verdict, clue);
   }).catch(function(e){
     fail("The lab equipment jammed. ("+(e&&e.message||e)+") Try scanning again.");
   });
