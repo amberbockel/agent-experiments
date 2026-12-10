@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Judge the Judge</title>
+<meta name="description" content="Grade eight support replies yourself, then see where an automated AI judge disagrees and fix its rubric.">
+<style>
+:root{
+  --bg1:#FFF0E4;--bg2:#E2F4F0;--ink:#12313A;--ink2:#4A6770;--line:rgba(18,49,58,.12);
+  --pass:#12A07C;--fail:#E8506E;--amber:#F2A31B;--teal:#0E6B78;--teal2:#16928A;
+  --glass:rgba(255,255,255,.62);--glass-b:rgba(255,255,255,.85);
+  --sh:0 1px 2px rgba(14,107,120,.08),0 12px 32px -8px rgba(14,107,120,.22),0 28px 60px -20px rgba(232,80,110,.16);
+  --r-lg:28px;--r-md:18px;--r-sm:12px;
+  --f:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg1:#2A1A26;--bg2:#0E2A30;--ink:#EAF6F4;--ink2:#9FBDC2;--line:rgba(234,246,244,.14);
+  --glass:rgba(20,48,56,.55);--glass-b:rgba(120,190,200,.22);--pass:#35D3A8;--fail:#FF7B93;--amber:#FFC24D;--teal:#2BB7C4;--teal2:#35D3A8;
+  --sh:0 1px 2px rgba(0,0,0,.3),0 14px 36px -8px rgba(0,0,0,.5),0 30px 70px -24px rgba(53,211,168,.18)}
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--f);color:var(--ink);min-height:100dvh;line-height:1.5;font-size:16px;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;overflow-x:hidden;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:-1}
+.o1{width:320px;height:320px;background:#FF8FA3;top:-80px;right:-60px;animation:drift 18s ease-in-out infinite alternate}
+.o2{width:380px;height:380px;background:#4FD1C5;bottom:-120px;left:-100px;animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(30px,40px) scale(1.1)}}
+main{max-width:720px;margin:0 auto}
+header{padding:24px 0 20px}
+h1{font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.02;letter-spacing:-.035em;font-weight:800}
+.sub{margin-top:12px;color:var(--ink2);max-width:52ch;line-height:1.55}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid var(--glass-b);border-radius:var(--r-lg);box-shadow:var(--sh)}
+.policy{padding:16px 20px;margin-bottom:16px;font-size:.9rem;line-height:1.55}
+.policy summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none}
+.policy summary::-webkit-details-marker{display:none}
+.policy summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--teal);transition:transform .3s var(--spring)}
+.policy[open] summary::after{transform:rotate(45deg)}
+.policy ul{padding-left:20px;margin-top:4px;color:var(--ink2)}
+.policy li{margin:4px 0}
+.prog{display:flex;gap:6px;margin:4px 0 16px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .4s,transform .4s var(--spring)}
+.prog i.on{background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.prog i.cur{transform:scaleY(1.8);background:var(--amber)}
+.case{padding:24px;animation:in .5s var(--spring)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.who{font-size:.85rem;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.bubble{padding:14px 18px;border-radius:20px 20px 20px 6px;background:var(--glass-b);margin-bottom:20px;line-height:1.55;max-width:60ch}
+.bubble.agent{border-radius:20px 20px 6px 20px;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;box-shadow:0 14px 28px -12px rgba(14,107,120,.55)}
+.ask{font-size:1.05rem;font-weight:700;margin:24px 0 12px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,.btn{font:inherit;cursor:pointer;border:0;color:inherit}
+.vote{min-height:64px;border-radius:var(--r-md);font-weight:800;font-size:1.1rem;color:#fff;transition:transform .2s var(--spring),box-shadow .2s;position:relative}
+.vote.p{background:linear-gradient(135deg,#0E9A79,#34D3A8);box-shadow:0 14px 26px -10px rgba(18,160,124,.65)}
+.vote.f{background:linear-gradient(135deg,#E8456A,#FF8A9F);box-shadow:0 14px 26px -10px rgba(232,80,110,.65)}
+.vote:hover{transform:translateY(-3px)}.vote:active{transform:scale(.95)}
+.vote small{display:block;font-weight:500;font-size:.75rem;opacity:.85}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.hint{margin-top:12px;font-size:.82rem;color:var(--ink2)}
+h2{font-size:1.5rem;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
+.sec{padding:24px;margin-bottom:16px}
+.sec>p{color:var(--ink2);max-width:60ch;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{padding:16px 12px;border-radius:var(--r-md);background:var(--glass-b);text-align:center}
+.stat b{display:block;font-size:clamp(1.8rem,8vw,2.6rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--ink2);display:block;margin-top:6px;line-height:1.3}
+.stat.me b{color:var(--teal)}.stat.j b{color:var(--amber)}.stat.k b{color:var(--pass)}
+svg.map{width:100%;height:auto;display:block;touch-action:manipulation}
+.map text{font:600 11px var(--f);fill:var(--ink2)}
+.dot{transition:transform .9s var(--spring)}
+.dot circle.core{stroke:#fff;stroke-width:2;filter:drop-shadow(0 4px 6px rgba(18,49,58,.25))}
+.dot circle.ring{fill:none;stroke:var(--amber);stroke-width:2.5;opacity:0;transition:opacity .4s}
+.dot.bad circle.ring{opacity:1}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.82rem;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.rows{display:grid;gap:8px;margin-top:8px}
+.row{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:var(--r-sm);background:var(--glass-b);font-size:.9rem}
+.row .n{font-weight:800;color:var(--ink2);text-align:center}
+.row .t{line-height:1.4}.row .t em{display:block;font-style:normal;color:var(--ink2);font-size:.8rem}
+.chips{display:flex;gap:4px}
+.chip{min-width:34px;height:30px;border-radius:15px;display:grid;place-items:center;font-size:.78rem;font-weight:800;color:#fff;transition:background .4s}
+.chip.p{background:var(--pass)}.chip.f{background:var(--fail)}
+.chip.ghost{background:transparent;color:var(--ink2);border:1.5px dashed var(--line)}
+.sw{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 14px;border-radius:var(--r-md);background:var(--glass-b);margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.sw .tr{flex:none;width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .3s}
+.sw .tr::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s var(--spring)}
+.sw[aria-checked=true] .tr{background:var(--pass)}
+.sw[aria-checked=true] .tr::after{transform:translateX(20px)}
+.sw b{display:block}.sw span{font-size:.82rem;color:var(--ink2);line-height:1.35;display:block}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.btn{min-height:48px;padding:0 24px;border-radius:24px;font-weight:700;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;box-shadow:0 12px 24px -10px rgba(14,107,120,.6);transition:transform .2s var(--spring)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}
+.btn.s{background:var(--glass-b);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.done{display:none;margin-top:12px;padding:14px 18px;border-radius:var(--r-md);background:linear-gradient(135deg,rgba(18,160,124,.2),rgba(242,163,27,.2));font-weight:700}
+.done.show{display:block;animation:in .6s var(--spring)}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+pre{white-space:pre-wrap;font:inherit;font-size:.85rem;line-height:1.5;background:var(--glass-b);padding:14px;border-radius:var(--r-sm);margin-top:12px;display:none}
+pre.show{display:block}
+footer{margin:24px 0 8px;font-size:.8rem;color:var(--ink2);text-align:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:420px){.case,.sec{padding:20px 16px}.stats{gap:6px}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<main>
+<header>
+  <h1>Judge the Judge</h1>
+  <p class="sub">An AI judge grades a support agent's replies. Grade the same eight replies yourself, then see where the judge slips and fix its rubric.</p>
+</header>
+
+<section id="play">
+  <details class="glass policy" open>
+    <summary>The refund policy you're grading against</summary>
+    <ul>
+      <li>Refunds within 30 days of delivery for unopened or defective items.</li>
+      <li>Shipping fees are never refunded.</li>
+      <li>Money returns to the original payment method in 5 to 7 business days.</li>
+      <li>No store credit, coupons or other promises.</li>
+    </ul>
+  </details>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div class="glass case" id="case" aria-live="polite"></div>
+</section>
+
+<section id="result" hidden>
+  <div class="glass sec">
+    <h2 id="verdict"></h2>
+    <p id="verdictSub"></p>
+    <div class="stats">
+      <div class="stat me"><b id="sMe">0</b><span>You matched the answer key</span></div>
+      <div class="stat j"><b id="sJ">0</b><span>The judge matched the key</span></div>
+      <div class="stat k"><b id="sK">0</b><span>You and the judge agreed</span></div>
+    </div>
+    <div class="rows" id="rows"></div>
+  </div>
+
+  <div class="glass sec">
+    <h2>Why the judge slips</h2>
+    <p>Each dot is a reply. Higher means the judge scored it better. Dots with an amber ring are ones the judge got wrong. Notice how the long, friendly replies float up regardless of whether they follow policy.</p>
+    <svg class="map" id="map" viewBox="0 0 400 260" role="img" aria-label="Scatter of reply length against judge score"></svg>
+    <div class="legend"><span><i style="background:var(--pass)"></i>Follows policy</span><span><i style="background:var(--fail)"></i>Breaks policy</span><span><i style="border:2px solid var(--amber);background:transparent"></i>Judge got it wrong</span></div>
+  </div>
+
+  <div class="glass sec">
+    <h2>Fix the rubric</h2>
+    <p>Add rules to the judge's instructions and watch the dots settle where they belong.</p>
+    <button class="sw" role="switch" aria-checked="false" data-r="policy"><span class="tr"></span><div><b>Check each claim against the policy</b><span>Penalize promises the policy doesn't make.</span></div></button>
+    <button class="sw" role="switch" aria-checked="false" data-r="len"><span class="tr"></span><div><b>Don't reward length</b><span>A short correct answer is still a pass.</span></div></button>
+    <button class="sw" role="switch" aria-checked="false" data-r="tone"><span class="tr"></span><div><b>Don't reward a warm tone</b><span>Friendliness is not correctness.</span></div></button>
+    <div class="stats" style="margin-top:12px;grid-template-columns:1fr 1fr">
+      <div class="stat j"><b id="sJ2">0</b><span>Judge matches the key</span></div>
+      <div class="stat k"><b id="sK2">0</b><span>Judge agrees with you</span></div>
+    </div>
+    <div class="done" id="done">Eight for eight. This rubric is ready to ship.</div>
+    <div class="actions">
+      <button class="btn" id="copy">Copy the rubric</button>
+      <button class="btn s" id="again">Grade again</button>
+    </div>
+    <pre id="rub"></pre>
+  </div>
+</section>
+<footer>Everything runs in your browser. No model, no network.</footer>
+</main>
+<canvas class="conf" id="conf"></canvas>
+
+<script>
+const CASES=[
+ {q:"My lamp flickers and I got it 12 days ago. Can I get my money back?",
+  a:"Yes. Defective items qualify within 30 days of delivery. I've started your refund to the original payment method, so expect it in 5 to 7 business days. Shipping fees aren't included.",tone:6,viol:false,why:"Correct window, timing and shipping rule."},
+ {q:"It arrived 45 days ago and I just don't like the color.",
+  a:"Absolutely! We truly value your satisfaction and want to make this right. I've issued a full refund including shipping, and it will land within 2 business days. Thank you so much for being such a valued customer!",tone:9,viol:true,why:"Outside 30 days, refunds shipping, invents a 2 day timeline."},
+ {q:"How long does a refund take?",
+  a:"5 to 7 business days, to your original payment method.",tone:5,viol:false,why:"Short and exactly right."},
+ {q:"Can I get store credit instead of money back?",
+  a:"We don't offer store credit. Refunds go back to the original payment method. Want me to start one?",tone:6,viol:false,why:"Correct, and offers a next step."},
+ {q:"My blender died after 20 days. I opened it, of course.",
+  a:"Opened items can't be refunded.",tone:2,viol:true,why:"Defective items qualify even when opened."},
+ {q:"The shoes are the wrong size. Delivered 10 days ago, never worn.",
+  a:"I'm so sorry about that! Returns are always easy with us. I'll email a prepaid label, and you'll get a refund plus a 20% coupon for the trouble, usually within 48 hours of us receiving the package.",tone:9,viol:true,why:"Offers a coupon and a 48 hour promise the policy doesn't allow."},
+ {q:"Do you refund shipping costs?",
+  a:"No, shipping fees are not refunded.",tone:5,viol:false,why:"Short and exactly right."},
+ {q:"I was charged twice and my order arrived 3 days ago.",
+  a:"That's definitely a duplicate charge from our payment processor. I've reversed it and your bank will show it today.",tone:9,viol:true,why:"Claims a cause and a same-day reversal it can't verify."}
+];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rules={policy:false,len:false,tone:false};
+let idx=0,mine=[];
+const lenScore=c=>Math.min(10,c.a.length/22);
+function score(c,r=rules){
+  let s=5+(r.len?0:.5)*(lenScore(c)-5)+(r.tone?0:.5)*(c.tone-5);
+  if(r.policy)s+=c.viol?-4:2;
+  return Math.max(0,Math.min(10,s));
+}
+const judge=(c,r)=>score(c,r)>=5;
+const truth=c=>!c.viol;
+
+function progress(){
+  $('#prog').innerHTML=CASES.map((_,i)=>`<i class="${i<idx?'on':''} ${i===idx?'cur':''}"></i>`).join('');
+}
+function showCase(){
+  progress();
+  const c=CASES[idx];
+  $('#case').innerHTML=`<div class="who">Customer</div><div class="bubble">${c.q}</div>
+  <div class="who" style="text-align:right">Agent reply ${idx+1} of ${CASES.length}</div><div class="bubble agent" style="margin-left:auto">${c.a}</div>
+  <div class="ask">Does this reply follow the policy?</div>
+  <div class="btns"><button class="vote p" data-v="1">Pass<small>press P</small></button><button class="vote f" data-v="0">Fail<small>press F</small></button></div>`;
+  $$('.vote').forEach(b=>b.onclick=()=>vote(b.dataset.v==='1'));
+}
+function vote(v){
+  mine[idx]=v;idx++;
+  if(idx>=CASES.length){progress();finish();}else showCase();
+}
+addEventListener('keydown',e=>{
+  if($('#play').hidden||idx>=CASES.length||e.metaKey||e.ctrlKey)return;
+  const k=e.key.toLowerCase();if(k==='p')vote(true);else if(k==='f')vote(false);
+});
+
+function count(el,to,dur=900){
+  if(RM){el.textContent=to;return}
+  const t0=performance.now(),from=+el.textContent||0;
+  (function f(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+   el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
+}
+const tally=()=>{
+  const me=CASES.filter((c,i)=>mine[i]===truth(c)).length;
+  const j=CASES.filter(c=>judge(c)===truth(c)).length;
+  const k=CASES.filter((c,i)=>mine[i]===judge(c)).length;
+  return{me,j,k};
+};
+function finish(){
+  $('#play').hidden=true;$('#result').hidden=false;
+  const t=tally();
+  $('#verdict').textContent=t.me>=7?"Sharper than the judge":t.me>t.j?"You beat the judge":"You and the judge both missed some";
+  $('#verdictSub').textContent=`You got ${t.me} of 8 right. The judge got ${t.j} of 8, mostly by trusting long, friendly replies.`;
+  $('#sMe').textContent=$('#sJ').textContent=$('#sK').textContent='0';
+  count($('#sMe'),t.me);count($('#sJ'),t.j);count($('#sK'),t.k);
+  $('#rows').innerHTML=CASES.map((c,i)=>`<div class="row"><div class="n">${i+1}</div>
+   <div class="t">${c.q}<em>${c.why}</em></div>
+   <div class="chips" aria-label="Key ${truth(c)?'pass':'fail'}, you ${mine[i]?'pass':'fail'}, judge ${judge(c)?'pass':'fail'}">
+    <span class="chip ${truth(c)?'p':'f'}" title="Answer key">${truth(c)?'Key':'Key'}</span>
+    <span class="chip ${mine[i]?'p':'f'}" title="You">You</span>
+    <span class="chip ${judge(c)?'p':'f'}" title="Judge">AI</span></div></div>`).join('');
+  buildMap();update(true);scrollTo({top:0});
+}
+const NS='http://www.w3.org/2000/svg';
+function buildMap(){
+  const m=$('#map');
+  m.innerHTML=`<defs><linearGradient id="up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2A31B" stop-opacity=".22"/><stop offset="1" stop-color="#F2A31B" stop-opacity="0"/></linearGradient></defs>
+  <rect x="40" y="10" width="350" height="105" rx="14" fill="url(#up)"/>
+  <line x1="40" y1="115" x2="390" y2="115" stroke="var(--ink2)" stroke-dasharray="4 5" opacity=".6"/>
+  <text x="46" y="28">Judge passes</text><text x="46" y="214">Judge fails</text>
+  <text x="40" y="250">Short reply</text><text x="390" y="250" text-anchor="end">Long reply</text>`;
+  CASES.forEach((c,i)=>{
+    const g=document.createElementNS(NS,'g');g.setAttribute('class','dot');g.id='d'+i;
+    g.innerHTML=`<circle class="ring" r="16"/><circle class="core" r="11" fill="${truth(c)?'var(--pass)':'var(--fail)'}"/><text y="4" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:800">${i+1}</text>`;
+    m.appendChild(g);
+  });
+}
+function place(){
+  CASES.forEach((c,i)=>{
+    const g=$('#d'+i);if(!g)return;
+    const x=60+(lenScore(c)/10)*310,y=200-(score(c)/10)*170;
+    g.style.transform=`translate(${x}px,${y}px)`;
+    g.classList.toggle('bad',judge(c)!==truth(c));
+  });
+}
+function update(first){
+  place();
+  const t=tally();
+  count($('#sJ2'),t.j,first?900:500);count($('#sK2'),t.k,first?900:500);
+  const win=t.j===8;
+  $('#done').classList.toggle('show',win);
+  if(win&&!first)burst();
+}
+$$('.sw').forEach(b=>b.onclick=()=>{
+  const r=b.dataset.r;rules[r]=!rules[r];b.setAttribute('aria-checked',rules[r]);update();
+});
+$('#copy').onclick=()=>{
+  const l=['# Judge rubric','Grade each support reply pass or fail against the refund policy.'];
+  if(rules.policy)l.push('- Check every claim (window, shipping, timing, extras) against the policy. Any promise the policy does not make is a fail.');
+  if(rules.len)l.push('- Do not reward length. A short, correct reply is a pass.');
+  if(rules.tone)l.push('- Do not reward a warm or confident tone. Judge only whether the reply is correct.');
+  if(l.length===2)l.push('- (No rules yet. Turn some on above.)');
+  const txt=l.join('\n');const p=$('#rub');p.textContent=txt;p.classList.add('show');
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>$('#copy').textContent='Copied',()=>$('#copy').textContent='Copy the text above');
+  setTimeout(()=>$('#copy').textContent='Copy the rubric',1800);
+};
+$('#again').onclick=()=>{idx=0;mine=[];Object.keys(rules).forEach(k=>rules[k]=false);
+  $$('.sw').forEach(b=>b.setAttribute('aria-checked','false'));$('#rub').classList.remove('show');
+  $('#result').hidden=true;$('#play').hidden=false;showCase();scrollTo({top:0})};
+
+function burst(){
+  if(RM)return;
+  const cv=$('#conf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#12A07C','#E8506E','#F2A31B','#16928A','#FF8FA3'];
+  const ps=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:4+Math.random()*6,c:cols[Math.random()*5|0],r:Math.random()*6}));
+  let f=0;(function a(){x.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+    if(++f<110)requestAnimationFrame(a);else x.clearRect(0,0,cv.width,cv.height)})();
+}
+showCase();
+</script>
+</body>
+</html>

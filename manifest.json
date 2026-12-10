@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-10",
+      "slug": "2026-12-10",
+      "title": "Judge the Judge",
+      "category": "delightful",
+      "design": "soft-gradient-depth",
+      "oneLiner": "Grade eight support replies yourself, see where an AI judge slips, then fix its rubric until it agrees with the key.",
+      "path": "apps/2026-12-10/"
+    },
+    {
       "date": "2026-12-09",
       "slug": "2026-12-09",
       "title": "Sixty Tuesdays",
