@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-11",
+      "slug": "2026-12-11",
+      "title": "Creep Check",
+      "category": "business",
+      "design": "organic-nature",
+      "oneLiner": "Paste two supplier invoices, catch every quiet price increase and math error, and send the credit request.",
+      "path": "apps/2026-12-11/"
+    },
+    {
       "date": "2026-12-10",
       "slug": "2026-12-10",
       "title": "Judge the Judge",

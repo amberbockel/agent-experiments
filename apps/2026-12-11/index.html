@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Creep Check</title>
+<meta name="description" content="Paste a supplier invoice, catch every price that quietly went up, and send the credit request.">
+<style>
+:root{
+  --bg:#edf1e4; --bg2:#e1e9d3; --paper:#f8faf2; --ink:#18281d; --soft:#52625a; --line:#cdd8bd;
+  --herb:#2c5a3a; --herb-d:#1d3f28; --lime:#c3de72; --beet:#a82458; --beet-bg:#f6dfe6; --ok:#3d7a4d;
+  --shadow:0 1px 2px rgba(29,63,40,.08),0 12px 32px -12px rgba(29,63,40,.25);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.34,1.4,.64,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101a13; --bg2:#16231a; --paper:#192a1e; --ink:#e8f0dc; --soft:#9db0a2; --line:#2b4031; --herb:#8fc79a; --herb-d:#c3de72; --lime:#c3de72; --beet:#ff8fb3; --beet-bg:#3a1c28; --ok:#8fc79a;--shadow:0 12px 32px -12px rgba(0,0,0,.6)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);position:relative;overflow-x:hidden}
+.blob{position:fixed;z-index:0;pointer-events:none;border-radius:62% 38% 55% 45%/48% 58% 42% 52%;background:var(--bg2);filter:blur(2px)}
+.blob.a{width:520px;height:480px;top:-180px;right:-160px;animation:drift 22s ease-in-out infinite alternate}
+.blob.b{width:420px;height:400px;bottom:-200px;left:-140px;background:color-mix(in srgb,var(--lime) 22%,var(--bg));animation:drift 28s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(-30px,24px) rotate(14deg)}}
+main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:40px 16px 72px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px;font-weight:600;color:var(--herb-d)}
+.brand svg{width:28px;height:28px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,6vw,56px);line-height:1.08;letter-spacing:-.015em;margin:28px 0 14px;max-width:18ch}
+.lede{font-size:18px;line-height:1.55;max-width:56ch;color:var(--soft);margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.who{font-size:14px;color:var(--soft);margin:12px 0 0}
+.grid{display:grid;gap:24px;margin-top:36px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.card{background:var(--paper);border-radius:28px 10px 28px 10px;box-shadow:var(--shadow);padding:24px;border:1px solid var(--line)}
+@media(max-width:480px){.card{padding:18px}}
+h2{font-family:var(--serif);font-size:22px;line-height:1.25;margin:0 0 4px;font-weight:600}
+.hint{font-size:14px;color:var(--soft);margin:0 0 12px;line-height:1.5}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+textarea,input[type=text],select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .2s,box-shadow .2s;min-height:44px}
+textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;line-height:1.6;resize:vertical;min-height:150px;white-space:pre;overflow-x:auto}
+textarea.prose{font-family:var(--sans);font-size:15px;white-space:pre-wrap;min-height:260px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--herb);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 55%,transparent)}
+button{font:inherit;font-weight:600;cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var(--herb);background:transparent;color:var(--herb-d);padding:0 20px;transition:transform .25s var(--ease),background .2s,box-shadow .2s}
+button:hover{background:color-mix(in srgb,var(--lime) 35%,transparent)}
+button:active{transform:scale(.95)}
+button:focus-visible,summary:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--herb);outline-offset:3px}
+button.primary{background:var(--herb);color:#fff;border-color:var(--herb);box-shadow:0 8px 18px -8px var(--herb)}
+@media(prefers-color-scheme:dark){button.primary{color:#102016;background:var(--lime);border-color:var(--lime)}}
+button.primary:hover{background:var(--herb-d)}
+@media(prefers-color-scheme:dark){button.primary:hover{background:#d6ec91}}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+.empty{text-align:center;padding:48px 16px;color:var(--soft)}
+.empty svg{width:72px;height:72px;margin-bottom:8px;opacity:.9}
+.empty p{max-width:34ch;margin:0 auto}
+.result.hide,.hide{display:none}
+.hero{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:flex-end;padding:8px 0 20px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.big{font-family:var(--serif);font-size:clamp(48px,9vw,76px);line-height:1;font-weight:600;color:var(--beet);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big.clean{color:var(--ok)}
+.hero p{margin:6px 0 0;color:var(--soft);font-size:15px;max-width:34ch}
+.hero .stat{font-family:var(--serif);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:12px 0}
+.ctl select{width:auto;padding:8px 12px;min-height:44px}
+ul.lines{list-style:none;margin:0;padding:0}
+.line{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);animation:in .45s var(--ease) backwards}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.line input{width:22px;height:22px;accent-color:var(--herb);margin:0}
+.line .nm{font-weight:600;line-height:1.3}
+.line .sub{grid-column:2;font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.line .amt{grid-row:1;grid-column:3;text-align:right;font-family:var(--serif);font-size:20px;font-weight:600;color:var(--beet);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:1px 9px;margin-left:8px;background:var(--beet-bg);color:var(--beet);vertical-align:1px}
+.pill.math{background:var(--lime);color:#27401a}
+.pill.new{background:var(--bg2);color:var(--soft)}
+.line.dim{opacity:.55}
+.notes{font-size:14px;color:var(--soft);margin:16px 0 0;line-height:1.6}
+.notes b{color:var(--ink)}
+.err{color:var(--beet);font-size:14px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--herb-d);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;opacity:0;transition:.35s var(--ease);z-index:9;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:600;color:var(--herb-d);min-height:44px;display:flex;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{margin-top:40px;font-size:13px;color:var(--soft);max-width:60ch}
+@media(prefers-reduced-motion:reduce){*,.blob{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob a"></div><div class="blob b"></div>
+<main>
+  <div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 27C5 13 14 5 27 5c0 13-8 22-22 22Z" fill="currentColor" opacity=".18"/><path d="M5 27C11 17 17 12 27 5M13 19l5 1M16 14l-1-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Creep Check</div>
+  <h1>Your supplier raised prices and didn't tell you.</h1>
+  <p class="lede">Paste this week's invoice next to the last one. <b>Creep Check finds every price that went up, every line that doesn't add up, and writes the email asking for the credit.</b></p>
+  <p class="who">For restaurant owners, chefs and kitchen managers who pay invoices without time to compare them line by line. Everything stays on this device.</p>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="in-h">
+      <h2 id="in-h">Two invoices</h2>
+      <p class="hint">One item per line: name, quantity, price each. A total at the end is fine. Copy straight from an email or spreadsheet.</p>
+      <label for="old">Last invoice, or the prices you agreed</label>
+      <textarea id="old" spellcheck="false" placeholder="Romaine hearts 24ct, 4, $31.50"></textarea>
+      <label for="new">This invoice</label>
+      <textarea id="new" spellcheck="false" placeholder="Romaine hearts 24ct, 4, $34.90, $139.60"></textarea>
+      <div class="row">
+        <button class="primary" id="go">Check for creep</button>
+        <button id="sample">Try a sample</button>
+        <button id="recall" class="hide">Use my saved baseline</button>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+    </section>
+
+    <section class="card" aria-live="polite" aria-labelledby="out-h">
+      <h2 id="out-h" class="sr">Results</h2>
+      <div id="empty" class="empty">
+        <svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><path d="M10 62C10 30 30 10 62 10c0 32-18 52-52 52Z" fill="var(--lime)" opacity=".5"/><path d="M10 62C26 38 40 26 62 10M30 46l12 3M38 32l-3-14" stroke="var(--herb)" stroke-width="3" stroke-linecap="round"/></svg>
+        <p>Nothing checked yet. Paste two invoices, or try the sample to see a catch.</p>
+      </div>
+      <div id="result" class="result hide">
+        <div class="hero">
+          <div><div class="big" id="total">$0.00</div><p id="headline"></p></div>
+          <div><div class="stat" id="count">0</div><p>lines to question</p></div>
+        </div>
+        <div class="ctl">
+          <label for="tol" style="margin:0;font-weight:500">Ignore increases under</label>
+          <select id="tol"><option value="0">0% (flag everything)</option><option value="1">1%</option><option value="2" selected>2%</option><option value="5">5%</option></select>
+        </div>
+        <ul class="lines" id="lines"></ul>
+        <p class="notes" id="notes"></p>
+
+        <h2 style="margin-top:32px">Credit request</h2>
+        <p class="hint">Built from the checked lines. Edit anything before you send.</p>
+        <div class="two">
+          <div><label for="rep" style="margin-top:0">Rep's first name</label><input type="text" id="rep" placeholder="Dana" autocomplete="off"></div>
+          <div><label for="me" style="margin-top:0">Your name and restaurant</label><input type="text" id="me" placeholder="Sam, Juniper Kitchen" autocomplete="off"></div>
+        </div>
+        <label for="tone">Tone</label>
+        <select id="tone"><option value="friendly">Friendly</option><option value="firm">Firm</option></select>
+        <label for="mail">Email</label>
+        <textarea id="mail" class="prose"></textarea>
+        <div class="row">
+          <button class="primary" id="copy">Copy email</button>
+          <button id="mailto">Open in mail app</button>
+          <button id="save">Save this invoice as next week's baseline</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer>Prices are matched by item name, so "Romaine hearts 24ct" and "romaine hearts, 24 ct" count as the same product. Nothing is uploaded and nothing needs a login.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?'-':'')+'$'+Math.abs(n).toFixed(2);
+const SAMPLE_OLD=`Romaine hearts 24ct, 4 cs, $31.50
+Roma tomatoes 25lb, 3 cs, $22.00
+Yellow onions 50lb, 2 sack, $19.75
+Fresh basil 1lb, 6 lb, $9.40
+Lemons 115ct, 2 cs, $41.00
+Butter unsalted 36x1lb, 1 cs, $118.00
+Chicken thighs bone-in 40lb, 2 cs, $64.80
+Heavy cream qt, 12 qt, $4.35`;
+const SAMPLE_NEW=`Romaine hearts 24ct, 4 cs, $34.90, $139.60
+Roma tomatoes 25lb, 3 cs, $22.00, $66.00
+Yellow onions 50lb, 2 sack, $19.75, $39.50
+Fresh basil 1lb, 6 lb, $11.20, $67.20
+Lemons 115ct, 2 cs, $41.00, $92.00
+Butter unsalted 36x1lb, 1 cs, $126.50, $126.50
+Chicken thighs bone-in 40lb, 2 cs, $64.80, $129.60
+Heavy cream qt, 12 qt, $4.35, $52.20
+Microgreens tray, 2 ea, $14.00, $28.00`;
+
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\b(\d+)\s+(ct|lb|oz|qt|gal|pk|cs)\b/g,'$1$2').replace(/\s+/g,' ').trim()}
+function num(t){const m=t.replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN}
+function parse(text){
+  const items=[],bad=[];
+  text.split(/\n/).forEach(raw=>{
+    const line=raw.trim(); if(!line)return;
+    const cols=line.split(/\t|\s{2,}|,|\|/).map(s=>s.trim()).filter(Boolean);
+    if(cols.length<2){bad.push(line);return}
+    const name=cols[0];
+    const rest=cols.slice(1);
+    const dollars=rest.filter(c=>/\$/.test(c)).map(num).filter(n=>!isNaN(n));
+    const plain=rest.filter(c=>!/\$/.test(c)&&/^\d+(\.\d+)?\s*[a-z]*$/i.test(c)).map(num);
+    let qty=1,price,total=null;
+    if(dollars.length){
+      qty=plain.length?plain[0]:1; price=dollars[0]; if(dollars.length>1)total=dollars[1];
+      if(total!==null&&Math.abs(dollars[1]*qty-dollars[0])<.015&&qty>1){price=dollars[1];total=dollars[0]}
+    }else{
+      const ns=rest.map(num).filter(n=>!isNaN(n));
+      if(ns.length<2){bad.push(line);return}
+      qty=ns[0];price=ns[1];if(ns.length>2)total=ns[2];
+    }
+    if(!isFinite(price)||!isFinite(qty)){bad.push(line);return}
+    items.push({name,key:norm(name),qty,price,total});
+  });
+  return{items,bad};
+}
+function sim(a,b){const A=new Set(a.split(' ')),B=new Set(b.split(' '));let i=0;A.forEach(x=>{if(B.has(x))i++});return i/(A.size+B.size-i)}
+function match(item,pool){
+  let best=null,bs=0;
+  pool.forEach(p=>{const s=p.key===item.key?1:sim(p.key,item.key);if(s>bs){bs=s;best=p}});
+  return bs>=.6?best:null;
+}
+let state=null;
+function analyze(){
+  const o=parse($('old').value),n=parse($('new').value);
+  const err=$('err');
+  if(!o.items.length||!n.items.length){err.textContent='Add at least one item line to both boxes. Each line needs a name, a quantity and a price, like "Lemons 115ct, 2, $41.00".';return}
+  err.textContent=o.bad.length||n.bad.length?`Skipped ${o.bad.length+n.bad.length} line(s) that had no price: ${[...o.bad,...n.bad].slice(0,2).join(' | ')}`:'';
+  const used=new Set(),rows=[];
+  n.items.forEach(it=>{
+    const m=match(it,o.items.filter(p=>!used.has(p)));
+    if(m)used.add(m);
+    const r={it,old:m,extra:0,pct:0,math:0,kind:'ok'};
+    if(m&&m.price>0){r.extra=(it.price-m.price)*it.qty;r.pct=(it.price-m.price)/m.price*100;if(r.extra>0.004)r.kind='up';else if(r.extra<-0.004)r.kind='down'}
+    else if(!m)r.kind='new';
+    if(it.total!==null){const diff=it.total-it.price*it.qty;if(Math.abs(diff)>0.015){r.math=diff}}
+    rows.push(r);
+  });
+  state={rows,gone:o.items.filter(p=>!used.has(p))};
+  $('empty').classList.add('hide');$('result').classList.remove('hide');
+  render(true);
+}
+function flagged(r,tol){return (r.kind==='up'&&r.pct>=tol)||r.math>0.015}
+let shown=0;
+function render(first){
+  const tol=parseFloat($('tol').value);
+  const ul=$('lines');ul.innerHTML='';
+  const flags=state.rows.filter(r=>flagged(r,tol)).sort((a,b)=>(b.extra+Math.max(b.math,0))-(a.extra+Math.max(a.math,0)));
+  const total=flags.reduce((s,r)=>s+(r.kind==='up'&&r.pct>=tol?r.extra:0)+Math.max(r.math,0),0);
+  flags.forEach((r,i)=>{
+    const li=document.createElement('li');li.className='line';li.style.animationDelay=(first?i*60:0)+'ms';
+    const id='c'+i;r.id=id;
+    const impact=(r.kind==='up'&&r.pct>=tol?r.extra:0)+Math.max(r.math,0);
+    let sub='';
+    if(r.kind==='up'&&r.pct>=tol)sub+=`${money(r.old.price)} → ${money(r.it.price)} each, ${r.it.qty} ordered`;
+    if(r.math>0.015)sub+=(sub?'. ':'')+`Line total is ${money(r.it.total)} but ${r.it.qty} × ${money(r.it.price)} is ${money(r.it.price*r.it.qty)}`;
+    li.innerHTML=`<input type="checkbox" id="${id}" checked aria-label="Include in email"><label for="${id}" class="nm" style="margin:0;font-weight:600">${esc(r.it.name)}${r.kind==='up'&&r.pct>=tol?`<span class="pill">+${r.pct.toFixed(1)}%</span>`:''}${r.math>0.015?'<span class="pill math">math</span>':''}</label><div class="amt">${money(impact)}</div><div class="sub">${esc(sub)}</div>`;
+    li.querySelector('input').addEventListener('change',buildMail);
+    r.flag=impact;ul.appendChild(li);
+  });
+  const t=$('total');t.classList.toggle('clean',!flags.length);
+  count(t,shown,total,first?900:300,v=>money(v));shown=total;
+  $('count').textContent=flags.length;
+  $('headline').textContent=flags.length?`Overbilled compared with the last prices. Credit worth asking for.`:'No price crept up beyond your limit and every line adds up. This invoice is clean.';
+  const notes=[];
+  const down=state.rows.filter(r=>r.kind==='down');
+  if(down.length)notes.push(`<b>${down.length} item${down.length>1?'s':''} got cheaper</b> (${down.map(r=>esc(r.it.name)).slice(0,3).join(', ')}).`);
+  const nw=state.rows.filter(r=>r.kind==='new');
+  if(nw.length)notes.push(`<b>New on this invoice:</b> ${nw.map(r=>esc(r.it.name)+' at '+money(r.it.price)).join(', ')}. Make sure you ordered ${nw.length>1?'them':'it'}.`);
+  if(state.gone.length)notes.push(`<b>Not on this invoice:</b> ${state.gone.map(p=>esc(p.name)).join(', ')}.`);
+  const under=state.rows.filter(r=>r.kind==='up'&&r.pct<tol).length;
+  if(under)notes.push(`${under} small increase${under>1?'s are':' is'} hidden by your ${tol}% limit.`);
+  $('notes').innerHTML=notes.join(' ');
+  buildMail();
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function count(el,from,to,ms,fmt){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=fmt(to);return}
+  const s=performance.now();
+  (function f(t){const p=Math.min(1,(t-s)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(s);
+}
+function buildMail(){
+  if(!state)return;
+  const tol=parseFloat($('tol').value);
+  const picked=state.rows.filter(r=>flagged(r,tol)&&$(r.id)&&$(r.id).checked);
+  const rep=$('rep').value.trim()||'there',me=$('me').value.trim();
+  const firm=$('tone').value==='firm';
+  if(!picked.length){$('mail').value='Nothing is checked, so there is nothing to ask for. Check a line above to build the email.';return}
+  const lines=picked.map(r=>{
+    const parts=[];
+    if(r.kind==='up'&&r.pct>=tol)parts.push(`${money(r.old.price)} → ${money(r.it.price)} each (+${r.pct.toFixed(1)}%), ${r.it.qty} ordered, ${money(r.extra)} over`);
+    if(r.math>0.015)parts.push(`line total shows ${money(r.it.total)} but ${r.it.qty} × ${money(r.it.price)} = ${money(r.it.price*r.it.qty)}, ${money(r.math)} over`);
+    return `- ${r.it.name}: ${parts.join('; ')}`;
+  }).join('\n');
+  const tot=picked.reduce((s,r)=>s+(r.kind==='up'&&r.pct>=tol?r.extra:0)+Math.max(r.math,0),0);
+  const open=firm?`Hi ${rep},\n\nI reviewed this week's invoice against our last one and found charges I can't match to any price change we agreed to.`:`Hi ${rep},\n\nHope your week is going well. I was going through this week's invoice and a few lines look different from last time.`;
+  const ask=firm?`Please send a credit of ${money(tot)} on this invoice, or the written notice of the new pricing, by end of week. From now on I'll need price changes in writing before they take effect.`:`Could you take a look and send a credit of ${money(tot)}? If any of these prices did change, I'd appreciate a heads-up before delivery so I can plan my menu around it.`;
+  $('mail').value=`Subject: Invoice question: ${money(tot)} to review\n\n${open}\n\n${lines}\n\nTotal in question: ${money(tot)}\n\n${ask}\n\nThanks,\n${me||'[Your name]'}`;
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
+$('go').onclick=analyze;
+$('sample').onclick=()=>{$('old').value=SAMPLE_OLD;$('new').value=SAMPLE_NEW;analyze()};
+$('tol').onchange=()=>render(false);
+['rep','me','tone'].forEach(i=>$(i).addEventListener('input',()=>{buildMail();if(i!=='tone')store.set('cc-'+i,$(i).value)}));
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('mail').value);toast('Email copied')}catch(e){$('mail').select();toast('Press copy on your keyboard')}};
+$('mailto').onclick=()=>{const m=$('mail').value,s=(m.match(/^Subject: (.*)/)||[])[1]||'Invoice question';location.href='mailto:?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(m.replace(/^Subject:.*\n\n/,''))};
+$('save').onclick=()=>{store.set('cc-base',$('new').value);$('recall').classList.remove('hide');toast('Saved as your baseline')};
+$('recall').onclick=()=>{const b=store.get('cc-base');if(b){$('old').value=b;toast('Baseline loaded')}};
+if(store.get('cc-base'))$('recall').classList.remove('hide');
+$('rep').value=store.get('cc-rep')||'';$('me').value=store.get('cc-me')||'';
+</script>
+</body>
+</html>
