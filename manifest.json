@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-12",
+      "slug": "2026-12-12",
+      "title": "Fill the Chair",
+      "category": "business",
+      "design": "swiss-minimal",
+      "oneLiner": "A patient cancelled: rank your wait list against the empty slot and text the right three people in the same minute.",
+      "path": "apps/2026-12-12/"
+    },
+    {
       "date": "2026-12-11",
       "slug": "2026-12-11",
       "title": "Creep Check",

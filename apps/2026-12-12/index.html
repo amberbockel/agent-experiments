@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fill the Chair</title>
+<meta name="description" content="A patient cancelled. Rank your wait list against the empty slot and text the right people at once.">
+<style>
+:root{
+  --paper:#fafaf8; --ink:#000; --mute:#5c5c58; --rule:#d9d9d4; --card:#fff;
+  --signal:#0038ff; --signal-ink:#fff; --ok:#0a7a3d; --bad:#c4210f; --wash:#eef1ff;
+  --step:clamp(2.6rem,9vw,5.6rem);
+  --ease:cubic-bezier(.2,.9,.25,1.15);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.55 "Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100dvh;font-feature-settings:"tnum"}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 24px 96px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+h1{font-size:var(--step);line-height:.98;letter-spacing:-.045em;font-weight:700;max-width:12ch}
+.lede{margin-top:24px;font-size:1.25rem;line-height:1.45;max-width:46ch}
+.who{margin-top:12px;color:var(--mute);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+section{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px}
+section>header{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-bottom:24px}
+.n{grid-column:span 1;font-weight:700;font-size:1.25rem}
+h2{grid-column:span 11;font-size:1.5rem;letter-spacing:-.02em;line-height:1.2}
+.help{color:var(--mute);margin-top:4px;font-weight:400;font-size:1rem;letter-spacing:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--mute)}
+input[type=text],input[type=number],input[type=time],select{min-height:48px;padding:8px 12px;border:1.5px solid var(--ink);border-radius:0;background:var(--card);color:var(--ink);font-size:1rem}
+.btn{min-height:48px;padding:8px 20px;border:1.5px solid var(--ink);background:var(--card);cursor:pointer;font-weight:600;border-radius:0;transition:transform .2s var(--ease),background .15s,color .15s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--signal);border-color:var(--signal);color:var(--signal-ink)}
+.btn.primary:hover{background:#0027b8;border-color:#0027b8}
+.btn.small{min-height:44px;padding:4px 14px;font-size:.9375rem}
+.stat{display:flex;gap:32px;flex-wrap:wrap;margin-top:24px}
+.stat b{display:block;font-size:2.5rem;line-height:1;letter-spacing:-.04em}
+.stat span{font-size:.875rem;color:var(--mute)}
+.cand{display:grid;grid-template-columns:48px 1fr auto;gap:16px;padding:24px 0;border-bottom:1px solid var(--rule);align-items:start;transition:opacity .3s}
+.cand.wave{background:linear-gradient(90deg,var(--wash),transparent 70%);margin:0 -16px;padding-left:16px;padding-right:16px}
+.rank{font-size:2rem;font-weight:700;letter-spacing:-.04em;line-height:1}
+.cand h3{font-size:1.25rem;letter-spacing:-.01em;line-height:1.25}
+.why{color:var(--mute);margin-top:4px;max-width:60ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tag{font-size:.8125rem;border:1px solid var(--ink);padding:2px 8px}
+.tag.hot{background:var(--ink);color:#fff}
+.bar{height:6px;background:var(--rule);margin-top:12px;max-width:320px}
+.bar i{display:block;height:100%;background:var(--signal);width:0;transition:width .7s var(--ease)}
+.msg{margin-top:12px;padding:12px 16px;border-left:3px solid var(--signal);background:var(--card);max-width:60ch;font-size:.9375rem}
+.acts{display:flex;flex-direction:column;gap:8px}
+.out{opacity:.6}
+.out .why{color:var(--bad)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.done{background:var(--ink);color:#fff;padding:32px;margin-top:24px;animation:pop .5s var(--ease)}
+.done h3{font-size:2rem;letter-spacing:-.03em;line-height:1.1}
+.done .msg{background:#111;color:#fff;border-color:#fff;margin-top:16px}
+.done .btn{background:transparent;color:#fff;border-color:#fff;margin-top:12px}
+.done .btn:hover{background:#fff;color:#000}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+table{width:100%;border-collapse:collapse;font-size:.9375rem}
+th{text-align:left;font-weight:600;color:var(--mute);padding:8px 8px 8px 0;font-size:.8125rem;border-bottom:1.5px solid var(--ink)}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
+td input[type=text],td input[type=number],td input[type=time]{width:100%;min-height:44px;font-size:.9375rem;padding:4px 8px}
+.days{display:flex;gap:4px}
+.days label{flex-direction:row;align-items:center;gap:0;font-size:.8125rem;position:relative}
+.days input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.days span{min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--ink);color:var(--ink)}
+.days input:checked+span{background:var(--ink);color:#fff}
+.days input:focus-visible+span{outline:3px solid var(--signal);outline-offset:2px}
+.wl{overflow-x:auto}
+.wl table{min-width:820px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:12px 20px;transition:transform .35s var(--ease);z-index:9}
+.toast.on{transform:translate(-50%,0)}
+.empty{padding:32px 0;color:var(--mute)}
+footer{margin-top:64px;color:var(--mute);font-size:.875rem;max-width:60ch}
+@media(max-width:640px){
+  .wrap{padding:24px 16px 96px}
+  section>header{display:block}.n{display:block;margin-bottom:4px}
+  .cand{grid-template-columns:32px 1fr}.acts{grid-column:2;flex-direction:row;flex-wrap:wrap}
+  .cand.wave{margin:0 -16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Fill the empty chair.</h1>
+  <p class="lede">A patient just cancelled. Tell us the slot, and we'll rank your wait list and write the texts, so the right three people hear about it in the same minute.</p>
+  <p class="who">For front-desk staff and office managers at small dental, vet and physio clinics who now phone wait-list patients one at a time while the slot goes cold.</p>
+
+  <section>
+    <header><span class="n">1</span><h2>The opening<div class="help">What just came free?</div></h2></header>
+    <div class="fields">
+      <label>Practice name<input type="text" id="practice" autocomplete="off"></label>
+      <label>Day<select id="day"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option></select></label>
+      <label>Starts at<input type="time" id="start"></label>
+      <label>Minutes free<input type="number" id="len" min="15" step="5"></label>
+      <label>Value of the slot ($)<input type="number" id="val" min="0" step="10"></label>
+    </div>
+    <div class="stat" aria-live="polite">
+      <div><b id="sEligible">0</b><span>patients can take it</span></div>
+      <div><b id="sValue">$0</b><span>on the line</span></div>
+    </div>
+  </section>
+
+  <section>
+    <header><span class="n">2</span><h2>Text these people now<div class="help">Top three are highlighted. Send all three the same minute. First yes wins.</div></h2></header>
+    <div id="results"></div>
+    <div class="tools"><button class="btn primary" id="copyWave">Copy the three texts</button></div>
+    <div id="doneBox"></div>
+  </section>
+
+  <section>
+    <header><span class="n">3</span><h2>Your wait list<div class="help">Edit anything. It saves in this browser only. The names below are made up.</div></h2></header>
+    <div class="wl"><table>
+      <thead><tr><th>Name</th><th>Needs</th><th>Min</th><th>Days free</th><th>From</th><th>Until</th><th>Waiting (days)</th><th>No-shows</th><th>Urgent</th><th>$</th><th></th></tr></thead>
+      <tbody id="wl"></tbody>
+    </table></div>
+    <div class="tools"><button class="btn" id="add">Add a patient</button><button class="btn" id="reset">Restore sample list</button></div>
+  </section>
+
+  <footer>Nothing leaves this page. No data is sent anywhere; texts are copied to your clipboard so you send them from your own phone system.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const DAYS=['Mon','Tue','Wed','Thu','Fri'];
+const KEY='fill-the-chair-v1';
+const sample=()=>({
+ slot:{practice:'Elm Street Dental',day:'Thu',start:'14:30',len:60,val:380},
+ list:[
+  {n:'Maya R.',need:'Crown fitting',min:60,days:[0,1,3,4],from:'12:00',to:'17:30',wait:21,ns:0,urgent:true,val:380},
+  {n:'Devon K.',need:'Cleaning',min:45,days:[3],from:'13:00',to:'18:00',wait:9,ns:0,urgent:false,val:140},
+  {n:'Priya S.',need:'Filling',min:30,days:[0,1,2,3,4],from:'08:00',to:'17:00',wait:14,ns:2,urgent:false,val:210},
+  {n:'Tom B.',need:'Root canal, step 2',min:90,days:[3],from:'08:00',to:'17:00',wait:6,ns:0,urgent:true,val:520},
+  {n:'Lena W.',need:'Whitening consult',min:30,days:[1,3],from:'14:00',to:'16:00',wait:30,ns:0,urgent:false,val:90},
+  {n:'Omar H.',need:'Crown fitting',min:60,days:[0,2],from:'08:00',to:'12:00',wait:12,ns:1,urgent:false,val:380},
+  {n:'Grace T.',need:'Exam and X-rays',min:50,days:[2,3,4],from:'14:00',to:'18:00',wait:3,ns:0,urgent:false,val:175}
+ ]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.list)S=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const m=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const fmt=t=>{let[h,mi]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+(mi?':'+String(mi).padStart(2,'0'):'')+ap};
+const endT=()=>{const e=m(S.slot.start)+S.slot.len;return String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let won=null;
+
+function score(p){
+  const s=S.slot,di=DAYS.indexOf(s.day),st=m(s.start),en=st+Number(s.len);
+  if(p.min>s.len)return{ok:false,why:`Needs ${p.min} min, slot is ${s.len}.`};
+  if(!p.days.includes(di))return{ok:false,why:`Not free on ${s.day}.`};
+  if(m(p.from)>st||m(p.to)<en)return{ok:false,why:`Only free ${fmt(p.from)} to ${fmt(p.to)}, slot runs ${fmt(s.start)} to ${fmt(endT())}.`};
+  let v=40,r=[];
+  const gap=s.len-p.min;
+  if(gap===0){v+=20;r.push('fills the slot exactly')}else if(gap<=15){v+=14;r.push(`leaves only ${gap} min unused`)}else{v+=4;r.push(`leaves ${gap} min unused`)}
+  if(p.urgent){v+=25;r.push('flagged urgent')}
+  const w=Math.min(p.wait,30);v+=w*.5;if(p.wait>=14)r.push(`waiting ${p.wait} days`);
+  if(p.ns){v-=p.ns*12;r.push(`${p.ns} past no-show${p.ns>1?'s':''}`)}
+  v+=Math.min(p.val,600)/60;
+  return{ok:true,v:Math.max(5,Math.min(100,v)),why:r.join(', ')+'.'};
+}
+function text(p){
+  const s=S.slot,first=p.n.split(' ')[0];
+  return `Hi ${first}, it's ${s.practice}. A ${fmt(s.start)} opening on ${s.day} just came free for your ${p.need.toLowerCase()}. Reply YES within 10 minutes and it's yours.`;
+}
+function fillSlot(){const s=S.slot;$('practice').value=s.practice;$('day').value=s.day;$('start').value=s.start;$('len').value=s.len;$('val').value=s.val}
+function render(full){
+  const s=S.slot;
+  const rows=S.list.map((p,i)=>({p,i,r:score(p)}));
+  const ok=rows.filter(x=>x.r.ok).sort((a,b)=>b.r.v-a.r.v),no=rows.filter(x=>!x.r.ok);
+  anim($('sEligible'),ok.length,0);anim($('sValue'),Number(s.val),1);
+  let h='';
+  if(!ok.length)h='<p class="empty">Nobody on the list fits this slot. Change the length or time above, or add patients below.</p>';
+  ok.forEach((x,k)=>{const w=k<3;
+    h+=`<div class="cand ${w?'wave':''}"><div class="rank">${k+1}</div><div><h3>${esc(x.p.n)}, ${esc(x.p.need)}</h3>
+    <p class="why">${esc(x.r.why[0].toUpperCase()+x.r.why.slice(1))}</p>
+    <div class="tags">${w?'<span class="tag hot">Text now</span>':''}${x.p.urgent?'<span class="tag">Urgent</span>':''}<span class="tag">${x.p.min} min</span></div>
+    <div class="bar" role="img" aria-label="Fit ${Math.round(x.r.v)} out of 100"><i data-w="${x.r.v}"></i></div>
+    <div class="msg">${esc(text(x.p))}</div></div>
+    <div class="acts"><button class="btn small" data-copy="${x.i}">Copy text</button><button class="btn small primary" data-yes="${x.i}">Said yes</button></div></div>`});
+  if(no.length){h+=`<p style="margin-top:32px;font-weight:600">Skipped, and why</p>`;
+    no.forEach(x=>{h+=`<div class="cand out"><div></div><div><h3>${esc(x.p.n)}, ${esc(x.p.need)}</h3><p class="why">${esc(x.r.why)}</p></div><div></div></div>`})}
+  $('results').innerHTML=h;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(e=>e.style.width=e.dataset.w+'%')));
+  $('copyWave').disabled=!ok.length;
+  window._ok=ok;
+  if(full){fillSlot();renderTable()}
+}
+function anim(el,to,money){
+  const from=Number(el.dataset.v||0);el.dataset.v=to;
+  const f=n=>(money?'$':'')+Math.round(n);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===to){el.textContent=f(to);return}
+  const t0=performance.now();(function t(now){const k=Math.min(1,(now-t0)/500),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(t)})(t0);
+}
+function renderTable(){
+  $('wl').innerHTML=S.list.map((p,i)=>`<tr>
+  <td><input type="text" aria-label="Name" data-f="n" data-i="${i}" value="${esc(p.n)}"></td>
+  <td><input type="text" aria-label="Needs" data-f="need" data-i="${i}" value="${esc(p.need)}"></td>
+  <td><input type="number" aria-label="Minutes" data-f="min" data-i="${i}" value="${p.min}" style="width:72px"></td>
+  <td><div class="days">${DAYS.map((d,j)=>`<label><input type="checkbox" data-d="${j}" data-i="${i}" ${p.days.includes(j)?'checked':''} aria-label="${d}"><span>${d[0]}${d[1]}</span></label>`).join('')}</div></td>
+  <td><input type="time" aria-label="Free from" data-f="from" data-i="${i}" value="${p.from}"></td>
+  <td><input type="time" aria-label="Free until" data-f="to" data-i="${i}" value="${p.to}"></td>
+  <td><input type="number" aria-label="Days waiting" data-f="wait" data-i="${i}" value="${p.wait}" style="width:72px"></td>
+  <td><input type="number" aria-label="No-shows" data-f="ns" data-i="${i}" value="${p.ns}" style="width:72px"></td>
+  <td><input type="checkbox" aria-label="Urgent" data-f="urgent" data-i="${i}" ${p.urgent?'checked':''} style="width:24px;height:24px"></td>
+  <td><input type="number" aria-label="Visit value" data-f="val" data-i="${i}" value="${p.val}" style="width:80px"></td>
+  <td><button class="btn small" data-del="${i}" aria-label="Remove ${esc(p.n)}">Remove</button></td></tr>`).join('');
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+
+['practice','day','start','len','val'].forEach(k=>$(k).addEventListener('input',e=>{
+  S.slot[k]=['len','val'].includes(k)?Number(e.target.value):e.target.value;save();
+  render();}));
+document.addEventListener('input',e=>{
+  const t=e.target,i=t.dataset.i;if(i===undefined)return;const p=S.list[i];
+  if(t.dataset.d!==undefined){const d=Number(t.dataset.d);p.days=t.checked?[...new Set([...p.days,d])]:p.days.filter(x=>x!==d)}
+  else{const f=t.dataset.f;p[f]=t.type==='checkbox'?t.checked:t.type==='number'?Number(t.value):t.value}
+  save();render();});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.copy!==undefined)copy(text(S.list[b.dataset.copy]));
+  if(b.dataset.yes!==undefined)yes(Number(b.dataset.yes));
+  if(b.dataset.del!==undefined){S.list.splice(b.dataset.del,1);save();render(1)}
+  if(b.id==='add'){S.list.push({n:'New patient',need:'Visit',min:30,days:[0,1,2,3,4],from:'08:00',to:'17:00',wait:0,ns:0,urgent:false,val:150});save();render(1)}
+  if(b.id==='reset'){S=sample();save();$('doneBox').innerHTML='';render(1)}
+  if(b.id==='copyWave'){const w=window._ok.slice(0,3);copy(w.map(x=>`${x.p.n}: ${text(x.p)}`).join('\n\n'))}
+  if(b.id==='undo'){$('doneBox').innerHTML=''}
+});
+function yes(i){
+  const p=S.list[i],s=S.slot,others=window._ok.slice(0,3).filter(x=>x.i!==i);
+  const confirm=`Great, ${p.n.split(' ')[0]}. You're booked for ${p.need.toLowerCase()} on ${s.day} at ${fmt(s.start)} at ${s.practice}. See you then.`;
+  const sorry=others.map(x=>`${x.p.n}: Thanks ${x.p.n.split(' ')[0]}, that opening was just taken. You stay on our list and we'll text you first for the next one.`).join('\n\n');
+  $('doneBox').innerHTML=`<div class="done"><h3>${esc(p.n)} gets the chair.</h3>
+   <div class="msg">${esc(confirm)}</div><button class="btn" data-c="1" id="c1">Copy confirmation</button>
+   ${others.length?`<div class="msg" style="white-space:pre-wrap">${esc(sorry)}</div><button class="btn" id="c2">Copy the polite no's</button>`:''}
+   <div style="margin-top:16px"><button class="btn" id="rm">Take ${esc(p.n.split(' ')[0])} off the wait list</button> <button class="btn" id="undo">Not yet</button></div></div>`;
+  $('c1').onclick=()=>copy(confirm);if($('c2'))$('c2').onclick=()=>copy(sorry);
+  $('rm').onclick=()=>{S.list.splice(i,1);save();$('doneBox').innerHTML='';render(1);toast('Removed from wait list')};
+  $('doneBox').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+}
+render(1);
+</script>
+</body>
+</html>
