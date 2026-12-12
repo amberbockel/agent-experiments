@@ -5,6 +5,15 @@
   "apps": [
     {
       "date": "2026-12-12",
+      "slug": "2026-12-12-detention-claim",
+      "title": "Detention Claim",
+      "category": "business",
+      "design": "minimal-dark",
+      "oneLiner": "Paste a trucking rate confirmation and your dock times: see the detention pay you're owed, the clauses that could void it, and a claim email ready to send.",
+      "path": "apps/2026-12-12-detention-claim/"
+    },
+    {
+      "date": "2026-12-12",
       "slug": "2026-12-12",
       "title": "Fill the Chair",
       "category": "business",

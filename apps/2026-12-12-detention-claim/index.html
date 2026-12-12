@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Detention Claim</title>
+<meta name="color-scheme" content="dark">
+<style>
+:root{
+  --bg:#0d0f13; --s1:#14171d; --s2:#1a1e26; --line:#262b35; --line2:#323947;
+  --tx:#e9ebef; --dim:#9aa3b2; --faint:#6b7483;
+  --mint:#7be0b5; --mint-d:#12342a; --amber:#f2b45a; --amber-d:#3a2b12; --coral:#ff8f7e; --coral-d:#3d1d19; --ice:#8cc4ff;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --r:14px; --spring:cubic-bezier(.34,1.4,.5,1);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 420px at 80% -10%,#1b2433 0,transparent 70%),var(--bg);color:var(--tx);font:16px/1.55 var(--sans);min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 16px 64px}
+header{max-width:720px;margin-bottom:32px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.06;letter-spacing:-.025em;font-weight:650}
+.who{color:var(--dim);margin-top:16px;max-width:60ch}
+.grid{display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.sticky{position:sticky;top:16px}}
+.card{background:linear-gradient(180deg,var(--s1),#12151a);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:0 18px 40px -24px #000}
+.card+.card{margin-top:16px}
+h2{font-size:18px;font-weight:620;letter-spacing:-.01em;margin-bottom:8px}
+.sub{color:var(--dim);font-size:14px;margin-bottom:16px;max-width:56ch}
+textarea,input,select{width:100%;background:var(--s2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;min-height:44px}
+textarea{min-height:196px;resize:vertical;line-height:1.5}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--mint);flex:none}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.row{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.row3{grid-template-columns:1fr}
+@media(min-width:520px){.row3{grid-template-columns:1fr 1fr 1fr}}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--s2);color:var(--tx);cursor:pointer;transition:transform .2s var(--spring),background .15s,border-color .15s}
+button:hover{background:#222836;border-color:#46506a}
+button:active{transform:scale(.96)}
+button.primary{background:var(--mint);color:#06231a;border-color:var(--mint);font-weight:650}
+button.primary:hover{background:#95ecc8}
+button.sm{min-height:44px;padding:0 12px;font-size:13px}
+.timeline{margin-top:16px}
+.field+.field{margin-top:12px}
+.term{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}
+.term:first-of-type{border-top:0}
+.term .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.term .top span{font-size:14px}
+.term input,.term select{width:156px;text-align:right}
+.src{font-size:13px;color:var(--faint);line-height:1.45;max-width:64ch}
+.src.miss{color:var(--amber)}
+.src q{color:var(--dim);quotes:"“" "”"}
+.owed{padding:32px 24px;background:radial-gradient(500px 220px at 20% 0,#163329,transparent 70%),var(--s1);border-color:#21463a}
+.owed .big{font-size:clamp(56px,13vw,96px);font-weight:680;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--mint);text-shadow:0 8px 40px #7be0b540}
+.owed .eq{color:var(--dim);margin-top:12px;font-size:15px;font-variant-numeric:tabular-nums}
+.owed.zero .big{color:var(--dim);text-shadow:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--s2);border:1px solid var(--line);color:var(--dim)}
+.chip b{color:var(--tx);font-weight:600}
+.trap{display:grid;grid-template-columns:8px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.trap:first-child{border-top:0}
+.trap i{border-radius:4px;background:var(--amber)}
+.trap.bad i{background:var(--coral)}
+.trap.ok i{background:var(--mint)}
+.trap strong{display:block;font-size:15px;font-weight:620}
+.trap p{font-size:14px;color:var(--dim);margin-top:2px;max-width:62ch}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;min-height:44px}
+.ev span{font-size:15px}
+.ev small{display:block;color:var(--faint);font-size:13px}
+.tag{font-size:12px;color:var(--amber);margin-left:8px}
+.meter{height:6px;border-radius:6px;background:var(--s2);overflow:hidden;margin:4px 0 12px}
+.meter div{height:100%;width:0;background:var(--mint);border-radius:6px;transition:width .5s var(--spring)}
+#email{min-height:300px;font-size:14px;line-height:1.55}
+.hide{display:none!important}
+.empty{color:var(--dim);padding:48px 24px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
+.reveal>*{animation:rise .6s var(--spring) both}
+.reveal>*:nth-child(2){animation-delay:.08s}.reveal>*:nth-child(3){animation-delay:.16s}.reveal>*:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--mint);color:#06231a;padding:12px 20px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.3s var(--spring)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Brokers refuse detention pay on technicalities. Read the contract before you leave the dock.</h1>
+  <p class="who">For owner-operator truck drivers and small carriers. Paste your rate confirmation and your times. You get what you're owed, the trap clauses that could void it, and a claim email ready to send.</p>
+</header>
+
+<div class="grid">
+  <div>
+    <section class="card">
+      <h2>Rate confirmation</h2>
+      <p class="sub">Paste the text from your rate con. It stays in your browser.</p>
+      <label for="rc" class="hide">Rate confirmation text</label>
+      <textarea id="rc" placeholder="Paste the rate confirmation text here, or load a sample."></textarea>
+      <div class="btns"><button id="sample" class="primary">Load a sample</button><button id="clear">Clear</button></div>
+    </section>
+    <section class="card">
+      <h2>What happened at the dock</h2>
+      <p class="sub">Times from your ELD, gate log or phone. Tap Now while you are waiting.</p>
+      <div class="field"><label for="appt">Appointment time</label><div class="row"><input type="datetime-local" id="appt"><span></span></div></div>
+      <div class="field"><label for="arr">Arrived</label><div class="row"><input type="datetime-local" id="arr"><button class="sm" data-now="arr">Now</button></div></div>
+      <div class="field"><label for="dep">Departed</label><div class="row"><input type="datetime-local" id="dep"><button class="sm" data-now="dep">Now</button></div></div>
+      <div class="row" style="margin-top:12px"><div><label for="load">Load number</label><input id="load"></div><div><label for="broker">Broker</label><input id="broker"></div></div>
+    </section>
+  </div>
+
+  <div class="sticky" id="out">
+    <div class="empty" id="empty">Add your rate confirmation and the three times. Your claim builds as you type.</div>
+    <div id="result" class="hide">
+      <section class="card owed" id="owedCard">
+        <div class="big" id="amt">$0</div>
+        <div class="eq" id="eq"></div>
+        <div class="chips" id="chips"></div>
+      </section>
+      <section class="card"><h2>Clauses that could sink the claim</h2><div id="traps"></div></section>
+      <section class="card"><h2>Your contract, as read</h2><p class="sub">Fix anything the reader got wrong. The numbers above update.</p><div id="terms"></div></section>
+      <section class="card">
+        <h2>Claim packet</h2>
+        <p class="sub">Tick what you have. Attach it to the email.</p>
+        <div class="meter"><div id="meter"></div></div>
+        <div id="ev"></div>
+      </section>
+      <section class="card">
+        <h2>Claim email</h2>
+        <p class="sub">Edit freely, then copy.</p>
+        <textarea id="email" aria-label="Claim email"></textarea>
+        <div class="btns"><button class="primary" id="copy">Copy email</button></div>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast" role="status">Copied</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const WORDS={one:1,two:2,three:3,four:4,five:5,six:6,eight:8,twelve:12,twenty:20,"twenty-four":24,"forty-eight":48,seventy:70,"seventy-two":72};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pad=n=>String(n).padStart(2,'0');
+const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmt=d=>d.toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const dur=ms=>{const m=Math.round(ms/60000),h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`};
+const usd=n=>'$'+n.toLocaleString(undefined,{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function num(word,paren){if(paren)return parseFloat(paren);if(word==null)return NaN;const w=word.toLowerCase();return WORDS[w]??parseFloat(w)}
+
+const SAMPLE=`RATE CONFIRMATION
+Load #: 48217-KR
+Broker: Northline Logistics
+Pickup: Joliet, IL    Delivery: Columbus, OH
+Linehaul rate: $1,850.00 all-in
+
+Detention: Carrier is allowed two (2) hours free time from the scheduled appointment time. Detention thereafter is paid at $75.00 per hour, billed in 15 minute increments, not to exceed $300.00 per load. Detention must be approved by Broker prior to departure, and any claim must be submitted within 48 hours of departure with signed BOL showing in and out times and ELD or GPS records.`;
+
+// ---- parsing ----
+function sentenceAt(t,i){let a=Math.max(t.lastIndexOf('. ',i),t.lastIndexOf('\n',i));let b=t.indexOf('. ',i);if(b<0)b=t.length;return t.slice(a<0?0:a+1,b+1).trim()}
+function parse(text){
+  const out={found:false};
+  const k=text.search(/detention|layover|dwell/i);
+  if(k<0)return out;
+  out.found=true;
+  let clause=text.slice(k);const para=clause.search(/\n\s*\n/);if(para>0)clause=clause.slice(0,para);clause=clause.slice(0,900);
+  const base=k;
+  const hit=(re,fn)=>{const m=clause.match(re);if(!m)return null;return {v:fn(m),q:sentenceAt(text,base+m.index)}};
+  out.free=hit(/(\w+)\s*(?:\((\d+(?:\.\d+)?)\)\s*)?(?:hours?|hrs?)\s+(?:of\s+)?(?:free|grace)/i,m=>num(m[1],m[2]))
+    ||hit(/(?:free|grace)[^.\d]{0,30}?(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)/i,m=>parseFloat(m[1]))
+    ||hit(/(?:after|beyond|exceeding)\s+(\w+)\s*(?:\((\d+)\)\s*)?(?:hours?|hrs?)/i,m=>num(m[1],m[2]));
+  if(out.free&&isNaN(out.free.v))out.free=null;
+  out.rate=hit(/\$\s?(\d+(?:\.\d{1,2})?)\s*(?:\/|per|an|each)\s*(?:hour|hr)/i,m=>parseFloat(m[1]));
+  out.capUsd=hit(/(?:max(?:imum)?|cap(?:ped)?|not to exceed|limit(?:ed)? to|up to)\D{0,30}\$\s?(\d+(?:\.\d\d)?)(?!\s*(?:\/|per)\s*(?:h|hour))/i,m=>parseFloat(m[1]));
+  out.capHrs=hit(/(?:max(?:imum)?|cap(?:ped)?|not to exceed|limit(?:ed)? to|up to)\D{0,25}?(\w+)\s*(?:\((\d+)\)\s*)?(?:hours?|hrs?)\b/i,m=>num(m[1],m[2]));
+  if(out.capHrs&&isNaN(out.capHrs.v))out.capHrs=null;
+  const clk=clause.match(/(?:from|after|beginning at|starting at|starts?\s+(?:at|from))\s+(?:the\s+)?(?:scheduled\s+)?(appointment|arrival|check[- ]?in|arrive)/i);
+  if(clk)out.clock={v:/appoint/i.test(clk[1])?'appointment':'arrival',q:sentenceAt(text,base+clk.index),stated:true};
+  else out.clock={v:/appointment|scheduled/i.test(clause)?'appointment':'arrival',q:null,stated:false};
+  const inc=clause.match(/(\d+)[\s-]*(?:minute|min)\s*(?:increments?|intervals?)/i);
+  if(inc)out.inc={v:+inc[1],q:sentenceAt(text,base+inc.index)};
+  else if(/half[- ]hour/i.test(clause))out.inc={v:30,q:null};
+  else if(/(?:billed|paid|calculated)\s+(?:by|per|in)\s+(?:the\s+)?(?:full\s+)?hour|round(?:ed)?\s+(?:up\s+)?to the (?:next|nearest) hour/i.test(clause))out.inc={v:60,q:null};
+  out.roundUp=/round(?:ed)?\s+up|any portion/i.test(clause);
+  const ap=clause.match(/(prior|advance|written|pre)[\s-]*(approval|authorization)|approved by|must (?:be )?approved|notify[^.]{0,60}(?:broker|dispatch)|call[^.]{0,40}(?:broker|dispatch)[^.]{0,40}(?:before|when|prior|within)/i);
+  if(ap)out.approval={v:true,q:sentenceAt(text,base+ap.index)};
+  for(const m of clause.matchAll(/(?:within|no later than)\s+(\w+)\s*(?:\((\d+)\)\s*)?(hours?|hrs?|business days?|days?)/gi)){
+    const s=sentenceAt(text,base+m.index);
+    if(/claim|submit|invoice|request|document|paperwork|receiv/i.test(s)){const n=num(m[1],m[2]);if(!isNaN(n)){out.deadline={v:/day/i.test(m[3])?n*24:n,q:s};break}}
+  }
+  out.docs={bol:/bol|bill of lading/i.test(clause),eld:/eld|gps|electronic log/i.test(clause),photo:/photo/i.test(clause),pod:/\bpod\b|proof of delivery/i.test(clause)};
+  return out;
+}
+function meta(text){
+  const l=text.match(/(?:load|reference|ref|pro|order)\s*(?:#|no\.?|number)?\s*[:#]\s*([A-Za-z0-9-]+)/i);
+  const b=text.match(/broker\s*(?:name)?\s*:\s*([^\n]+)/i);
+  return {load:l&&l[1],broker:b&&b[1].trim()};
+}
+
+// ---- state ----
+let terms=null,shown=0,evState={},resultShown=false;
+function readTerms(){
+  const p=parse($('rc').value);
+  if(!p.found){terms={found:false,free:2,rate:0,capUsd:0,capHrs:0,clock:'appointment',inc:15,approval:false,deadline:0,src:{},docs:{}};return}
+  terms={found:true,free:p.free?p.free.v:2,rate:p.rate?p.rate.v:0,capUsd:p.capUsd?p.capUsd.v:0,capHrs:p.capHrs?p.capHrs.v:0,
+    clock:p.clock.v,inc:p.inc?p.inc.v:1,approval:!!p.approval,deadline:p.deadline?p.deadline.v:0,roundUp:p.roundUp,
+    src:{free:p.free&&p.free.q,rate:p.rate&&p.rate.q,cap:(p.capUsd||p.capHrs||{}).q,clock:p.clock.stated?p.clock.q:null,inc:p.inc&&p.inc.q,approval:p.approval&&p.approval.q,deadline:p.deadline&&p.deadline.q},
+    stated:{free:!!p.free,rate:!!p.rate,cap:!!(p.capUsd||p.capHrs),clock:p.clock.stated,inc:!!p.inc,approval:!!p.approval,deadline:!!p.deadline},docs:p.docs};
+}
+function calc(){
+  const t=terms,appt=new Date($('appt').value),arr=new Date($('arr').value),dep=new Date($('dep').value);
+  if(isNaN(arr)||isNaN(dep)||dep<=arr)return null;
+  const H=3600000;
+  const f=(startMs)=>{
+    const freeEnd=startMs+t.free*H;let b=dep-freeEnd;if(b<=0)return {amt:0,hrs:0,freeEnd,capped:false,raw:0};
+    const step=t.inc*60000;b=t.roundUp?Math.ceil(b/step)*step:Math.floor(b/step)*step;
+    let hrs=b/H;if(t.capHrs&&hrs>t.capHrs)hrs=t.capHrs;
+    let raw=hrs*t.rate,amt=raw,capped=false;if(t.capUsd&&amt>t.capUsd){amt=t.capUsd;capped=true}
+    return {amt:Math.round(amt*100)/100,hrs,freeEnd,capped,raw};
+  };
+  const hasAppt=!isNaN(appt);
+  const sA=t.clock==='appointment'&&hasAppt?Math.max(appt.getTime(),arr.getTime()):arr.getTime();
+  const main=f(sA),alt=f(arr.getTime());
+  return {main,alt,arr,dep,appt:hasAppt?appt:null,start:sA,wait:dep-arr};
+}
+
+// ---- render ----
+function render(){
+  const hasText=$('rc').value.trim().length>20;
+  const r=hasText&&terms?calc():null;
+  $('empty').classList.toggle('hide',!!r);$('result').classList.toggle('hide',!r);
+  renderTerms();
+  if(!r)return;
+  if(!resultShown){resultShown=true;$('result').classList.add('reveal');setTimeout(()=>$('result').classList.remove('reveal'),1200)}
+  const t=terms,m=r.main;
+  countTo(m.amt);
+  $('owedCard').classList.toggle('zero',m.amt===0);
+  const bill=m.amt>0?m.hrs:0;
+  $('eq').textContent=!t.found?'No detention clause found in your text.':!t.rate?'Add the hourly rate under Your contract, as read.':m.amt>0?`${bill.toFixed(2).replace(/\.?0+$/,'')} h billable × ${usd(t.rate)}/h${m.capped?`, capped at ${usd(t.capUsd)}`:''}`:`Free time ran until ${fmt(new Date(m.freeEnd))}. You left before it was over.`;
+  $('chips').innerHTML=`<span class="chip">Waited <b>${dur(r.wait)}</b></span><span class="chip">Free time ends <b>${fmt(new Date(m.freeEnd))}</b></span>`+(t.deadline?`<span class="chip">Send by <b>${fmt(new Date(r.dep.getTime()+t.deadline*3600000))}</b></span>`:'');
+  // traps
+  const T=[];
+  if(!t.found)T.push(['bad','No detention terms in this document','If the rate con is silent, brokers can refuse. Before you leave, get detention terms in writing from the broker (email or text) and attach it.']);
+  else{
+    if(!t.stated.rate)T.push(['bad','No hourly rate found','Without a stated rate there is nothing to claim. Ask the broker to confirm one in writing.']);
+    if(t.clock==='appointment'&&r.appt&&r.arr<r.appt){const early=r.appt-r.arr,diff=r.alt.amt-m.amt;T.push(['bad','The clock starts at your appointment, not your arrival',`You arrived ${dur(early)} early and that time does not count.${diff>0?` This clause costs you ${usd(diff)}.`:''}`])}
+    if(t.clock==='appointment'&&r.appt&&r.arr>r.appt)T.push(['','You arrived after your appointment','The clock starts at your arrival here. A broker may argue the late arrival excuses the dock. Keep gate proof of your arrival time.']);
+    if(!t.stated.clock)T.push(['','Contract does not say when the clock starts',`Assumed ${t.clock==='appointment'?'your appointment time':'your arrival'}. Check it against your rate con.`]);
+    if(t.approval)T.push(['bad','Broker approval required',`Message the broker the moment free time runs out, before you leave. A timestamped text counts. ${m.amt>0?'Without it, a broker can refuse the whole '+usd(m.amt)+'.':''}`]);
+    if(t.deadline){const due=r.dep.getTime()+t.deadline*3600000,left=due-Date.now();T.push([left<0?'bad':left<6*3600000?'':'ok',left<0?`The ${t.deadline}-hour claim window has closed`:`Claim window: ${t.deadline} hours from departure`,left<0?`It closed ${dur(-left)} ago. Send anyway and ask for an exception.`:`${dur(left)} left. Due ${fmt(new Date(due))}.`])}
+    else T.push(['','No claim deadline found','Send the claim within 24 hours anyway. Many contracts void late requests.']);
+    if(t.capUsd||t.capHrs){const over=m.capped||(t.capHrs&&r.alt.hrs>=t.capHrs);if(over)T.push(['',`Capped at ${t.capUsd?usd(t.capUsd):t.capHrs+' h'}`,`Your waiting was worth ${usd(Math.round(m.raw*100)/100)} uncapped. The cap holds it down.`])}
+    if(t.inc>1&&m.amt>0){const exact=Math.max(0,(r.dep-m.freeEnd)/3600000),lost=exact-m.hrs;if(lost>0.01&&!t.roundUp&&!m.capped)T.push(['',`Billed in ${t.inc}-minute blocks`,`${Math.round(lost*60)} minutes at the end don't round up, about ${usd(Math.round(lost*t.rate*100)/100)}.`])}
+  }
+  $('traps').innerHTML=T.map(x=>`<div class="trap ${x[0]}"><i></i><div><strong>${esc(x[1])}</strong><p>${esc(x[2])}</p></div></div>`).join('');
+  renderEv();writeEmail(r);
+}
+function renderTerms(){
+  const t=terms;if(!t){$('terms').innerHTML='';return}
+  const row=(key,label,input,srcKey,stated)=>{const q=t.src[srcKey];return `<div class="term"><div class="top"><span>${label}</span>${input}</div><div class="src ${t.found&&!stated?'miss':''}">${q?`Read from: <q>${esc(q)}</q>`:t.found?(stated?'Read from your text.':'Not found. Check it yourself.'):'Not found.'}</div></div>`};
+  const n=(k,v,step)=>`<input type="number" min="0" step="${step||'any'}" data-t="${k}" value="${v}" aria-label="${k}">`;
+  const sel=(k,opts,v)=>`<select data-t="${k}" aria-label="${k}">${opts.map(o=>`<option value="${o[0]}" ${String(o[0])===String(v)?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+  const s=t.stated||{};
+  const active=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.t;
+  if(active)return; // do not rebuild while editing
+  $('terms').innerHTML=
+    row('free','Free hours',n('free',t.free),'free',s.free)+
+    row('rate','Rate per hour ($)',n('rate',t.rate),'rate',s.rate)+
+    row('clock','Clock starts at',sel('clock',[['appointment','Appointment'],['arrival','Arrival']],t.clock),'clock',s.clock)+
+    row('cap','Cap ($, 0 for none)',n('capUsd',t.capUsd),'cap',s.cap)+
+    row('caph','Cap (hours, 0 for none)',n('capHrs',t.capHrs),'cap',s.cap)+
+    row('inc','Billing block',sel('inc',[[1,'Exact'],[15,'15 min'],[30,'30 min'],[60,'1 hour']],t.inc),'inc',s.inc)+
+    row('dl','Claim deadline (hours)',n('deadline',t.deadline),'deadline',s.deadline)+
+    row('ap','Broker approval needed',sel('approval',[['false','No'],['true','Yes']],t.approval),'approval',s.approval);
+}
+let shownAmt=0,raf;
+function countTo(v){cancelAnimationFrame(raf);const from=shownAmt,t0=performance.now();
+  if(reduce){shownAmt=v;$('amt').textContent=usd(v);return}
+  const step=now=>{const p=Math.min(1,(now-t0)/700),e=1-Math.pow(1-p,3);shownAmt=from+(v-from)*e;$('amt').textContent=usd(Math.round(shownAmt*100)/100);if(p<1)raf=requestAnimationFrame(step);else shownAmt=v};raf=requestAnimationFrame(step)}
+
+const EVID=[
+ {k:'eld',t:'ELD or GPS record of arrival and departure',s:'Shows when the truck was on site.',req:d=>d.eld},
+ {k:'bol',t:'Signed BOL with in and out times',s:'Ask the dock clerk to write them in.',req:d=>d.bol},
+ {k:'msg',t:'Timestamped text or email to the broker',s:'Sent when free time ran out.',req:()=>false},
+ {k:'photo',t:'Photo of the dock, gate or queue',s:'Shows the line you were stuck in.',req:d=>d.photo},
+ {k:'rc',t:'Rate confirmation with the detention clause',s:'Highlight the clause.',req:()=>true}];
+function renderEv(){
+  const d=(terms&&terms.docs)||{};
+  const active=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.ev;
+  if(!active)$('ev').innerHTML=EVID.map(e=>`<label class="ev"><input type="checkbox" data-ev="${e.k}" ${evState[e.k]?'checked':''}><span>${e.t}${e.req(d)&&e.k!=='rc'?'<span class="tag">Required by your contract</span>':''}<small>${e.s}</small></span></label>`).join('');
+  $('meter').style.width=(EVID.filter(e=>evState[e.k]).length/EVID.length*100)+'%';
+}
+function writeEmail(r){
+  const t=terms,m=r.main,load=$('load').value||'[load number]',br=$('broker').value||'[broker]';
+  const got=EVID.filter(e=>evState[e.k]).map(e=>'- '+e.t);
+  const lines=[
+`Subject: Detention claim, load ${load}, ${r.dep.toLocaleDateString([], {month:'short',day:'numeric'})}`,'',
+`Hi ${br} team,`,'',
+`I'm submitting a detention claim for load ${load} under the detention terms in the signed rate confirmation.`,'',
+r.appt?`Appointment: ${fmt(r.appt)}`:null,`Arrived: ${fmt(r.arr)}`,`Departed: ${fmt(r.dep)}`,`Total time on site: ${dur(r.wait)}`,
+`Free time: ${t.free} h from ${t.clock==='appointment'?'appointment':'arrival'}, ending ${fmt(new Date(m.freeEnd))}`,
+m.amt>0?`Billable: ${m.hrs.toFixed(2).replace(/\.?0+$/,'')} h at ${usd(t.rate)}/h${m.capped?`, capped at ${usd(t.capUsd)}`:''}`:null,
+m.amt>0?`Amount due: ${usd(m.amt)}`:'No detention is due on this load.','',
+t.src.free||t.src.rate?`Clause: "${(t.src.rate||t.src.free)}"`:null,t.src.free&&t.src.rate&&t.src.free!==t.src.rate?`         "${t.src.free}"`:null,'',
+got.length?'Attached:\n'+got.join('\n'):'[Attach your ELD record, signed BOL and a photo.]','',
+t.approval&&evState.msg?'I notified you when free time expired; the message is attached.':null,
+'Please confirm receipt and payment timing. Thank you.','','[Your name]  [Company]  [MC number]  [Phone]'];
+  const ta=$('email');if(document.activeElement!==ta||!ta.dataset.dirty)ta.value=lines.filter(x=>x!==null).join('\n');
+}
+// ---- events ----
+function refresh(){readTerms();const mm=meta($('rc').value);if(mm.load&&!$('load').dataset.u)$('load').value=mm.load;if(mm.broker&&!$('broker').dataset.u)$('broker').value=mm.broker;render()}
+$('rc').addEventListener('input',()=>{$('terms').innerHTML='';$('email').dataset.dirty='';refresh()});
+['appt','arr','dep'].forEach(id=>$(id).addEventListener('input',()=>{$('email').dataset.dirty='';render()}));
+['load','broker'].forEach(id=>$(id).addEventListener('input',e=>{e.target.dataset.u=1;$('email').dataset.dirty='';render()}));
+$('email').addEventListener('input',e=>e.target.dataset.dirty=1);
+$('terms').addEventListener('input',e=>{const k=e.target.dataset.t;if(!k)return;let v=e.target.value;
+  terms[k]=k==='approval'?v==='true':(k==='clock'?v:parseFloat(v)||0);if(k==='inc')terms.inc=parseInt(v);
+  $('email').dataset.dirty='';
+  const keep=document.activeElement;render();});
+$('terms').addEventListener('change',()=>{renderTermsForce()});
+function renderTermsForce(){document.activeElement.blur&&0;const a=document.activeElement;if(a&&a.dataset&&a.dataset.t)a.blur();renderTerms()}
+$('ev').addEventListener('change',e=>{const k=e.target.dataset.ev;if(k){evState[k]=e.target.checked;$('email').dataset.dirty='';render()}});
+document.querySelectorAll('[data-now]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.now).value=toLocal(new Date());$('email').dataset.dirty='';render()}));
+$('sample').addEventListener('click',()=>{
+  const dep=new Date(Date.now()-20*60000),arr=new Date(dep-(4*60+40)*60000),appt=new Date(+arr+30*60000);
+  $('rc').value=SAMPLE;$('appt').value=toLocal(appt);$('arr').value=toLocal(arr);$('dep').value=toLocal(dep);
+  ['load','broker'].forEach(i=>{$(i).dataset.u='';$(i).value=''});evState={};$('email').dataset.dirty='';refresh();
+  $('out').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+$('clear').addEventListener('click',()=>{['rc','appt','arr','dep','load','broker'].forEach(i=>{$(i).value='';$(i).dataset.u=''});evState={};resultShown=false;shownAmt=0;refresh()});
+$('copy').addEventListener('click',async()=>{const ta=$('email');try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}
+  $('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)});
+refresh();
+</script>
+</body>
+</html>
