@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiet Quote</title>
+<meta name="description" content="Customer went quiet after your estimate? Find out why and get the one text most likely to win the job back.">
+<style>
+:root{
+  --paper:#fafafa; --sheet:#fff; --ink:#000; --ink2:#3a3a3a; --mute:#6b6b6b; --line:#e2e2e2; --fill:#f0f0f0;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:72px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);min-height:100dvh;
+  padding:var(--s3) max(var(--s2),env(safe-area-inset-right)) calc(var(--s6) + env(safe-area-inset-bottom)) max(var(--s2),env(safe-area-inset-left))}
+.wrap{max-width:720px;margin:0 auto}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+h1,h2{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2.25rem,9vw,3.75rem);line-height:1.02;max-width:14ch}
+h2{font-size:1.75rem;line-height:1.15}
+p{margin:0}
+.lede{font-family:var(--serif);font-size:1.25rem;line-height:1.55;color:var(--ink2);margin-top:var(--s2);max-width:34em}
+.who{color:var(--mute);font-size:.9375rem;margin-top:var(--s1)}
+header{padding:var(--s4) 0 var(--s4)}
+.brand{font-weight:600;font-size:.9375rem}
+.tally{display:flex;gap:var(--s4);margin-top:var(--s4);flex-wrap:wrap}
+.tally div{min-width:0}
+.tally b{display:block;font:400 2rem/1.1 var(--serif);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
+.tally span{color:var(--mute);font-size:.875rem}
+
+section{border-top:2px solid var(--ink);padding-top:var(--s3);margin-top:var(--s5)}
+section>h2{margin-bottom:var(--s3)}
+
+form{display:grid;gap:var(--s3)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+label,.lab{display:block;font-size:.875rem;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=number],input[type=tel],select{width:100%;min-height:48px;font:inherit;font-size:1rem;color:var(--ink);background:var(--sheet);
+  border:1px solid #bdbdbd;border-radius:10px;padding:10px 14px;appearance:none;-webkit-appearance:none;transition:border-color .15s,box-shadow .15s}
+select{background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+input:hover,select:hover{border-color:#000}
+input:focus-visible,select:focus-visible{outline:none;border-color:#000;box-shadow:0 0 0 3px #00000026}
+.hint{color:var(--mute);font-size:.8125rem;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #bdbdbd;border-radius:999px;background:var(--sheet);font-size:.9375rem;font-weight:500;transition:background .15s,color .15s,transform .25s var(--spring)}
+.chip input:hover+span{border-color:#000}
+.chip input:checked+span{background:#000;color:#fff;border-color:#000}
+.chip input:active+span{transform:scale(.95)}
+.chip input:focus-visible+span{outline:3px solid #000;outline-offset:3px}
+.range{display:flex;align-items:center;gap:var(--s2)}
+input[type=range]{flex:1;min-height:44px;accent-color:#000}
+.range output{font:400 1.5rem/1 var(--serif);min-width:3.5ch;text-align:right;font-variant-numeric:tabular-nums}
+
+.btn{font:inherit;font-weight:600;min-height:52px;padding:0 var(--s3);border-radius:999px;border:1px solid #000;background:#000;color:#fff;cursor:pointer;
+  transition:transform .25s var(--spring),background .15s,color .15s}
+.btn:hover{background:#262626}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:#000}
+.btn.ghost:hover{background:var(--fill)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:.9375rem}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.link{background:none;border:0;font:inherit;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 6px}
+.link:hover{color:#000}
+
+/* result */
+#result{margin-top:var(--s5)}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:var(--s3);align-items:end;margin-bottom:var(--s3)}
+.big{font:400 clamp(4.5rem,22vw,7.5rem)/.85 var(--serif);letter-spacing:-.045em;font-variant-numeric:tabular-nums lining-nums}
+.big small{font-size:.4em;letter-spacing:0}
+.verdict p{font-size:.9375rem;color:var(--ink2);max-width:22em}
+.why{font-family:var(--serif);font-size:1.5rem;line-height:1.3;margin:var(--s2) 0 var(--s3);max-width:24em}
+.bars{display:grid;gap:14px;margin-bottom:var(--s4)}
+.bar{display:grid;grid-template-columns:7.5em 1fr 3em;gap:12px;align-items:center;font-size:.9375rem}
+.bar i{display:block;height:6px;background:var(--fill);border-radius:3px;overflow:hidden}
+.bar i u{display:block;height:100%;width:0;background:#000;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.bar.top{font-weight:600}.bar.top em{color:#000}
+.evidence{font-size:.875rem;color:var(--mute);margin:-8px 0 var(--s3);max-width:44em}
+.msgbox{background:var(--sheet);border:1px solid #000;border-radius:18px 18px 18px 4px;padding:var(--s3);box-shadow:6px 6px 0 #00000012}
+.msgbox textarea{width:100%;border:0;resize:vertical;font:inherit;font-family:var(--serif);font-size:1.1875rem;line-height:1.6;min-height:11em;padding:0;background:transparent;color:#000}
+.msgbox textarea:focus-visible{outline:none}
+.msgmeta{display:flex;justify-content:space-between;color:var(--mute);font-size:.8125rem;margin:12px 0 var(--s2);flex-wrap:wrap;gap:6px}
+.tones{display:flex;gap:6px;margin:var(--s2) 0}
+.tones button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #bdbdbd;background:var(--sheet);font:inherit;font-size:.9375rem;cursor:pointer}
+.tones button[aria-pressed=true]{background:#000;color:#fff;border-color:#000}
+.plan{margin-top:var(--s3);color:var(--ink2);font-size:.9375rem;max-width:40em}
+.reveal{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* board */
+.empty{border:1px dashed #9a9a9a;border-radius:16px;padding:var(--s4) var(--s3);text-align:left}
+.empty p{font-family:var(--serif);font-size:1.25rem;margin-bottom:var(--s2);max-width:26em}
+.q{display:grid;grid-template-columns:1fr auto;gap:4px var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line);align-items:center}
+.q h3{margin:0;font:400 1.375rem/1.2 var(--serif)}
+.q .meta{color:var(--mute);font-size:.875rem;grid-column:1}
+.q .pct{grid-row:1/3;grid-column:2;text-align:right;font:400 2rem/1 var(--serif);font-variant-numeric:tabular-nums}
+.q .pct small{display:block;font:400 .75rem/1.3 var(--sans);color:var(--mute);margin-top:4px}
+.q .go{grid-column:1/3;margin-top:8px;display:flex;gap:var(--s1);flex-wrap:wrap;align-items:center}
+.due{font-size:.875rem;font-weight:600}
+.due.wait{font-weight:400;color:var(--mute)}
+.group{font-weight:600;font-size:.9375rem;margin:var(--s3) 0 0}
+details.settings{margin-top:var(--s5);border-top:1px solid var(--line);padding-top:var(--s2)}
+details.settings summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details.settings .row{margin-top:var(--s2)}
+footer{margin-top:var(--s6);color:var(--mute);font-size:.875rem;max-width:40em}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:#000;color:#fff;padding:12px 20px;border-radius:999px;font-size:.9375rem;opacity:0;pointer-events:none;transition:all .35s var(--spring);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Quiet Quote</div>
+  <h1 style="margin-top:var(--s4)">They went quiet after your estimate.</h1>
+  <p class="lede">Tell us what you know about the customer. You get the likeliest reason they stopped answering, and the one text that answers it.</p>
+  <p class="who">For owners and estimators at HVAC, plumbing, roofing and remodeling shops who keep follow-ups in their heads.</p>
+  <div class="tally" aria-live="polite">
+    <div><b id="tAlive">$0</b><span>still winnable on your board</span></div>
+    <div><b id="tWon">$0</b><span>won back with this</span></div>
+  </div>
+</header>
+
+<main>
+<section aria-labelledby="h-new" style="margin-top:0">
+  <h2 id="h-new">Who went quiet?</h2>
+  <form id="f" autocomplete="off">
+    <div class="row">
+      <div><label for="name">Customer first name</label><input id="name" type="text" required placeholder="Dana"></div>
+      <div><label for="job">The job</label>
+        <select id="job"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="price">Your price</label><input id="price" type="number" inputmode="numeric" min="1" required placeholder="9400"></div>
+      <div><label for="phone">Their mobile (optional)</label><input id="phone" type="tel" inputmode="tel" placeholder="Opens your Messages app"></div>
+    </div>
+    <div>
+      <span class="lab" id="dl">Days since you sent the estimate</span>
+      <div class="range"><input id="days" type="range" min="0" max="45" value="4" aria-labelledby="dl"><output id="daysOut" for="days">4</output></div>
+    </div>
+    <div>
+      <span class="lab" id="sl">What do you know? Tap any that apply.</span>
+      <div class="chips" role="group" aria-labelledby="sl" id="sigs"></div>
+    </div>
+    <div class="actions"><button class="btn" type="submit">Find the text</button><button class="btn ghost" type="button" id="ex">Try an example</button></div>
+  </form>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-board">
+  <h2 id="h-board">Your board</h2>
+  <div id="board"></div>
+</section>
+
+<details class="settings">
+  <summary>Your details for the texts</summary>
+  <div class="row">
+    <div><label for="me">Your name</label><input id="me" type="text" placeholder="Sam"></div>
+    <div><label for="co">Company</label><input id="co" type="text" placeholder="Harbor Heating"></div>
+  </div>
+  <div class="row" style="margin-top:var(--s2)">
+    <div><label for="apr">Financing rate you offer (APR %)</label><input id="apr" type="number" inputmode="decimal" min="0" max="40" step="0.1"><p class="hint">Used only to quote a rough monthly payment over 60 months. Match your lender's real terms.</p></div>
+  </div>
+</details>
+</main>
+
+<footer>Everything stays on this device. Your board is saved in this browser only, and nothing is sent anywhere. The odds are a rule of thumb built from common follow-up advice, not a prediction from your own sales data.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const DAY=864e5;
+const JOBS={
+  ac:{n:"AC or furnace replacement",lo:7000,hi:15000},
+  heater:{n:"Water heater",lo:1600,hi:3800},
+  roof:{n:"Roof replacement",lo:9000,hi:24000},
+  kitchen:{n:"Kitchen remodel",lo:25000,hi:75000},
+  bath:{n:"Bathroom remodel",lo:10000,hi:35000},
+  repair:{n:"Repair",lo:200,hi:1200},
+  other:{n:"Other job",lo:0,hi:0}
+};
+const SIGS=[
+ ["viewed","They opened the estimate"],["asked","They asked questions"],["urgent","It can't wait (broken, no heat)"],
+ ["price","They mentioned price or budget"],["other","They mentioned another quote"],["partner","They need to check with a partner"],["nothing","I've heard nothing at all"]
+];
+const BL={
+ price:"Price",compare:"Comparing quotes",partner:"Someone else decides",timing:"Not urgent",trust:"Never saw it",urgent:"Wants it fixed now",silence:"Just busy"
+};
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let quotes=store.get("qq.quotes",[]);
+let prof=store.get("qq.prof",{me:"",co:"",apr:9.9});
+let current=null; // {q, saved:boolean}
+let tone="warm";
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- model ---------- */
+function quietDays(q){return q.days0+Math.floor((Date.now()-q.created)/DAY)}
+function sinceTouch(q){const t=q.touches[q.touches.length-1];return t?Math.floor((Date.now()-t)/DAY):quietDays(q)}
+function odds(q){
+  const d=quietDays(q),s=q.sigs;
+  let p=.5*Math.exp(-d/10)+.05;
+  if(s.includes("viewed"))p+=.08;
+  if(s.includes("asked"))p+=.10;
+  if(s.includes("urgent"))p+=.15;
+  if(s.includes("other"))p-=.08;
+  if(s.includes("price"))p-=.05;
+  if(s.includes("nothing"))p-=.03;
+  p*=Math.pow(.8,q.touches.length);
+  return Math.max(.03,Math.min(.85,p));
+}
+function diagnose(q){
+  const s=q.sigs,d=quietDays(q),J=JOBS[q.job];
+  const sc={price:1,compare:1,partner:1,timing:1,trust:1,silence:1.5,urgent:0};
+  const ev={};
+  const note=(k,t)=>{(ev[k]=ev[k]||[]).push(t)};
+  if(s.includes("price")){sc.price+=4;note("price","you heard them mention price or budget")}
+  if(J.hi&&q.price>=J.hi*.85){sc.price+=2.5;note("price",`${money(q.price)} sits near the top of the usual ${money(J.lo)} to ${money(J.hi)} for this job`)}
+  else if(J.hi&&q.price>=(J.lo+J.hi)/2){sc.price+=1;note("price","your number is above the middle of the usual range")}
+  if(s.includes("other")){sc.compare+=5;note("compare","they mentioned another quote")}
+  if(s.includes("asked")){sc.compare+=1;note("compare","people who ask detailed questions are often comparing")}
+  if(s.includes("partner")){sc.partner+=6;note("partner","a partner has to sign off")}
+  if(q.price>=5000){sc.partner+=1;note("partner","jobs over $5,000 are rarely a one-person decision")}
+  if(!s.includes("urgent")){sc.timing+=1.5;if(d>7){sc.timing+=1.5;note("timing",`${d} days of silence on a job that isn't urgent`)}}
+  if(!s.includes("viewed")){sc.trust+=2;note("trust","you don't know that they opened it")}
+  if(s.includes("nothing")){sc.trust+=2.5;sc.silence+=1;note("trust","you've heard nothing at all, not even a question")}
+  if(s.includes("viewed")){sc.trust-=1.5;sc.silence+=1;note("silence","they opened it, so it landed")}
+  if(s.includes("urgent")){sc.urgent=4+(d>=2?2:0);note("urgent","they told you it can't wait")}
+  let rows=Object.entries(sc).filter(([k,v])=>v>0).map(([k,v])=>({k,v}));
+  rows.sort((a,b)=>b.v-a.v);
+  const tot=rows.reduce((a,r)=>a+r.v,0);
+  rows.forEach(r=>{r.pct=Math.round(r.v/tot*100);r.ev=ev[r.k]||[]});
+  return rows;
+}
+function monthly(price){
+  const r=(prof.apr||0)/100/12,n=60;
+  return r?price*r/(1-Math.pow(1+r,-n)):price/n;
+}
+function dateIn(n){return new Date(Date.now()+n*DAY).toLocaleDateString("en-US",{month:"long",day:"numeric"})}
+function sign(){return prof.me?(prof.co?`${prof.me} at ${prof.co}`:prof.me):""}
+function msg(q,key,tn){
+  const n=q.name,job=JOBS[q.job].n.toLowerCase().replace(" or furnace","").replace("other job","job"),me=sign();
+  const hi=tn==="warm"?`Hi ${n}`:`${n}`;
+  const from=me?(tn==="warm"?`, it's ${me}`:`, ${prof.me||""}`.replace(/, $/,"")):"";
+  const open=tn==="warm"?`${hi}${from}.`:`${hi}${from?from.replace(/^, /," - "):""}.`;
+  const t=q.touches.length;
+  const noun=job==="job"?"estimate":`${job} estimate`;
+  if(t>=3&&key!=="urgent"){
+    return tn==="warm"
+     ?`${open} I haven't heard back, so I'm going to close out your ${noun} for now. No hard feelings at all. If anything changes, text me and I'll hold the same price through ${dateIn(21)}.`
+     :`${open} Closing out your ${noun} unless I hear from you. Price holds through ${dateIn(21)} if plans change.`;
+  }
+  const mo=money(monthly(q.price));
+  const M={
+   price:tn==="warm"
+    ?`${open} I took another look at your ${noun}. If the total is the sticking point, I'd rather find a version that fits than lose you over it. I can trim the scope, or spread ${money(q.price)} out to roughly ${mo} a month. Want me to send you both options?`
+    :`${open} If price is the issue on the ${noun}, there are two ways to fix it: a smaller scope, or about ${mo}/month over 60 months. Want both written up?`,
+   compare:tn==="warm"
+    ?`${open} If you're lining up a few quotes for the ${job}, that's smart. I can send my scope as a short checklist so you can compare line by line: what's included, the warranty, and who pulls the permit. The cheapest number often leaves something out. Want it?`
+    :`${open} Comparing quotes on the ${job}? I'll send my scope as a checklist (inclusions, warranty, permit) so you can compare line by line. Want it?`,
+   partner:tn==="warm"
+    ?`${open} When you and your partner talk over the ${job}, I'm happy to make it easy. I can send a one-page summary with what's included, the price and the warranty, or stop by for 10 minutes so you can both ask questions. Which is better?`
+    :`${open} For the ${job}, want a one-page summary to share, or a 10-minute visit so you can both ask questions?`,
+   timing:tn==="warm"
+    ?`${open} No rush on the ${job}. I'll hold the ${money(q.price)} price through ${dateIn(14)}. If it helps, I can pencil in a spot a few weeks out so you aren't scrambling later, and you can cancel it anytime. Want me to?`
+    :`${open} Price on the ${job} holds through ${dateIn(14)}. Want a tentative date penciled in? Free to cancel.`,
+   trust:tn==="warm"
+    ?`${open} Did my ${noun} come through okay? These sometimes land in spam. I can resend it, or walk you through it in a 5-minute call. What's a good time?`
+    :`${open} Did the ${noun} reach you? I can resend or call for 5 minutes. What time works?`,
+   silence:tn==="warm"
+    ?`${open} Are you still planning on the ${job}? A quick yes or no is totally fine. If plans changed I'll close it out, and if you're still thinking I'm here for questions.`
+    :`${open} Still planning on the ${job}? A yes or no is fine and I'll update my schedule.`,
+   urgent:tn==="warm"
+    ?`${open} You mentioned the ${job} can't wait, so I wanted to get you on the schedule before it fills. I can get a crew out this week. Want me to hold a day for you?`
+    :`${open} Since the ${job} can't wait, I can fit you in this week. Want me to hold a day?`
+  };
+  return M[key];
+}
+function plan(q,key){
+  const t=q.touches.length;
+  if(t>=3)return "This is your last text. After it, stop. Three unanswered texts is a no, and a clean close often draws a reply.";
+  const gap=[3,5,7][t];
+  return `If there's no answer, text again in ${gap} days. ${t===2?"The next one is the polite close.":"A different angle each time gets more replies than repeating yourself."}`;
+}
+function due(q){
+  const t=q.touches.length,gaps=[1,3,5,7];
+  const need=gaps[Math.min(t,3)];
+  const since=sinceTouch(q);
+  return {ready:since>=need,left:need-since};
+}
+
+/* ---------- ui ---------- */
+function tick(el,to,fmt,ms=900){
+  const from=el._v||0;el._v=to;
+  if(reduce||from===to){el.textContent=fmt(to);return}
+  const t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2200)}
+function save(){store.set("qq.quotes",quotes);store.set("qq.prof",prof)}
+
+function renderResult(){
+  const el=$("#result");
+  if(!current){el.innerHTML="";return}
+  const q=current.q,rows=diagnose(q),top=rows[0],p=odds(q);
+  const text=msg(q,top.k,tone);
+  const lab=BL[top.k];
+  const reasonSentence={
+    price:"They probably think it costs too much, or can't tell if it's worth it.",
+    compare:"They're probably weighing you against someone else.",
+    partner:"They probably can't say yes without someone else.",
+    timing:"They probably still want it, just not yet.",
+    trust:"They may never have properly seen the estimate.",
+    silence:"They're probably just busy. The job is still on their list.",
+    urgent:"They need this done and may choose whoever shows up first."
+  }[top.k];
+  el.innerHTML=`<div class="reveal">
+   <div class="verdict"><div class="big"><span id="pv">0</span><small>%</small></div>
+     <p>chance ${esc(q.name)} still hires you, ${quietDays(q)} day${quietDays(q)===1?"":"s"} in${q.touches.length?` and ${q.touches.length} unanswered text${q.touches.length>1?"s":""}`:""}. About ${money(q.price*p)} of ${money(q.price)}.</p></div>
+   <p class="why">${reasonSentence}</p>
+   <div class="bars" role="list" aria-label="Likely reasons">${rows.slice(0,4).map((r,i)=>`<div class="bar${i===0?" top":""}" role="listitem"><span>${BL[r.k]}</span><i><u data-w="${r.pct}"></u></i><em>${r.pct}%</em></div>`).join("")}</div>
+   ${top.ev.length?`<p class="evidence">Because ${top.ev.map(esc).join(", and ")}.</p>`:""}
+   <div class="tones" role="group" aria-label="Tone"><button type="button" data-tone="warm" aria-pressed="${tone==="warm"}">Warm</button><button type="button" data-tone="short" aria-pressed="${tone==="short"}">Short</button></div>
+   <div class="msgbox"><label class="lab" for="msg" style="font-weight:600">Text to ${esc(q.name)}: edit anything</label>
+     <textarea id="msg" rows="7">${esc(text)}</textarea>
+     <div class="msgmeta"><span id="cnt"></span><span>Aimed at: ${lab.toLowerCase()}</span></div>
+     <div class="actions">
+       <button class="btn" id="copy" type="button">${current.saved?"Copy and mark sent":"Copy text"}</button>
+       ${q.phone?`<a class="btn ghost" id="sms" style="display:inline-flex;align-items:center;text-decoration:none">Open in Messages</a>`:""}
+     </div></div>
+   <p class="plan">${plan(q,top.k)}</p>
+   <div class="actions" style="margin-top:var(--s3)">
+     ${current.saved?`<button class="btn ghost sm" id="won" type="button">They said yes</button><button class="btn ghost sm" id="lost" type="button">They said no</button>`:`<button class="btn ghost" id="add" type="button">Save to my board</button>`}
+   </div></div>`;
+  tick($("#pv"),Math.round(p*100),v=>Math.round(v),1000);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".bar u").forEach(u=>u.style.width=u.dataset.w+"%")));
+  const ta=$("#msg"),cnt=$("#cnt");
+  const upd=()=>{cnt.textContent=`${ta.value.length} characters, ${Math.ceil(ta.value.length/160)} text${ta.value.length>160?"s":""}`;const s=$("#sms");if(s)s.href=`sms:${q.phone.replace(/[^\d+]/g,"")}?body=${encodeURIComponent(ta.value)}`};
+  ta.addEventListener("input",upd);upd();
+  el.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;renderResult()});
+  $("#copy").onclick=async()=>{
+    try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();try{document.execCommand("copy")}catch(_){}}
+    if(current.saved){q.touches.push(Date.now());save();renderBoard();toast("Copied. Marked as sent.");renderResult()}else toast("Copied");
+  };
+  const sm=$("#sms");if(sm)sm.onclick=()=>{if(current.saved){q.touches.push(Date.now());save();renderBoard()}};
+  const a=$("#add");if(a)a.onclick=()=>{quotes.unshift(q);current={q,saved:true};save();renderBoard();renderResult();toast("Saved to your board")};
+  const w=$("#won");if(w)w.onclick=()=>close(q,"won");
+  const l=$("#lost");if(l)l.onclick=()=>close(q,"lost");
+}
+function close(q,st){q.status=st;save();current=null;renderResult();renderBoard();toast(st==="won"?"Marked won. Nice.":"Closed out.")}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function card(q){
+  const p=odds(q),d=due(q),i=quotes.indexOf(q);
+  return `<div class="q"><div><h3>${esc(q.name)}, ${esc(JOBS[q.job].n.toLowerCase())}</h3></div>
+   <div class="pct">${Math.round(p*100)}%<small>${money(q.price)}</small></div>
+   <div class="meta">${quietDays(q)} days quiet, ${q.touches.length} text${q.touches.length===1?"":"s"} sent</div>
+   <div class="go">${d.ready?`<span class="due">Text today</span>`:`<span class="due wait">Wait ${d.left} more day${d.left===1?"":"s"}</span>`}
+   <button class="btn sm${d.ready?"":" ghost"}" data-open="${i}" type="button">${d.ready?"Write it":"Preview"}</button>
+   <button class="link" data-del="${i}" type="button" aria-label="Remove ${esc(q.name)}">Remove</button></div></div>`;
+}
+function renderBoard(){
+  const live=quotes.filter(q=>!q.status);
+  const won=quotes.filter(q=>q.status==="won").reduce((a,q)=>a+q.price,0);
+  const alive=live.reduce((a,q)=>a+q.price*odds(q),0);
+  tick($("#tAlive"),alive,money);tick($("#tWon"),won,money);
+  const b=$("#board");
+  if(!live.length){
+    b.innerHTML=`<div class="empty"><p>No quiet customers yet. Add one above and it lands here, with a reminder for the day to text again.</p><button class="btn ghost" id="ex2" type="button">Load three examples</button></div>`;
+    $("#ex2").onclick=examples;return;
+  }
+  const ready=live.filter(q=>due(q).ready).sort((a,b)=>b.price*odds(b)-a.price*odds(a));
+  const wait=live.filter(q=>!due(q).ready);
+  b.innerHTML=(ready.length?`<p class="group">Text today (${ready.length}), biggest first</p>${ready.map(card).join("")}`:`<p class="group">Nothing to text today</p>`)+
+    (wait.length?`<p class="group" style="margin-top:var(--s4)">Waiting</p>${wait.map(card).join("")}`:"");
+  b.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>{current={q:quotes[+x.dataset.open],saved:true};renderResult();$("#result").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
+  b.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const q=quotes[+x.dataset.del];quotes.splice(+x.dataset.del,1);if(current&&current.q===q){current=null;renderResult()}save();renderBoard()});
+}
+function examples(){
+  const mk=(name,job,price,days,sigs)=>({id:Math.random().toString(36).slice(2),name,job,price,days0:days,created:Date.now(),sigs,touches:[],phone:""});
+  quotes.unshift(mk("Priya","ac",13800,6,["viewed","price"]),mk("Marcus","roof",16200,3,["other","asked"]),mk("Joan","heater",2450,1,["urgent","viewed"]));
+  save();renderBoard();toast("Loaded three examples");
+}
+
+/* ---------- init ---------- */
+const sel=$("#job");sel.innerHTML=Object.entries(JOBS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
+$("#sigs").innerHTML=SIGS.map(([k,t])=>`<label class="chip"><input type="checkbox" value="${k}"><span>${t}</span></label>`).join("");
+$("#days").oninput=e=>$("#daysOut").textContent=e.target.value;
+$("#sigs").addEventListener("change",e=>{ // "nothing" excludes the others
+  const v=e.target.value,boxes=[...document.querySelectorAll("#sigs input")];
+  if(!e.target.checked)return;
+  if(v==="nothing")boxes.forEach(b=>{if(b.value!=="nothing")b.checked=false});
+  else boxes.find(b=>b.value==="nothing").checked=false;
+});
+$("#f").onsubmit=e=>{
+  e.preventDefault();
+  const q={id:Math.random().toString(36).slice(2),name:$("#name").value.trim(),job:$("#job").value,price:+$("#price").value,days0:+$("#days").value,created:Date.now(),
+    sigs:[...document.querySelectorAll("#sigs input:checked")].map(b=>b.value),touches:[],phone:$("#phone").value.trim()};
+  if(!q.name||!(q.price>0))return;
+  current={q,saved:false};renderResult();
+  $("#result").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+};
+$("#ex").onclick=()=>{
+  $("#name").value="Dana";$("#job").value="ac";$("#price").value=13800;$("#days").value=5;$("#daysOut").textContent=5;
+  document.querySelectorAll("#sigs input").forEach(b=>b.checked=["viewed","price"].includes(b.value));
+  $("#f").requestSubmit();
+};
+$("#me").value=prof.me;$("#co").value=prof.co;$("#apr").value=prof.apr;
+["me","co","apr"].forEach(id=>$("#"+id).addEventListener("input",()=>{prof.me=$("#me").value.trim();prof.co=$("#co").value.trim();prof.apr=parseFloat($("#apr").value)||0;save();if(current)renderResult()}));
+renderBoard();
+</script>
+</body>
+</html>

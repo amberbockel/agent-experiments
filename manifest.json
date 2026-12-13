@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-13",
+      "slug": "2026-12-13",
+      "title": "Quiet Quote",
+      "category": "business",
+      "design": "monochrome-type-led",
+      "oneLiner": "Customer went quiet after your estimate? Find out why, and get the one text most likely to win the job back.",
+      "path": "apps/2026-12-13/"
+    },
+    {
       "date": "2026-12-12",
       "slug": "2026-12-12-detention-claim",
       "title": "Detention Claim",
