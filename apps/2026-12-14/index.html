@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Written Yes</title>
+<meta name="description" content="Paste the text thread where you said yes to extra work. Get a priced change order your customer can sign on their phone.">
+<style>
+:root{
+  --ink:#14213d; --ink-2:#44506b; --ink-3:#7b8499;
+  --paper:#f6f7f9; --card:#ffffff; --line:#e1e4ea;
+  --hi:#ffd23f; --hi-soft:#fff3bf;
+  --ok:#1f7a54; --warn:#b4540a; --bad:#b3261e;
+  --accent:#14213d; --focus:#2457ff;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.2,.9,.25,1.15);
+  --sh:0 1px 2px rgba(20,33,61,.06),0 8px 24px -8px rgba(20,33,61,.14);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 16px 96px}
+header.hero{padding:24px 0 32px;max-width:720px}
+.brand{font:600 15px/1 var(--sans);display:flex;align-items:center;gap:8px;margin-bottom:32px;color:var(--ink-2)}
+.brand i{width:20px;height:20px;border-radius:6px;background:var(--hi);display:grid;place-items:center;font-style:normal;color:var(--ink);font-weight:800;font-size:13px}
+h1{font:600 clamp(32px,6.4vw,56px)/1.08 var(--serif);letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.lede{font:400 18px/1.6 var(--serif);color:var(--ink-2);margin:0;max-width:60ch}
+.for{margin:16px 0 0;font-size:14px;color:var(--ink-3)}
+.grid{display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.sticky{position:sticky;top:24px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:24px}
+h2{font:600 22px/1.25 var(--serif);margin:0 0 8px}
+.sub{color:var(--ink-2);font-size:15px;margin:0 0 16px}
+textarea{width:100%;min-height:200px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcfd;line-height:1.55;font-size:15px}
+textarea:focus{border-color:var(--focus)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;transition:transform .18s var(--ease),box-shadow .18s,background .15s}
+.btn:hover{background:#f1f3f7}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 6px 16px -6px rgba(20,33,61,.5)}
+.btn.primary:hover{background:#1d2f57}
+.btn[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+label.f{display:block;font-size:13px;color:var(--ink-2);font-weight:600}
+label.f input{display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fbfcfd}
+label.f input:focus{border-color:var(--focus)}
+/* chat */
+.chat{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+.chat h3{font:600 15px/1.3 var(--sans);margin:0 0 8px;color:var(--ink-2)}
+.msg{display:flex;gap:8px;margin:4px 0;align-items:stretch}
+.msg button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 12px;border-radius:12px;font-size:15px;line-height:1.45;cursor:pointer;min-height:44px;background:#eef0f4;transition:background .2s}
+.msg.me button{background:#e3ecff}
+.msg button:focus-visible{outline:3px solid var(--focus)}
+.msg .who{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
+.msg.req button{background:linear-gradient(transparent 0,transparent 0),var(--hi-soft);box-shadow:inset 4px 0 0 var(--hi)}
+.msg.req mark{background:var(--hi);color:inherit;padding:0 2px;border-radius:3px}
+.tip{font-size:13px;color:var(--ink-3);margin:8px 0 0}
+/* items */
+.items{display:grid;gap:16px;margin-top:8px}
+.item{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;animation:pop .45s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.item textarea{min-height:0;height:56px;padding:8px 12px;font:600 16px/1.4 var(--serif);border-color:transparent;background:transparent;resize:none}
+.item textarea:hover{background:#f6f7f9}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;margin:0 0 8px 12px}
+.status.warn{background:#fdebd8;color:var(--warn)}
+.status.ok{background:#dcf3e8;color:var(--ok)}
+.status.bad{background:#fbe0de;color:var(--bad)}
+.nums{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin:8px 12px 0}
+.price{font:600 24px/1 var(--serif);text-align:right;min-width:88px;padding-bottom:12px;font-variant-numeric:tabular-nums}
+.guess{font-size:12px;color:var(--ink-3);margin:8px 12px 0}
+.x{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:20px;border-radius:10px}
+.x:hover{background:#f1f3f7;color:var(--bad)}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:32px 24px;text-align:center;color:var(--ink-2)}
+/* totals */
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:24px;padding:16px 0 0;border-top:1px solid var(--line)}
+.tot b{font:600 clamp(36px,8vw,52px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tot span{font-size:14px;color:var(--ink-2)}
+.leak{background:var(--hi-soft);border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:15px}
+/* paper */
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:var(--sh);padding:32px 24px;font-family:var(--serif)}
+.paper h2{font-size:26px;letter-spacing:-.01em}
+.paper .meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:14px/1.5 var(--sans);color:var(--ink-2);padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+.paper table{width:100%;border-collapse:collapse;font-size:16px}
+.paper td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.paper td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:16px}
+.paper tr.sum td{border-bottom:0;color:var(--ink-2);font-size:15px}
+.paper tr.total td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700;font-size:20px;padding-top:12px}
+.terms{font-size:14px;line-height:1.7;color:var(--ink-2);margin:16px 0}
+.sig{margin-top:16px;font-family:var(--sans)}
+.pad{position:relative;border:1px solid var(--line);border-radius:12px;background:#fbfcfd;height:128px;touch-action:none}
+.pad canvas{width:100%;height:100%;display:block;border-radius:12px;cursor:crosshair}
+.pad span{position:absolute;left:16px;bottom:8px;font-size:12px;color:var(--ink-3);pointer-events:none}
+.pad.drawn span{display:none}
+.stamp{margin-top:16px;border:2px solid var(--ok);color:var(--ok);border-radius:10px;padding:12px 16px;font:600 15px/1.45 var(--sans);animation:pop .5s var(--ease) both}
+.stamp small{display:block;font-weight:400;color:var(--ink-2)}
+.sigimg{max-height:72px;display:block;margin-top:8px}
+.out{display:grid;gap:8px;margin-top:16px}
+.sms{white-space:pre-wrap;font:14px/1.55 var(--sans);background:#eef0f4;border-radius:12px;padding:12px 16px;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s var(--ease);font-weight:600;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+.evidence{font-size:13px;color:var(--ink-3);margin-top:16px}
+@media(max-width:480px){.settings{grid-template-columns:1fr 1fr}.nums{grid-template-columns:1fr 1fr}.price{grid-column:1/-1;text-align:left}.card{padding:16px}.paper{padding:24px 16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}.no-print,header.hero,.left{display:none!important}.grid{display:block}.paper{box-shadow:none;border:0}.wrap{padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero no-print">
+    <div class="brand"><i>W</i> Written Yes</div>
+    <h1>You said yes to extra work in a text. Now get it in writing.</h1>
+    <p class="lede">Paste the thread. Written Yes finds every add-on you agreed to, prices it, and gives your customer a change order to sign on their phone before you pick up a tool.</p>
+    <p class="for">For remodelers, handymen and small trade crews who agree to changes by text and eat the cost at final payment.</p>
+  </header>
+
+  <div class="grid">
+    <section class="left no-print" aria-label="Your text thread">
+      <div class="card">
+        <h2>1. Paste the thread</h2>
+        <p class="sub">Copy the messages with your customer. Tap who you are, and tap any line to mark it as an add-on or unmark it.</p>
+        <textarea id="raw" aria-label="Text thread" placeholder="Dana: Can you also move the outlet by the sink?&#10;Me: Sure, no problem"></textarea>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="parse">Find the add-ons</button>
+          <button class="btn ghost" id="sample">Try a sample job</button>
+        </div>
+        <div class="settings">
+          <label class="f">Your rate / hr<input id="rate" type="number" inputmode="decimal" value="85" min="0"></label>
+          <label class="f">Markup %<input id="markup" type="number" inputmode="decimal" value="15" min="0"></label>
+          <label class="f">Day length (hrs)<input id="day" type="number" inputmode="decimal" value="8" min="1"></label>
+          <label class="f" style="grid-column:1/-1">Job name<input id="job" type="text" value="Kitchen remodel"></label>
+        </div>
+        <div class="chat hide" id="chatBox">
+          <h3>Who are you in this thread?</h3>
+          <div class="chips" id="speakers" style="margin-top:0"></div>
+          <div id="chat" style="margin-top:16px"></div>
+          <p class="tip">Yellow lines are requests from your customer. Tap a line to toggle it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="right" aria-label="Change order">
+      <div class="card no-print" id="itemsCard">
+        <h2>2. Price what you agreed to</h2>
+        <div id="leak" class="leak hide" role="status"></div>
+        <div id="items" class="items"></div>
+        <div class="empty" id="empty">Nothing here yet. Paste a thread, or try the sample job, to see the add-ons you have already said yes to.</div>
+        <div class="tot hide" id="totRow"><span>Change order total<br><small id="days"></small></span><b id="total">$0</b></div>
+      </div>
+
+      <div id="docWrap" class="hide" style="margin-top:24px">
+        <h2 class="no-print" style="margin:0 0 8px">3. Send it and get a signature</h2>
+        <article class="paper" id="paper" aria-label="Change order document"></article>
+        <div class="card no-print" style="margin-top:16px">
+          <h3 style="margin:0 0 8px;font:600 16px var(--sans)">Customer signs here</h3>
+          <div class="sig">
+            <label class="f">Customer name<input id="cname" type="text" autocomplete="off" placeholder="Full name"></label>
+            <div class="pad" id="padBox" style="margin-top:8px"><canvas id="pad" aria-label="Signature pad"></canvas><span>Sign with finger or mouse</span></div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn" id="clear">Clear signature</button>
+              <button class="btn primary" id="approve" disabled>Approve change order</button>
+            </div>
+          </div>
+          <div class="out">
+            <h3 style="margin:16px 0 0;font:600 16px var(--sans)">Or text it first</h3>
+            <pre class="sms" id="sms"></pre>
+            <div class="row">
+              <button class="btn" id="copy">Copy text</button>
+              <a class="btn" id="smsLink" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="#">Open in Messages</a>
+              <button class="btn" id="print">Print or save PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const SAMPLE=`Dana Whitfield: Hi! Cabinets look amazing 😍
+Me: Thanks, install finishes Thursday
+Dana Whitfield: Can you also move the outlet by the sink? It's right where the faucet handle goes
+Me: Sure, no problem
+Dana Whitfield: And what if we switch the backsplash to the big white tile instead?
+Me: Can do, I'll order it tomorrow
+Dana Whitfield: One more thing, could you add under-cabinet lights along the whole run
+Me: Yep got it
+Dana Whitfield: What time Thursday?
+Me: Around 8
+Dana Whitfield: Also can we get the pantry door swapped for a pocket door? Mike said you'd know the cost
+Me: Probably around $600 for the door, let me look`;
+const state={lines:[],speakers:[],me:null,items:[],signed:null,sig:false};
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+
+const REQ=/\b(can you|could you|can we|could we|would you|what if|how much|also|add|adding|instead|upgrade|switch|swap|change|move|while you'?re|one more thing|extra|bigger|more|replace|install|paint)\b/i;
+const SKIP=/\b(what time|when are you|what day|thank|thanks|see you|running late|on my way)\b/i;
+const AGREE=/\b(sure|yes|yep|yeah|no problem|can do|will do|got it|on it|absolutely|of course|done|sounds good|ok|okay)\b/i;
+const COST=[
+ [/outlet|switch|plug|receptacle|fixture|sconce|light|lights|lighting|fan/i,1.5,60],
+ [/pocket door|door/i,4,420],
+ [/tile|backsplash|floor/i,8,320],
+ [/cabinet|drawer|shelf|shelves|pantry/i,4,180],
+ [/wall|beam|archway|opening/i,10,260],
+ [/paint|trim|crown/i,4,90],
+ [/window|skylight/i,6,380],
+ [/faucet|sink|toilet|plumb|vanity|drain/i,3,140],
+ [/counter|island|top/i,6,300]
+];
+function guess(t){for(const [r,h,m] of COST)if(r.test(t))return {h,m};return {h:2,m:50}}
+function clean(t){
+  let s=t.replace(/^(hi|hey|hello)[!,.]?\s*/i,'').replace(/^(and|also|one more thing|oh and|oh|so)[,:]?\s*/i,'').replace(/^(can|could|would) (you|we) (also |please )?/i,'').replace(/^what if we /i,'').replace(/[?!]+$/,'').replace(/😍|🙏/g,'').trim();
+  s=s.replace(/,? (it'?s|mike said|if you can).*$/i,'').replace(/[?!.]+$/,'').replace(/^get (the )?/i,'$1').trim();
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function parse(text){
+  const out=[];let last=null;
+  text.split(/\r?\n/).forEach(raw=>{
+    const l=raw.trim();if(!l)return;
+    const m=l.match(/^(?:\[[^\]]*\]\s*)?([^:\n]{1,30}):\s*(.+)$/);
+    if(m){last=m[1].trim();out.push({who:last,text:m[2].trim()})}
+    else out.push({who:last||'Unknown',text:l});
+  });
+  state.lines=out;
+  const names=[...new Set(out.map(l=>l.who))];
+  state.speakers=names;
+  const score={};names.forEach(n=>score[n]=0);
+  out.forEach(l=>{if(/^(me|i)$/i.test(l.who))score[l.who]+=100;if(AGREE.test(l.text))score[l.who]++;if(REQ.test(l.text)&&/[?]/.test(l.text))score[l.who]-=2});
+  state.me=names.sort((a,b)=>score[b]-score[a])[0]||null;
+  state.speakers=[...new Set(out.map(l=>l.who))];
+  detect();
+}
+function detect(){
+  state.lines.forEach(l=>{
+    l.req=l.who!==state.me&&REQ.test(l.text)&&!SKIP.test(l.text)&&l.text.split(/\s+/).length>=4;
+    l.manual=false;
+  });
+  rebuildItems();
+}
+function evidence(i){
+  const after=state.lines.slice(i+1,i+4).filter(l=>l.who===state.me);
+  const agreed=after.some(l=>AGREE.test(l.text));
+  const priced=after.some(l=>/\$\s?\d/.test(l.text));
+  if(priced)return {k:'ok',t:'Price mentioned in chat'};
+  if(agreed)return {k:'bad',t:'You said yes, never priced'};
+  if(after.length)return {k:'warn',t:'Replied, no clear price'};
+  return {k:'warn',t:'No answer in thread'};
+}
+function rebuildItems(){
+  const old=new Map(state.items.map(it=>[it.idx,it]));
+  state.items=[];
+  state.lines.forEach((l,i)=>{
+    if(!l.req)return;
+    const o=old.get(i);const g=guess(l.text);
+    const p=l.text.match(/\$\s?([\d,]+)/);
+    state.items.push(o||{idx:i,text:clean(l.text),h:g.h,m:g.m,guessed:true,ev:evidence(i)});
+  });
+  render();
+}
+function renderChat(){
+  $('#chatBox').classList.toggle('hide',!state.lines.length);
+  $('#speakers').innerHTML=state.speakers.map(s=>`<button class="chip" aria-pressed="${s===state.me}" data-s="${esc(s)}">${esc(s)}${s===state.me?' (you)':''}</button>`).join('');
+  $('#chat').innerHTML=state.lines.map((l,i)=>`<div class="msg ${l.who===state.me?'me':''} ${l.req?'req':''}"><button data-i="${i}" aria-pressed="${!!l.req}"><span class="who">${esc(l.who)}</span>${l.req?'<mark>'+esc(l.text)+'</mark>':esc(l.text)}</button></div>`).join('');
+}
+function calc(it){
+  const rate=+$('#rate').value||0,mk=(+$('#markup').value||0)/100;
+  return (it.h*rate+it.m)*(1+mk);
+}
+function render(){
+  renderChat();
+  const has=state.items.length>0;
+  $('#empty').classList.toggle('hide',has);
+  $('#totRow').classList.toggle('hide',!has);
+  $('#docWrap').classList.toggle('hide',!has);
+  const bad=state.items.filter(i=>i.ev.k==='bad').length;
+  const leak=$('#leak');
+  if(has){
+    const un=state.items.filter(i=>i.ev.k!=='ok');
+    leak.classList.remove('hide');
+    leak.innerHTML=`<strong>${state.items.length} add-on${state.items.length>1?'s':''} found.</strong> ${bad?bad+' you agreed to without naming a price.':'Check each price below.'} At final payment, a customer can fairly say they never approved these amounts.`;
+  } else leak.classList.add('hide');
+  $('#items').innerHTML=state.items.map((it,n)=>`
+   <div class="item" style="animation-delay:${n*60}ms" data-n="${n}">
+     <div class="row" style="justify-content:space-between;align-items:flex-start">
+       <div style="flex:1;min-width:0"><span class="status ${it.ev.k}">${esc(it.ev.t)}</span>
+       <textarea aria-label="Description of add-on ${n+1}" data-f="text" rows="2">${esc(it.text)}</textarea></div>
+       <button class="x" data-rm="${n}" aria-label="Remove add-on ${n+1}">×</button>
+     </div>
+     <div class="nums">
+       <label class="f">Labor hours<input data-f="h" type="number" inputmode="decimal" step="0.5" min="0" value="${it.h}"></label>
+       <label class="f">Materials $<input data-f="m" type="number" inputmode="decimal" step="10" min="0" value="${it.m}"></label>
+       <div class="price" data-p>${money(calc(it))}</div>
+     </div>
+     ${it.guessed?'<p class="guess">Starting numbers are a guess from similar jobs. Change them to match your real cost.</p>':''}
+   </div>`).join('');
+  totals();doc();
+}
+let shown=0;
+function totals(){
+  const rate=+$('#rate').value||0,day=+$('#day').value||8;
+  const tot=state.items.reduce((a,i)=>a+calc(i),0);
+  const hrs=state.items.reduce((a,i)=>a+i.h,0);
+  const d=Math.max(0,Math.round(hrs/day*2)/2);
+  $('#days').textContent=`Adds about ${d} work day${d===1?'':'s'} (${hrs} hrs)`;
+  const el=$('#total'),from=shown,to=tot,t0=performance.now();
+  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  cancelAnimationFrame(totals.r);
+  const step=t=>{const k=rm?1:Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);shown=from+(to-from)*e;el.textContent=money(shown);if(k<1)totals.r=requestAnimationFrame(step)};
+  totals.r=requestAnimationFrame(step);
+}
+function today(){return new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
+function coNumber(){const s=state.items.map(i=>i.text).join('|')+$('#job').value;let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'CO-'+String(h%900+100)}
+function doc(){
+  if(!state.items.length)return;
+  const rate=+$('#rate').value||0,mk=(+$('#markup').value||0);
+  const raw=state.items.reduce((a,i)=>a+i.h*rate+i.m,0);
+  const tot=state.items.reduce((a,i)=>a+calc(i),0);
+  const day=+$('#day').value||8;const hrs=state.items.reduce((a,i)=>a+i.h,0);
+  const d=Math.max(0,Math.round(hrs/day*2)/2);
+  const cust=state.lines.find(l=>l.who!==state.me)?.who||'Customer';
+  const rows=state.items.map(i=>`<tr><td>${esc(i.text)}</td><td>${money(calc(i))}</td></tr>`).join('');
+  $('#paper').innerHTML=`
+   <h2>Change order ${coNumber()}</h2>
+   <div class="meta"><div><b>${esc($('#job').value||'Project')}</b><br>Prepared for ${esc(cust)}</div><div style="text-align:right">${today()}<br>Adds about ${d} work day${d===1?'':'s'}</div></div>
+   <table>${rows}
+   <tr class="sum"><td>Includes materials, labor and ${mk}% overhead</td><td></td></tr>
+   <tr class="total"><td>Added to contract</td><td>${money(tot)}</td></tr></table>
+   <p class="terms">These items are in addition to the original contract. Work on them begins after this order is approved. The amount above will be added to the final invoice, and the completion date moves by the days shown.</p>
+   <div id="stampBox"></div>`;
+  const body=`Hi ${cust.split(' ')[0]}, quick written OK for the extras we talked about on ${$('#job').value||'the job'}:\n`+state.items.map(i=>`• ${i.text}: ${money(calc(i))}`).join('\n')+`\nTotal added: ${money(tot)}, about ${d} extra work day${d===1?'':'s'}.\nReply YES to approve and I'll schedule it. If you'd rather skip any, tell me which.`;
+  $('#sms').textContent=body;
+  $('#smsLink').href='sms:?&body='+encodeURIComponent(body);
+  if(state.signed)stamp();
+}
+function stamp(){
+  const s=state.signed;
+  $('#stampBox').innerHTML=`<div class="stamp">Approved by ${esc(s.name)}<small>${esc(s.when)}</small><img class="sigimg" alt="Signature of ${esc(s.name)}" src="${s.img}"></div>`;
+}
+/* events */
+$('#sample').onclick=()=>{$('#raw').value=SAMPLE;parse(SAMPLE);toast('Sample thread loaded')};
+$('#parse').onclick=()=>{const v=$('#raw').value.trim();if(!v){toast('Paste a thread first');return}state.signed=null;parse(v)};
+$('#speakers').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;state.me=b.dataset.s;state.items=[];detect()};
+$('#chat').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const l=state.lines[+b.dataset.i];l.req=!l.req;rebuildItems()};
+$('#items').oninput=e=>{
+  const card=e.target.closest('[data-n]');if(!card)return;
+  const it=state.items[+card.dataset.n],f=e.target.dataset.f;
+  if(f==='text')it.text=e.target.value;else{it[f]=Math.max(0,+e.target.value||0);it.guessed=false;const g=card.querySelector('.guess');if(g)g.remove()}
+  card.querySelector('[data-p]').textContent=money(calc(it));
+  state.signed=null;totals();doc();
+};
+$('#items').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const it=state.items[+b.dataset.rm];state.lines[it.idx].req=false;rebuildItems()};
+['rate','markup','day','job'].forEach(id=>$('#'+id).addEventListener('input',()=>{state.items.forEach(i=>{});if(state.items.length){document.querySelectorAll('[data-n]').forEach((c,n)=>c.querySelector('[data-p]').textContent=money(calc(state.items[n])));state.signed=null;totals();doc()}}));
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#sms').textContent);toast('Copied. Paste it into your thread.')}catch{toast('Select the text and copy it')}};
+$('#print').onclick=()=>window.print();
+/* signature */
+const cv=$('#pad'),ctx=cv.getContext('2d');let drawing=false,lp=null;
+function size(){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;const keep=state.sig?cv.toDataURL():null;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.scale(dpr,dpr);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14213d'}
+new ResizeObserver(()=>{if(!state.sig)size()}).observe(cv);
+const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{drawing=true;lp=pos(e);cv.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(lp.x,lp.y);ctx.lineTo(lp.x+.1,lp.y+.1);ctx.stroke()});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lp.x,lp.y);ctx.lineTo(p.x,p.y);ctx.stroke();lp=p;state.sig=true;$('#padBox').classList.add('drawn');gate()});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drawing=false));
+function gate(){$('#approve').disabled=!(state.sig&&$('#cname').value.trim().length>1)}
+$('#cname').oninput=gate;
+$('#clear').onclick=()=>{state.sig=false;state.signed=null;$('#padBox').classList.remove('drawn');ctx.clearRect(0,0,9999,9999);gate();doc()};
+$('#approve').onclick=()=>{
+  state.signed={name:$('#cname').value.trim(),when:new Date().toLocaleString('en-US',{dateStyle:'long',timeStyle:'short'})+' on this device',img:cv.toDataURL()};
+  stamp();$('#paper').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});toast('Approved. Print or save the PDF for your records.');
+};
+render();
+})();
+</script>
+</body>
+</html>

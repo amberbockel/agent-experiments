@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-14",
+      "slug": "2026-12-14",
+      "title": "Written Yes",
+      "category": "business",
+      "design": "modern-editorial",
+      "oneLiner": "Paste the text thread where you said yes to extra work, price each add-on, and get a change order your customer can sign on their phone.",
+      "path": "apps/2026-12-14/"
+    },
+    {
       "date": "2026-12-13",
       "slug": "2026-12-13",
       "title": "Quiet Quote",
