@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deposit Letter</title>
+<meta name="description" content="Itemize a move-out deposit, prorate worn items, see your state's deadline, and copy a ready-to-send letter.">
+<style>
+:root{
+  --bg:#f3f5f7; --panel:#fff; --ink:#14212b; --muted:#5b6b78; --line:#dde3e8;
+  --teal:#0d6b66; --teal-soft:#d9efec; --amber:#b4580a; --amber-soft:#fdecd6;
+  --red:#b3261e; --red-soft:#fbe3e1; --slate:#34495a; --blue:#2f5f8f;
+  --r:14px; --shadow:0 1px 2px rgba(20,33,43,.06),0 8px 24px -12px rgba(20,33,43,.18);
+  --ease:cubic-bezier(.2,.9,.25,1.15);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0e161d; --panel:#16212a; --ink:#e8eef2; --muted:#93a4b1; --line:#26343f;
+  --teal:#4fc1b8; --teal-soft:#14383a; --amber:#f0a35a; --amber-soft:#3a2a17;
+  --red:#f28b82; --red-soft:#3d1f1d; --slate:#9bb2c4; --blue:#7fb0e0;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+header.top{max-width:1120px;margin:0 auto;padding:40px 20px 8px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em;font-weight:700;max-width:24ch}
+.lede{font-size:18px;line-height:1.55;color:var(--muted);max-width:60ch;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.brand{font-weight:700;color:var(--teal);font-size:15px;margin:0 0 16px;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:3px;background:var(--teal);display:inline-block}
+main{max-width:1120px;margin:0 auto;padding:24px 20px 80px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}.side{position:sticky;top:16px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);margin-bottom:24px}
+section.card:last-child{margin-bottom:0}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:15px;margin:0 0 16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.wide{grid-column:1/-1}
+label,.lab{font-size:14px;font-weight:600;color:var(--slate)}
+input,select,textarea{min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover{border-color:var(--muted)}
+input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.hint{font-size:13px;color:var(--muted)}
+.money{position:relative}.money input{padding-left:26px}.money:before{content:"$";position:absolute;left:12px;top:11px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px;font-weight:500;transition:transform .15s var(--ease),background .15s,border-color .15s}
+.chip:hover{border-color:var(--teal);background:var(--teal-soft)}
+.chip:active{transform:scale(.95)}
+.line{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg);animation:pop .35s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.line .grid{grid-template-columns:2fr 1fr}
+.line .row2{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+@media(max-width:520px){.line .grid{grid-template-columns:1fr}.line .row2{grid-template-columns:1fr 1fr}}
+.linefoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+.charge{font-size:15px}.charge b{font-size:18px}
+.flag{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:14px;line-height:1.45}
+.flag.bad{background:var(--red-soft);color:var(--red)}
+.flag[hidden]{display:none}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;transition:transform .15s var(--ease),box-shadow .15s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 6px 16px -6px var(--teal)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.link{border:0;background:none;color:var(--muted);padding:0 8px;text-decoration:underline}
+.add{width:100%;border-style:dashed;color:var(--slate)}
+.add:hover{border-color:var(--teal);color:var(--teal)}
+/* ledger */
+.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big .v{font-size:clamp(40px,8vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1}
+.big .l{color:var(--muted);font-size:15px}
+.bar{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:16px 0 12px;background:var(--line);gap:2px}
+.seg{height:100%;transition:flex-grow .6s var(--ease);min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0 0 20px;padding:0;list-style:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.deadline{border-radius:12px;padding:16px;margin-bottom:16px;background:var(--teal-soft);color:var(--ink)}
+.deadline.late{background:var(--red-soft)}.deadline.soon{background:var(--amber-soft)}
+.deadline .d{font-weight:700;font-size:18px}
+.deadline .p{font-size:14px;color:var(--muted);margin-top:4px}
+.chk{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;font-size:14px}
+.chk li{display:flex;gap:10px;align-items:flex-start}
+.chk .dot{flex:none;width:18px;height:18px;border-radius:50%;margin-top:2px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:var(--teal)}
+.chk .dot.w{background:var(--amber)}
+.letter{white-space:pre-wrap;font:15px/1.7 Georgia,"Iowan Old Style",serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;max-height:420px;overflow:auto;margin:0 0 16px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fine{font-size:13px;color:var(--muted);margin-top:16px}
+@media print{body{background:#fff}header.top,.mainform,.side>section:first-child,.actions,.fine,.toast{display:none!important}main{display:block;padding:0}.side{position:static}section.card{box-shadow:none;border:0;padding:0}.letter{max-height:none;border:0;font-size:12pt;color:#000;background:#fff}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <p class="brand"><i></i>Deposit Letter</p>
+  <h1>A tenant moved out. Send a deposit letter that holds up.</h1>
+  <p class="lede"><b>For small landlords</b> who own a few rentals and handle move-outs alone. Miss the state deadline or charge for ordinary wear, and you can lose the right to keep any of the deposit, or owe double or triple it. Add the charges below and copy the letter.</p>
+</header>
+
+<main>
+<div class="mainform">
+  <section class="card" aria-labelledby="h-unit">
+    <h2 id="h-unit">The move-out</h2>
+    <p class="sub">Your state sets the clock, so start here.</p>
+    <div class="grid">
+      <div class="f"><label for="state">State of the rental</label><select id="state"></select></div>
+      <div class="f"><label for="moved">Date tenant moved out</label><input type="date" id="moved"></div>
+      <div class="f"><label for="dep">Deposit you hold</label><div class="money"><input id="dep" inputmode="decimal" placeholder="1,800" class="num"></div></div>
+      <div class="f"><label for="tenant">Tenant name</label><input id="tenant" placeholder="Full name from the lease" autocomplete="off"></div>
+      <div class="f wide"><label for="fwd">Tenant's forwarding address</label><input id="fwd" placeholder="Where to mail the letter and any refund" autocomplete="off"></div>
+      <div class="f"><label for="unit">Rental address</label><input id="unit" placeholder="Street and unit" autocomplete="off"></div>
+      <div class="f"><label for="ll">Your name</label><input id="ll" placeholder="Landlord or company" autocomplete="off"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-ded">
+    <h2 id="h-ded">What you want to deduct</h2>
+    <p class="sub">Replacing something old? Charge only the life it had left. Enter its age and expected life and the app prorates it.</p>
+    <div class="chips" role="group" aria-label="Quick add">
+      <button class="chip" data-p="Unpaid rent|rent|0">Unpaid rent</button>
+      <button class="chip" data-p="Cleaning|clean|0">Cleaning</button>
+      <button class="chip" data-p="Carpet replacement|replace|8">Carpet</button>
+      <button class="chip" data-p="Interior repaint|replace|5">Paint</button>
+      <button class="chip" data-p="Window blinds|replace|6">Blinds</button>
+      <button class="chip" data-p="Appliance replacement|replace|12">Appliance</button>
+      <button class="chip" data-p="Wall or door repair|repair|0">Repair</button>
+    </div>
+    <div id="lines"></div>
+    <button class="btn add" id="add">Add a blank charge</button>
+  </section>
+</div>
+
+<div class="side">
+  <section class="card" aria-live="polite" aria-labelledby="h-led">
+    <h2 id="h-led">Where the deposit goes</h2>
+    <div class="big"><span class="v num" id="refund">$0</span><span class="l" id="reflabel">to refund</span></div>
+    <div class="bar" id="bar" role="img" aria-label="Deposit split"></div>
+    <ul class="legend" id="legend"></ul>
+    <div class="deadline" id="dl"><div class="d">Pick a state and move-out date</div><div class="p">The deadline appears here.</div></div>
+    <ul class="chk" id="chk"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-let">
+    <h2 id="h-let">Your letter</h2>
+    <p class="sub">Fills in as you type. Read it before you send.</p>
+    <pre class="letter" id="letter" tabindex="0" aria-label="Letter preview"></pre>
+    <div class="actions"><button class="btn primary" id="copy">Copy letter</button><button class="btn" id="print">Print</button><button class="btn link" id="reset">Clear everything</button></div>
+    <p class="fine">General information, not legal advice. Deadlines and penalties are summaries of each state's deposit statute and change; confirm with your state's current law or a local landlord association before you send.</p>
+  </section>
+</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+// days, businessDays?, penalty summary, receipt note
+const ST={
+ AZ:["Arizona",14,true,"Up to twice the amount wrongfully withheld."],
+ CA:["California",21,false,"Bad-faith retention can cost up to twice the deposit. Attach receipts for any charge over $125."],
+ CO:["Colorado",60,false,"Willful retention can cost up to three times the amount withheld."],
+ FL:["Florida",30,false,"Miss the 30-day notice of your claim and you give up the right to impose it."],
+ GA:["Georgia",30,false,"Failing to return on time can cost three times the amount."],
+ IL:["Illinois",30,false,"Late or missing itemization can cost twice the deposit (buildings with 5+ units)."],
+ MA:["Massachusetts",30,false,"Mistakes can cost three times the deposit plus interest."],
+ NJ:["New Jersey",30,false,"A wrongful hold can cost twice the amount."],
+ NY:["New York",14,false,"Miss the 14 days and you forfeit the right to keep any of it."],
+ OH:["Ohio",30,false,"Wrongful withholding can cost twice the amount plus fees."],
+ PA:["Pennsylvania",30,false,"Miss the 30 days and you forfeit your right to deduct, and may owe double."],
+ TX:["Texas",30,false,"Bad-faith retention can cost $100 plus three times the amount withheld plus fees."],
+ WA:["Washington",30,false,"Wrongful retention can cost up to twice the deposit."],
+ OT:["Other state",30,false,"Many states use 14 to 30 days. Look up yours before you rely on this date."]
+};
+const WEAR=[
+ [/nail|pin ?hole|tack|picture hang|hanging/i,"Small nail and screw holes are ordinary wear in most states. Cut this charge unless the holes are large or numerous."],
+ [/fad(e|ed|ing)|sun ?bleach|yellow/i,"Faded or yellowed finishes are wear that comes with time. You can't charge for them."],
+ [/(worn|wear|traffic|thin)\b/i,"Worn spots from normal use are wear and tear, not damage."],
+ [/scuff|minor|small mark|light mark/i,"Light scuffs and minor marks are usually wear. Charge for real damage."],
+ [/repaint|paint(ing)?\b/i,"Painting the whole unit is rarely chargeable after a normal tenancy. Charge only for damage beyond ordinary use, and prorate by paint age."],
+ [/carpet clean|clean carpet|shampoo/i,"Some states treat routine carpet cleaning as the landlord's cost. Charge only if it was left unusually dirty, and keep photos."]
+];
+const COL={rent:"#2f5f8f",clean:"#8a6bbd",repair:"#c97a1a",replace:"#b3261e"};
+let S={state:"CA",moved:"",dep:"",tenant:"",fwd:"",unit:"",ll:"",lines:[]};
+let uid=0;
+const sel=$("#state");
+Object.entries(ST).sort((a,b)=>a[0]=="OT"?1:b[0]=="OT"?-1:a[1][0].localeCompare(b[1][0])).forEach(([k,v])=>sel.add(new Option(v[0],k)));
+const pad=n=>String(n).padStart(2,"0"),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,""));return isFinite(n)&&n>0?n:0};
+const usd=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd0=n=>"$"+Math.round(n).toLocaleString("en-US");
+const save=()=>{try{localStorage.setItem("deposit-letter",JSON.stringify(S))}catch(e){}};
+function load(){try{const j=JSON.parse(localStorage.getItem("deposit-letter")||"null");if(j&&j.lines)S=Object.assign(S,j)}catch(e){}
+ if(!S.moved){const d=new Date();d.setDate(d.getDate()-3);S.moved=iso(d)}
+ S.lines.forEach(l=>l.id=++uid)}
+function charge(l){const c=num(l.cost);if(l.type!=="replace")return c;const life=num(l.life);if(!life)return c;const age=Math.min(num(l.age),life);return c*(1-age/life)}
+function addLine(l){l=Object.assign({name:"",type:"repair",cost:"",age:"",life:"",id:++uid},l);S.lines.push(l);drawLine(l);update();return l}
+function drawLine(l){
+ const el=document.createElement("div");el.className="line";el.dataset.id=l.id;
+ el.innerHTML=`<div class="grid"><div class="f"><label>What for</label><input data-k="name" placeholder="e.g. Broken bathroom door" autocomplete="off"></div>
+ <div class="f"><label>Type</label><select data-k="type"><option value="rent">Unpaid rent or fees</option><option value="clean">Cleaning</option><option value="repair">Damage repair</option><option value="replace">Replace worn item</option></select></div></div>
+ <div class="row2"><div class="f"><label>Actual cost</label><div class="money"><input data-k="cost" inputmode="decimal" class="num" placeholder="0"></div></div>
+ <div class="f age"><label>Age in years</label><input data-k="age" inputmode="decimal" class="num" placeholder="3"></div>
+ <div class="f age"><label>Expected life</label><input data-k="life" inputmode="decimal" class="num" placeholder="8"></div></div>
+ <div class="flag" hidden></div>
+ <div class="linefoot"><span class="charge">You can charge <b class="num ch">$0.00</b></span><button class="btn link rm">Remove</button></div>`;
+ el.querySelectorAll("[data-k]").forEach(i=>{i.value=l[i.dataset.k];i.addEventListener("input",()=>{l[i.dataset.k]=i.value;update()})});
+ el.querySelector(".rm").onclick=()=>{S.lines=S.lines.filter(x=>x!==l);el.remove();update()};
+ $("#lines").append(el);
+}
+function lineFlags(l){
+ const out=[];const c=num(l.cost);
+ for(const [re,msg] of WEAR) if(l.name&&re.test(l.name)){out.push([0,msg]);break}
+ if(l.type==="replace"&&c&&!num(l.life))out.push([0,"Enter the item's expected life so the charge can be prorated. Until then the full cost counts."]);
+ if(l.type==="replace"&&num(l.life)&&num(l.age)>=num(l.life))out.push([1,"This item is past its expected life, so it has no charge left. Tenants can't pay for something that was already used up."]);
+ return out;
+}
+function addDays(d,n,biz){const r=new Date(d);let k=0;while(k<n){r.setDate(r.getDate()+1);if(!biz||(r.getDay()%6))k++}return r}
+const fmt=d=>d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+const fmtS=d=>d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+let shown=0,raf;
+function countTo(n){cancelAnimationFrame(raf);const from=shown,t0=performance.now();
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){shown=n;$("#refund").textContent=usd0(n);return}
+ const step=t=>{const p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);shown=from+(n-from)*e;$("#refund").textContent=usd0(shown);if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function totals(){
+ const dep=num(S.dep);const by={rent:0,clean:0,repair:0,replace:0};
+ S.lines.forEach(l=>by[l.type]+=charge(l));
+ const ded=Object.values(by).reduce((a,b)=>a+b,0);
+ return {dep,by,ded,net:dep-ded};
+}
+function update(){
+ const T=totals(),info=ST[S.state];
+ // rows
+ S.lines.forEach(l=>{const el=document.querySelector(`.line[data-id="${l.id}"]`);if(!el)return;
+  el.querySelectorAll(".age").forEach(a=>a.style.display=l.type==="replace"?"":"none");
+  const c=charge(l);el.querySelector(".ch").textContent=usd(c);
+  const fl=el.querySelector(".flag"),f=lineFlags(l);
+  if(f.length){fl.hidden=false;fl.className="flag"+(f[0][0]?" bad":"");fl.textContent=f.map(x=>x[1]).join(" ")}else fl.hidden=true;});
+ // headline
+ const over=T.net<0;
+ $("#reflabel").textContent=!T.dep?"enter the deposit":over?"the tenant still owes you":"to refund the tenant";
+ countTo(Math.abs(T.net));
+ // bar
+ const parts=[["rent","Unpaid rent"],["clean","Cleaning"],["repair","Repairs"],["replace","Prorated replacements"]];
+ const refundPart=Math.max(0,T.net),total=Math.max(T.dep,T.ded)||1;
+ let h="";const lg=[];
+ parts.forEach(([k,n])=>{if(T.by[k]>0){h+=`<div class="seg" style="flex-grow:${T.by[k]/total};background:${COL[k]}"></div>`;lg.push(`<li><i style="background:${COL[k]}"></i>${n} ${usd0(T.by[k])}</li>`)}});
+ if(refundPart>0){h+=`<div class="seg" style="flex-grow:${refundPart/total};background:var(--teal)"></div>`;lg.push(`<li><i style="background:var(--teal)"></i>Refund ${usd0(refundPart)}</li>`)}
+ $("#bar").innerHTML=h;$("#legend").innerHTML=lg.join("");
+ // deadline
+ const dl=$("#dl");const m=S.moved?new Date(S.moved+"T12:00:00"):null;
+ if(m&&!isNaN(m)){
+  const due=addDays(m,info[1],info[2]);const now=new Date();now.setHours(12,0,0,0);const left=Math.round((due-now)/864e5);
+  dl.className="deadline"+(left<0?" late":left<=5?" soon":"");
+  const unit=info[2]?"business days":"days";
+  dl.innerHTML=`<div class="d">Mail by ${fmt(due)}</div><div class="p">${left<0?`That was ${-left} day${left==-1?"":"s"} ago. `:left==0?"That is today. ":`${left} day${left==1?"":"s"} left. `}${info[0]} allows ${info[1]} ${unit} after move-out. ${info[3]}</div>`;
+ }
+ // checklist
+ const big=S.lines.filter(l=>l.type!=="rent"&&charge(l)>=125&&l.name);
+ const wear=S.lines.filter(l=>lineFlags(l).length&&l.name);
+ const ck=[];
+ ck.push(S.fwd?[1,"Forwarding address on the letter"]:[0,"Add the tenant's forwarding address"]);
+ ck.push(wear.length?[0,`${wear.length} charge${wear.length>1?"s":""} may be normal wear. Review the warnings`]:[1,"No wear-and-tear red flags in your descriptions"]);
+ ck.push(big.length?[0,`Attach receipts for ${big.map(l=>l.name).join(", ")}`]:[1,"No charges need a receipt"]);
+ ck.push(over?[0,`Tenant owes ${usd(-T.net)}. Ask for it in the letter, but only the deposit can be taken from the deposit`]:[1,"Refund is not negative"]);
+ $("#chk").innerHTML=ck.map(([ok,t])=>`<li><span class="dot ${ok?"":"w"}" aria-hidden="true">${ok?"✓":"!"}</span><span>${t}</span></li>`).join("");
+ $("#letter").textContent=letter(T,info,m);
+ save();
+}
+function letter(T,info,m){
+ const t=S.tenant||"[Tenant name]",u=S.unit||"[Rental address]",ll=S.ll||"[Your name]";
+ const today=fmtS(new Date());
+ const items=S.lines.filter(l=>num(l.cost));
+ let L=`${today}\n\n${t}\n${S.fwd||"[Forwarding address]"}\n\nRe: Security deposit for ${u}\n\nDear ${t.split(" ")[0]||"Tenant"},\n\n`;
+ L+=`You moved out of ${u}${m&&!isNaN(m)?` on ${fmtS(m)}`:""}. We held a security deposit of ${usd(T.dep)}. This letter is the itemized statement of deductions.\n\n`;
+ if(!items.length)L+=`There are no deductions. The full deposit of ${usd(T.dep)} is enclosed.\n\n`;
+ else{
+  L+="Deductions:\n";
+  items.forEach(l=>{const c=charge(l);let note="";
+   if(l.type==="replace"&&num(l.life)){const age=Math.min(num(l.age),num(l.life));note=` (actual cost ${usd(num(l.cost))}, prorated for ${age} of ${num(l.life)} years of expected life already used)`}
+   L+=`  - ${l.name||"Item"}: ${usd(c)}${note}\n`});
+  L+=`\nTotal deductions: ${usd(T.ded)}\nDeposit held: ${usd(T.dep)}\n`;
+  L+=T.net>=0?`Refund enclosed: ${usd(T.net)}\n\n`:`Balance still owed by you: ${usd(-T.net)}\n\n`;
+  const rc=items.filter(l=>l.type!=="rent"&&charge(l)>=125&&l.name).map(l=>l.name);
+  if(rc.length)L+=`Copies of receipts or invoices for ${rc.join(", ")} are enclosed.\n\n`;
+ }
+ L+=`If you believe any deduction is wrong, please write to me with your reasons and I will review them promptly.\n\nSincerely,\n${ll}`;
+ return L;
+}
+// wire up
+load();
+sel.value=S.state;$("#moved").value=S.moved;
+["dep","tenant","fwd","unit","ll"].forEach(k=>{const e=$("#"+k);e.value=S[k];e.addEventListener("input",()=>{S[k]=e.value;update()})});
+sel.onchange=()=>{S.state=sel.value;update()};
+$("#moved").oninput=e=>{S.moved=e.target.value;update()};
+S.lines.forEach(drawLine);
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const [name,type,life]=c.dataset.p.split("|");const l=addLine({name,type,life:life=="0"?"":life});
+ setTimeout(()=>document.querySelector(`.line[data-id="${l.id}"] [data-k=cost]`).focus(),0)});
+$("#add").onclick=()=>{const l=addLine({});setTimeout(()=>document.querySelector(`.line[data-id="${l.id}"] [data-k=name]`).focus(),0)};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)}
+$("#copy").onclick=async()=>{const txt=$("#letter").textContent;try{await navigator.clipboard.writeText(txt);toast("Letter copied")}catch(e){const r=document.createRange();r.selectNodeContents($("#letter"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Selected. Press copy on your keyboard")}};
+$("#print").onclick=()=>print();
+$("#reset").onclick=()=>{if(!confirm("Clear this move-out and start over?"))return;try{localStorage.removeItem("deposit-letter")}catch(e){}location.reload()};
+update();
+})();
+</script>
+</body>
+</html>

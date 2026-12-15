@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-15",
+      "slug": "2026-12-15",
+      "title": "Deposit Letter",
+      "category": "business",
+      "design": "clean-dashboard-dataviz",
+      "oneLiner": "A tenant moved out: itemize deductions, prorate worn items, see your state's deadline, and copy a deposit letter that holds up.",
+      "path": "apps/2026-12-15/"
+    },
+    {
       "date": "2026-12-14",
       "slug": "2026-12-14",
       "title": "Written Yes",
