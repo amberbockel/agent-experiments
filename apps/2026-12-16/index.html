@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Close Out Tips</title>
+<meta name="description" content="Split the night's tips fairly, in whole-dollar cash envelopes with the exact bills to pull from the drawer.">
+<style>
+:root{
+  --ink:#2b1733; --ink2:#5d4a68; --ink3:#85758f;
+  --peach:#ffe6d6; --rose:#ffd3d6; --lilac:#e6d9ff; --sun:#fff1c9;
+  --card:rgba(255,255,255,.72); --line:rgba(76,40,96,.14);
+  --coral:#c93a18; --coral-hi:#e0481f; --mint:#177a55; --warn:#8a4b00; --warnbg:#fff0d0;
+  --shadow:0 1px 2px rgba(76,40,96,.08),0 12px 32px -12px rgba(150,60,90,.28);
+  --r:20px; --spring:cubic-bezier(.34,1.56,.64,1);
+  --sans:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Nunito","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font:16px/1.5 var(--sans);color:var(--ink);background:var(--peach);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(60vmax 50vmax at 8% 0%,var(--sun),transparent 60%),
+  radial-gradient(55vmax 55vmax at 100% 15%,var(--lilac),transparent 60%),
+  radial-gradient(70vmax 60vmax at 40% 105%,var(--rose),transparent 62%),var(--peach)}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 16px 72px}
+h1{font-size:clamp(2rem,6.2vw,3.5rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 16px;font-weight:800;max-width:17ch}
+.lede{font-size:1.125rem;line-height:1.55;color:var(--ink2);max-width:58ch;margin:0 0 8px}
+.who{font-size:.9375rem;color:var(--ink3);margin:0 0 32px;max-width:62ch}
+.grid{display:grid;gap:24px;grid-template-columns:1fr;align-items:start}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.sticky{position:sticky;top:24px}}
+.card{background:var(--card);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.8);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);margin-bottom:24px}
+h2{font-size:1.25rem;line-height:1.25;margin:0 0 16px;font-weight:750;letter-spacing:-.01em}
+label,.lab{display:block;font-size:.875rem;font-weight:650;color:var(--ink2);margin-bottom:4px}
+.hint{font-size:.8125rem;color:var(--ink3);line-height:1.45;margin:4px 0 0;max-width:60ch}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=number],select{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.85);transition:box-shadow .2s,border-color .2s}
+input:hover,select:hover{border-color:rgba(76,40,96,.35)}
+:focus-visible{outline:3px solid #7a3fd1;outline-offset:2px}
+input[type=number]{font-variant-numeric:tabular-nums}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(76,40,96,.08);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:11px;background:transparent;font-weight:650;color:var(--ink2);cursor:pointer;transition:background .25s,box-shadow .25s,transform .25s var(--spring)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(76,40,96,.18)}
+.seg button:active{transform:scale(.97)}
+.check{font-weight:500;color:var(--ink);display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--coral);flex:none}
+.check span{font-size:.9375rem;line-height:1.4}
+.crew{display:grid;gap:12px}
+.person{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:16px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid var(--line);transition:opacity .25s,background .25s}
+.person.out{opacity:.62;background:rgba(255,255,255,.35)}
+.person .name{grid-column:1/-1;display:grid;grid-template-columns:1fr 44px;gap:8px}
+.person .x{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:1.25rem;cursor:pointer;color:var(--ink3)}
+.person .x:hover{background:#fff;color:var(--coral)}
+.person .inc{grid-column:1/-1;margin:0}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;border:0;font-weight:700;cursor:pointer;transition:transform .25s var(--spring),box-shadow .25s,background .2s}
+.btn.pri{background:var(--coral);color:#fff;box-shadow:0 8px 20px -6px rgba(201,58,24,.55)}
+.btn.pri:hover{background:var(--coral-hi)}
+.btn.sec{background:rgba(255,255,255,.85);border:1px solid var(--line)}
+.btn.sec:hover{background:#fff}
+.btn:active{transform:scale(.96)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.notes{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.notes li{font-size:.875rem;line-height:1.45;padding:12px 16px;border-radius:12px;background:var(--warnbg);color:var(--warn)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+.sum div{padding:12px;border-radius:14px;background:rgba(255,255,255,.7)}
+.sum b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sum small{font-size:.75rem;color:var(--ink3);line-height:1.3;display:block}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:rgba(76,40,96,.08);margin-bottom:24px}
+.bar i{display:block;height:100%;transition:flex-grow .6s var(--spring),background .3s;min-width:0}
+.env{padding:16px;border-radius:18px;background:#fff;box-shadow:var(--shadow);margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;border-left:6px solid var(--c,#999)}
+.env h3{margin:0;font-size:1rem;font-weight:700}
+.env .role{font-size:.8125rem;color:var(--ink3)}
+.env .amt{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}
+.env .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.8125rem;color:var(--ink2);margin-top:8px}
+.chip{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:99px;background:var(--lilac);font-weight:650;font-variant-numeric:tabular-nums;animation:pop .5s var(--spring) both}
+.chip.card{background:var(--sun)}
+.chip.top{background:var(--warnbg);color:var(--warn)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.pull{padding:16px;border-radius:16px;background:var(--ink);color:#fff;margin-top:24px}
+.pull h3{margin:0 0 8px;font-size:1rem}
+.pull .bills{display:flex;flex-wrap:wrap;gap:8px}
+.pull .bills span{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.14);font-weight:700;font-variant-numeric:tabular-nums}
+.pull p{margin:12px 0 0;font-size:.875rem;line-height:1.5;color:#e7d9f2}
+.empty{padding:32px 16px;text-align:center;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;opacity:0;transition:.35s var(--spring);pointer-events:none;font-weight:650;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:40px;font-size:.8125rem;color:var(--ink3);max-width:70ch}
+footer a{color:var(--ink2)}
+@media(max-width:420px){.sum{grid-template-columns:1fr 1fr}.env .amt{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.bg,.card.inputs,.actions,.lede,.who,h1,footer,.toast{display:none!important}.grid{display:block}.card{box-shadow:none;border:1px solid #ccc;background:#fff}.env{break-inside:avoid;box-shadow:none;border:1px solid #bbb}body{background:#fff}.pull{background:#fff;color:#000;border:1px solid #000}.pull p{color:#333}.pull .bills span{background:#eee}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main class="wrap">
+  <h1>Split tonight's tips in five minutes, not forty.</h1>
+  <p class="lede">At close, someone counts the tips, argues about hours, and hands out uneven cash. Enter what came in and who worked. You get exact whole-dollar envelopes, the bills to pull from the drawer, and a check that nobody falls under minimum wage.</p>
+  <p class="who">For owners and shift managers of small restaurants, cafés and bars that pool tips.</p>
+
+  <div class="grid">
+    <div class="inputs-col">
+      <section class="card inputs" aria-labelledby="h-tips">
+        <h2 id="h-tips">Tonight's tips</h2>
+        <div class="row2">
+          <div><label for="cash">Cash tips ($)</label><input id="cash" type="number" inputmode="decimal" min="0" step="0.01" value="212"></div>
+          <div><label for="card">Card tips ($)</label><input id="card" type="number" inputmode="decimal" min="0" step="0.01" value="486.50"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="feeOn"><span>Take the card processing fee out of card tips<br><span class="hint">Allowed in many places only for the tip's share of the fee. Check your state.</span></span></label>
+        <div id="feeRow" hidden><label for="fee">Card fee (%)</label><input id="fee" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="3"></div>
+        <div style="margin-top:16px"><span class="lab">Split by</span>
+          <div class="seg" role="group" aria-label="Split method">
+            <button type="button" data-m="hours" aria-pressed="true">Hours worked</button>
+            <button type="button" data-m="points" aria-pressed="false">Hours × role points</button>
+          </div>
+          <p class="hint" id="mHint">Everyone in the pool earns the same amount for every hour they worked.</p>
+        </div>
+      </section>
+
+      <section class="card inputs" aria-labelledby="h-wage">
+        <h2 id="h-wage">Minimum wage check</h2>
+        <label class="check"><input type="checkbox" id="tcOn"><span>I pay a lower cash wage and count tips toward minimum wage (tip credit)</span></label>
+        <div id="tcRow" hidden class="row2">
+          <div><label for="base">Cash wage per hour ($)</label><input id="base" type="number" inputmode="decimal" min="0" step="0.01" value="5.15"></div>
+          <div><label for="minw">Full minimum wage ($)</label><input id="minw" type="number" inputmode="decimal" min="0" step="0.01" value="15"></div>
+        </div>
+      </section>
+
+      <section class="card inputs" aria-labelledby="h-crew">
+        <h2 id="h-crew">Who worked</h2>
+        <div class="crew" id="crew"></div>
+        <div class="actions">
+          <button class="btn sec" id="add" type="button">Add person</button>
+          <button class="btn sec" id="clear" type="button">Clear hours</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="sticky">
+      <section class="card" aria-labelledby="h-out" aria-live="polite">
+        <h2 id="h-out">Cash-out sheet</h2>
+        <ul class="notes" id="notes"></ul>
+        <div id="out"></div>
+        <div class="actions">
+          <button class="btn pri" id="copy" type="button">Copy as text</button>
+          <button class="btn sec" id="print" type="button">Print envelope slips</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer>The problem: hand-splitting tips at close is slow, error-prone and legally touchy. Managers can't share in a pool, and tip-credit workers must end up at full minimum wage. This is a calculator, not legal advice. Rules differ by state, so confirm yours before paying out. Everything stays on this device.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+var ROLES={Server:1,Bartender:1,Runner:.7,Busser:.5,Host:.5,Cook:.5,Manager:0};
+var COLORS=['#e0481f','#7a3fd1','#177a55','#d98a00','#2d6fd6','#c42a86','#4a8f00','#8b5a2b'];
+var state={method:'hours',crew:[
+ {n:'Alex',r:'Server',h:7.5,w:1,i:true},{n:'Sam',r:'Server',h:6,w:1,i:true},{n:'Jordan',r:'Bartender',h:8,w:1,i:true},
+ {n:'Riley',r:'Busser',h:6.5,w:.5,i:true},{n:'Casey',r:'Cook',h:8,w:.5,i:true},{n:'Morgan',r:'Manager',h:9,w:0,i:true}]};
+var $=function(id){return document.getElementById(id)};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{var s=JSON.parse(localStorage.getItem('closeouttips')||'null');if(s&&s.crew&&s.crew.length){state=s}}catch(e){}
+function save(){try{localStorage.setItem('closeouttips',JSON.stringify(state))}catch(e){}}
+function cents(v){var x=parseFloat(v);return isFinite(x)&&x>0?Math.round(x*100):0}
+function money(c){return '$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function buildCrew(){
+  var h='';
+  state.crew.forEach(function(p,k){
+    h+='<div class="person'+(p.i?'':' out')+'" data-k="'+k+'">'+
+    '<div class="name"><div><label for="n'+k+'">Name</label><input type="text" id="n'+k+'" data-f="n" value="'+esc(p.n)+'" autocomplete="off"></div>'+
+    '<button class="x" type="button" data-rm="'+k+'" aria-label="Remove '+esc(p.n||'person')+'">&times;</button></div>'+
+    '<div><label for="r'+k+'">Role</label><select id="r'+k+'" data-f="r">'+Object.keys(ROLES).map(function(r){return '<option'+(r===p.r?' selected':'')+'>'+r+'</option>'}).join('')+'</select></div>'+
+    '<div><label for="h'+k+'">Hours</label><input type="number" id="h'+k+'" data-f="h" inputmode="decimal" min="0" step="0.25" value="'+p.h+'"></div>'+
+    '<div class="pts"'+(state.method==='points'?'':' hidden')+'><label for="w'+k+'">Role points</label><input type="number" id="w'+k+'" data-f="w" inputmode="decimal" min="0" step="0.1" value="'+p.w+'"></div>'+
+    '<label class="check inc"><input type="checkbox" data-f="i"'+(p.i?' checked':'')+'><span>In tonight\'s pool</span></label></div>';
+  });
+  $('crew').innerHTML=h||'<p class="empty">No one yet. Add the first person.</p>';
+}
+
+function compute(){
+  var cash=cents($('cash').value),card=cents($('card').value);
+  var feeOn=$('feeOn').checked,fee=feeOn?Math.max(0,parseFloat($('fee').value)||0):0;
+  var feeC=Math.round(card*fee/100),pool=cash+card-feeC;
+  var tc=$('tcOn').checked,base=parseFloat($('base').value)||0,minw=parseFloat($('minw').value)||0;
+  var notes=[],rows=[];
+  state.crew.forEach(function(p,k){
+    var h=Math.max(0,parseFloat(p.h)||0),w=state.method==='points'?Math.max(0,parseFloat(p.w)||0):1;
+    var ok=p.i&&h>0,why='';
+    if(p.i&&p.r==='Manager'){ok=false;why='Managers and owners can\'t share in a tip pool.'}
+    else if(p.i&&tc&&p.r==='Cook'){ok=false;why='With a tip credit, kitchen staff can\'t be in the pool.'}
+    if(why)notes.push((p.n||'Someone')+' is left out. '+why);
+    rows.push({k:k,p:p,h:h,wt:ok?h*w:0,ok:ok,share:0,cash:0,top:0});
+  });
+  var tot=rows.reduce(function(a,r){return a+r.wt},0);
+  if(tot>0&&pool>0){
+    var exact=rows.map(function(r){return pool*r.wt/tot});
+    var fl=exact.map(Math.floor),left=pool-fl.reduce(function(a,b){return a+b},0);
+    exact.map(function(e,i){return[e-fl[i],i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,left).forEach(function(x){fl[x[1]]++});
+    rows.forEach(function(r,i){r.share=fl[i];r.cash=Math.floor(r.share*cash/pool/100)*100});
+  }
+  rows.forEach(function(r){
+    if(tc&&r.ok&&r.h>0){var eff=base+(r.share/100)/r.h;if(eff<minw)r.top=Math.round((minw-eff)*r.h*100)}
+  });
+  var cashOut=rows.reduce(function(a,r){return a+r.cash},0);
+  return{rows:rows,pool:pool,cash:cash,card:card,feeC:feeC,tot:tot,notes:notes,cashOut:cashOut,tc:tc};
+}
+
+function bills(c){var d=c/100,o=[];[20,10,5,1].forEach(function(b){o.push(Math.floor(d/b));d%=b});return o}
+var BILL=[20,10,5,1];
+var last={};
+function animate(el,to){
+  var from=last[el.id]||0;last[el.id]=to;
+  if(reduce||from===to){el.textContent=money(to);return}
+  var t0=performance.now();
+  (function f(t){var p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);el.textContent=money(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(f)})(t0);
+}
+
+function render(){
+  var r=compute();window.__r=r;
+  $('notes').innerHTML=r.notes.map(function(n){return '<li>'+esc(n)+'</li>'}).join('');
+  var el=$('out'),elig=r.rows.filter(function(x){return x.ok});
+  if(!r.pool||!elig.length){
+    el.innerHTML='<p class="empty">Enter tonight\'s cash and card tips, then add hours for at least one person in the pool.</p>';return}
+  var perHr=r.pool/r.tot/(state.method==='points'?1:1);
+  var h='<div class="sum"><div><b id="s1"></b><small>in the pool'+(r.feeC?' after '+money(r.feeC)+' card fee':'')+'</small></div>'+
+   '<div><b id="s2"></b><small>cash to hand out now</small></div><div><b id="s3"></b><small>goes on payroll</small></div></div>';
+  h+='<div class="bar" role="img" aria-label="Share of the pool by person">'+elig.map(function(x,i){return '<i style="flex-grow:'+x.share+';background:'+COLORS[x.k%COLORS.length]+'" title="'+esc(x.p.n)+'"></i>'}).join('')+'</div>';
+  var total=[0,0,0,0];
+  elig.forEach(function(x,i){
+    var b=bills(x.cash);b.forEach(function(v,j){total[j]+=v});
+    var pay=x.share-x.cash;
+    h+='<article class="env" style="--c:'+COLORS[x.k%COLORS.length]+'"><div><h3>'+esc(x.p.n||'Unnamed')+'</h3><div class="role">'+esc(x.p.r)+', '+x.h+' h</div></div>'+
+     '<div class="amt" data-id="a'+x.k+'" data-v="'+x.share+'"></div><div class="meta">'+
+     (x.cash?'<span>Envelope:</span>'+b.map(function(v,j){return v?'<span class="chip">'+v+' &times; $'+BILL[j]+'</span>':''}).join(''):'<span>No cash envelope</span>')+
+     (pay?'<span class="chip card">'+money(pay)+' on payroll</span>':'')+
+     (x.top?'<span class="chip top">Owed to reach minimum wage: '+money(x.top)+'</span>':'')+
+     '<span>'+money(Math.round(x.share/x.h))+' per hour</span></div></article>';
+  });
+  var payTotal=r.pool-r.cashOut;
+  h+='<div class="pull"><h3>Pull from the drawer</h3><div class="bills">'+total.map(function(v,j){return v?'<span>'+v+' &times; $'+BILL[j]+'</span>':''}).join('')+'</div>'+
+   '<p>That is '+money(r.cashOut)+' in cash. The other '+money(payTotal)+' is paid through payroll'+(r.cash-r.cashOut?', including '+money(r.cash-r.cashOut)+' of cash tips left over after rounding down to whole dollars':'')+'.</p></div>';
+  el.innerHTML=h;
+  animate($('s1'),r.pool);animate($('s2'),r.cashOut);animate($('s3'),payTotal);
+  el.querySelectorAll('.amt').forEach(function(a){a.id=a.dataset.id;animate(a,+a.dataset.v)});
+}
+
+function textOut(){
+  var r=compute(),t='Tip split, pool '+money(r.pool)+'\n';
+  r.rows.filter(function(x){return x.ok}).forEach(function(x){
+    t+=x.p.n+' ('+x.p.r+', '+x.h+'h): '+money(x.share)+' = cash '+money(x.cash)+' + payroll '+money(x.share-x.cash)+(x.top?' | owed to reach minimum wage '+money(x.top):'')+'\n'});
+  return t;
+}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},1800)}
+
+document.addEventListener('input',function(e){
+  var t=e.target,card=t.closest&&t.closest('.person');
+  if(card){var p=state.crew[+card.dataset.k],f=t.dataset.f;
+    if(f==='i'){p.i=t.checked;card.classList.toggle('out',!p.i)}
+    else if(f==='r'){p.r=t.value;p.w=ROLES[t.value];var wi=card.querySelector('[data-f=w]');if(wi)wi.value=p.w}
+    else if(f==='n')p.n=t.value;else p[f]=t.value;}
+  if(t.id==='feeOn')$('feeRow').hidden=!t.checked;
+  if(t.id==='tcOn')$('tcRow').hidden=!t.checked;
+  save();render();
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){state.method=b.dataset.m;document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+    $('mHint').textContent=state.method==='hours'?'Everyone in the pool earns the same amount for every hour they worked.':'Hours are multiplied by role points, so a server can earn more per hour than a busser. Edit the points on each person.';
+    document.querySelectorAll('.pts').forEach(function(x){x.hidden=state.method!=='points'});save();render()}
+  if(b.dataset.rm!==undefined){state.crew.splice(+b.dataset.rm,1);buildCrew();save();render()}
+  if(b.id==='add'){state.crew.push({n:'',r:'Server',h:0,w:1,i:true});buildCrew();save();render();var k=state.crew.length-1,f=$('n'+k);if(f)f.focus()}
+  if(b.id==='clear'){state.crew.forEach(function(p){p.h=0});buildCrew();save();render()}
+  if(b.id==='copy'){var tx=textOut();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){toast('Copied')},function(){toast('Copy blocked. Use Print instead.')})}
+  if(b.id==='print')window.print();
+});
+buildCrew();
+document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.m===state.method)});
+$('mHint').textContent=state.method==='hours'?'Everyone in the pool earns the same amount for every hour they worked.':'Hours are multiplied by role points, so a server can earn more per hour than a busser. Edit the points on each person.';
+render();
+})();
+</script>
+</body>
+</html>

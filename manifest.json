@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-16",
+      "slug": "2026-12-16",
+      "title": "Close Out Tips",
+      "category": "business",
+      "design": "soft-gradient-depth",
+      "oneLiner": "Split the night's pooled tips by hours or role points, get whole-dollar cash envelopes, the exact bills to pull, and a minimum-wage check.",
+      "path": "apps/2026-12-16/"
+    },
+    {
       "date": "2026-12-15",
       "slug": "2026-12-15",
       "title": "Deposit Letter",
