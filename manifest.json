@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-17",
+      "slug": "2026-12-17",
+      "title": "Last Bell",
+      "category": "business",
+      "design": "organic-nature",
+      "oneLiner": "Daycare providers tap each child out at the door and get the late-pickup fee, family totals and parent message figured on the spot.",
+      "path": "apps/2026-12-17/"
+    },
+    {
       "date": "2026-12-16",
       "slug": "2026-12-16",
       "title": "Close Out Tips",

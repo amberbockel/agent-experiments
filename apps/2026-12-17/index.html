@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Last Bell</title>
+<meta name="description" content="Tap each child out at the door and the late-pickup fee is already figured, itemized and ready to send.">
+<style>
+:root{
+  --bg:#e9f0e6; --bg2:#dde8d9; --card:#f8fbf5; --ink:#15301f; --ink2:#47604f; --line:#c6d5c3;
+  --pine:#1f4d33; --pine2:#2c6a47; --sun:#f0b429; --sun-ink:#5c4100; --late:#c2562b; --late-bg:#fbe6da; --ok:#2c6a47;
+  --shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 24px -12px rgba(31,77,51,.35);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:ui-rounded,"Avenir Next","Segoe UI",system-ui,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c14;--bg2:#15271b;--card:#1a2e21;--ink:#e6f0e3;--ink2:#9db8a4;--line:#2b4433;--pine:#8fd1a2;--pine2:#6fbf88;--sun:#f0b429;--sun-ink:#2b1e00;--late:#f08a5d;--late-bg:#3a2218;--ok:#8fd1a2;--shadow:0 12px 24px -14px rgba(0,0,0,.7)}}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 var(--sans);color:var(--ink);background:radial-gradient(120% 60% at 100% 0,var(--bg2),transparent 60%),var(--bg);min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:24px 16px 96px}
+h1{font:600 clamp(26px,7vw,34px)/1.15 var(--serif);letter-spacing:-.01em;max-width:20ch}
+.who{color:var(--ink2);margin-top:8px;max-width:56ch;line-height:1.55}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--pine);margin-bottom:16px}
+.brand svg{width:24px;height:24px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}
+.tabs{display:flex;gap:4px;margin:24px 0 16px;background:var(--bg2);padding:4px;border-radius:16px}
+.tabs button{flex:1;min-height:44px;border-radius:12px;font-weight:600;color:var(--ink2);transition:background .2s,color .2s,transform .2s var(--spring)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.tabs button:active{transform:scale(.97)}
+.clock{background:var(--pine);color:#f2f8ee;border-radius:24px;padding:20px;box-shadow:0 18px 32px -18px rgba(31,77,51,.8);position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){.clock{background:#244a33;color:#e6f0e3}}
+.clock::after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(240,180,41,.45),transparent 70%)}
+.clock .t{font:600 44px/1 var(--serif);font-variant-numeric:tabular-nums}
+.clock .s{margin-top:8px;opacity:.9}
+.clock.late .s{color:var(--sun);font-weight:700;opacity:1}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .6s}
+.list{display:grid;gap:12px;margin-top:16px;padding:0;list-style:none}
+.kid{flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);transition:transform .35s var(--spring),background .3s}
+.kid .n{font-weight:700}
+.kid .f{color:var(--ink2);font-size:14px}
+.kid .grow{flex:1;min-width:0}
+.kid.gone{background:transparent;box-shadow:none}
+.kid.lateK{background:var(--late-bg);border-color:transparent}
+.btn{min-height:44px;padding:0 20px;border-radius:14px;background:var(--pine);color:#fff;font-weight:700;transition:transform .2s var(--spring),filter .2s}
+@media (prefers-color-scheme:dark){.btn{background:var(--pine2);color:#0f1c14}}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.94)}
+.btn.sun{background:var(--sun);color:var(--sun-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{min-height:44px;padding:0 12px;font-size:14px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--bg2);color:var(--ink2)}
+.chip.late{background:var(--late);color:#fff}
+.chip.ok{background:var(--pine);color:#fff}
+@media (prefers-color-scheme:dark){.chip.ok{color:#0f1c14}.chip.late{color:#1a0d06}}
+.fee{font:700 20px var(--serif);color:var(--late);font-variant-numeric:tabular-nums;animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+input[type=time],input[type=number],input[type=text]{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;width:100%}
+input[type=time]{width:auto}
+label{display:grid;gap:4px;font-size:14px;color:var(--ink2);font-weight:600}
+.empty{text-align:center;padding:32px 16px;background:var(--card);border:1px dashed var(--line);border-radius:20px;color:var(--ink2)}
+.empty .btn{margin-top:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-top:12px}
+.panel h2{font:600 20px/1.3 var(--serif);margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fam{margin-top:12px}
+.fam h3{font:600 18px var(--serif);display:flex;justify-content:space-between;gap:8px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.line.w{opacity:.5;text-decoration:line-through}
+.line .wv{text-decoration:none}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--ink2)}
+.chk input{width:22px;height:22px;accent-color:var(--pine)}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.big{font:600 40px/1 var(--serif);font-variant-numeric:tabular-nums}
+.note{color:var(--ink2);font-size:14px;margin-top:8px;max-width:60ch}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;transition:transform .4s var(--spring);z-index:9}
+.toast.on{transform:translate(-50%,0)}
+.klist .r{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:8px}
+.x{min-height:44px;min-width:44px;border-radius:12px;color:var(--late);font-size:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 20a2 2 0 0 0 4 0"/></svg>Last Bell</div>
+  <h1>Late pickups only get billed if someone wrote down the minute.</h1>
+  <p class="who">For home daycare providers and small-center directors who forget the exact time by invoice day. Tap each child out at the door and the fee, the family total and the message are already done.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-door" aria-selected="true" data-tab="door">At the door</button>
+    <button role="tab" id="t-week" aria-selected="false" data-tab="week">Statements</button>
+    <button role="tab" id="t-set" aria-selected="false" data-tab="set">Policy</button>
+  </div>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+const KEY='lastbell.v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mins=d=>d.getHours()*60+d.getMinutes();
+const fmtT=m=>{const h=Math.floor(m/60),mm=m%60;return ((h+11)%12+1)+':'+pad(mm)+(h<12?' am':' pm')};
+const tstr=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const pstr=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(Number.isInteger(Math.round(n*100)/100)?0:2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S={policy:{name:'',close:'17:30',grace:5,rate:2,cap:60},kids:[],log:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tab='door',weekOff=0;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function fee(t,close){
+  const late=t-close,p=S.policy;
+  if(late<=p.grace)return {late:Math.max(0,late),fee:0};
+  return {late,fee:Math.min(p.cap,late*p.rate)};
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+function count(el,to){
+  if(reduce||!el){if(el)el.textContent=money(to);return}
+  const s=performance.now();(function f(n){const p=Math.min(1,(n-s)/700);el.textContent=money(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(s);
+}
+function sample(){
+  S.kids=[{id:'a',name:'Mia',family:'Okafor'},{id:'b',name:'Theo',family:'Okafor'},{id:'c',name:'Jun',family:'Lindqvist'},{id:'d',name:'Ava',family:'Reyes'},{id:'e',name:'Sam',family:'Patel'}];
+  S.log={};
+  const now=new Date(),close=pstr(S.policy.close);
+  const seed=[[0,0,3,0,-4],[0,12,14,0,0],[9,9,0,-2,4],[0,0,22,-8,0],[0,0,0,0,0]];
+  for(let i=1;i<=7;i++){
+    const d=new Date(now);d.setDate(now.getDate()-i);
+    if(d.getDay()===0||d.getDay()===6)continue;
+    const o={};
+    S.kids.forEach((k,j)=>{const v=seed[(i+j)%5][(i*2+j)%5];o[k.id]={t:close+v+(v>0?0:-6)};});
+    S.log[dkey(d)]=o;
+  }
+  save();render();toast('Sample week loaded. Edit or clear it in Policy.');
+}
+function today(){return S.log[dkey(new Date())]=S.log[dkey(new Date())]||{}}
+
+function renderDoor(){
+  const v=$('#view');
+  const close=pstr(S.policy.close),now=new Date(),nm=mins(now),L=today();
+  const left=close-nm;
+  let status,cls='';
+  if(left>0){status=(left>=120?Math.floor(left/60)+' h '+left%60+' min':left+' min')+' until closing at '+fmtT(close)}
+  else if(left>-S.policy.grace){status='Grace period: '+(S.policy.grace+left)+' min left before fees start';cls='late'}
+  else{status=(-left)+' min past closing, fees are running';cls='late'}
+  const here=S.kids.filter(k=>!L[k.id]).length;
+  const pct=Math.max(0,Math.min(100,100-(left/120)*100));
+  let h='<div class="clock '+cls+'"><div class="t" id="now">'+fmtT(nm)+'</div><div class="s">'+status+'</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+  if(!S.kids.length){
+    h+='<div class="empty"><p><b>No children yet.</b><br>Add your kids in Policy, or try a made-up week to see how it works.</p><button class="btn sun" data-act="sample">Load a sample week</button></div>';
+  } else {
+    h+='<ul class="list">';
+    S.kids.forEach(k=>{
+      const r=L[k.id];
+      if(!r){h+='<li class="kid"><div class="grow"><div class="n">'+esc(k.name)+'</div><div class="f">'+esc(k.family||'')+'</div></div><span class="chip">Here</span><button class="btn" data-out="'+k.id+'">Sign out</button></li>';}
+      else{
+        const c=fee(r.t,close);
+        h+='<li class="kid gone '+(c.fee?'lateK':'')+'"><div class="grow"><div class="n">'+esc(k.name)+'</div><div class="f">Left at <input type="time" aria-label="Pickup time for '+esc(k.name)+'" value="'+tstr(r.t)+'" data-edit="'+k.id+'" style="min-height:44px;width:140px;padding:0 8px"></div></div>'+
+        (c.fee?'<span class="fee">'+money(c.fee)+'</span><span class="chip late">'+c.late+' min late</span>':'<span class="chip ok">'+(c.late?'In grace':'On time')+'</span>')+
+        '<button class="btn ghost small" data-undo="'+k.id+'" aria-label="Undo sign out for '+esc(k.name)+'">Undo</button></li>';
+      }
+    });
+    h+='</ul><p class="note">'+(here?here+' still here. ':'Everyone is signed out. ')+'Times save on this device only. Open Statements to bill the week.</p>';
+  }
+  v.innerHTML=h;
+}
+function weekRange(){
+  const d=new Date();d.setHours(0,0,0,0);
+  const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7)+weekOff*7);
+  const days=[];for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);days.push(x)}
+  return days;
+}
+function renderWeek(){
+  const days=weekRange(),close=pstr(S.policy.close),v=$('#view');
+  const fams={};let total=0,waived=0,count_=0;
+  days.forEach(d=>{const L=S.log[dkey(d)];if(!L)return;
+    S.kids.forEach(k=>{const r=L[k.id];if(!r)return;const c=fee(r.t,close);if(!c.fee)return;
+      const f=k.family||k.name;(fams[f]=fams[f]||[]).push({d,k,r,c,key:dkey(d)});
+      if(r.waived)waived+=c.fee;else{total+=c.fee;count_++}
+    })});
+  const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  let h='<div class="wk"><button class="btn ghost small" data-wk="-1" aria-label="Previous week">Earlier</button><b>'+fmtD(days[0])+' to '+fmtD(days[6])+'</b><button class="btn ghost small" data-wk="1" aria-label="Next week">Later</button></div>';
+  h+='<div class="panel"><div class="note" style="margin:0 0 4px">Owed this week</div><div class="big" id="tot">$0</div><div class="note">'+count_+' late pickup'+(count_===1?'':'s')+(waived?', '+money(waived)+' waived':'')+'</div></div>';
+  const names=Object.keys(fams);
+  if(!names.length)h+='<div class="empty" style="margin-top:12px">No late pickups logged this week. Fees you sign out at the door land here.</div>';
+  names.forEach(f=>{
+    const lines=fams[f],sub=lines.reduce((a,x)=>a+(x.r.waived?0:x.c.fee),0);
+    h+='<div class="panel fam"><h3><span>'+esc(f)+'</span><span>'+money(sub)+'</span></h3>';
+    lines.forEach(x=>{h+='<div class="line '+(x.r.waived?'w':'')+'"><span>'+x.d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+', '+esc(x.k.name)+' left '+fmtT(x.r.t)+' ('+x.c.late+' min)</span><span class="wv">'+money(x.c.fee)+'</span></div><label class="chk"><input type="checkbox" '+(x.r.waived?'checked':'')+' data-waive="'+x.key+'|'+x.k.id+'">Waive this one</label>'});
+    h+='<div class="row" style="margin-top:8px"><button class="btn sun" data-copy="'+esc(f)+'"'+(sub?'':' disabled')+'>Copy message</button></div></div>';
+  });
+  v.innerHTML=h;
+  count($('#tot'),total);
+  v._fams=fams;
+}
+function message(f,fams){
+  const lines=fams[f].filter(x=>!x.r.waived),close=pstr(S.policy.close);
+  const sum=lines.reduce((a,x)=>a+x.c.fee,0);
+  const body=lines.map(x=>'- '+x.d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+': '+x.k.name+' picked up at '+fmtT(x.r.t)+', '+x.c.late+' min after our '+fmtT(close)+' closing, '+money(x.c.fee)).join('\n');
+  return 'Hi '+f+' family,\n\nHere are this week\'s late pickup fees'+(S.policy.name?' for '+S.policy.name:'')+':\n'+body+'\n\nTotal: '+money(sum)+'\n\nOur policy: '+S.policy.grace+' minutes of grace after closing, then '+money(S.policy.rate)+' per minute from closing time, up to '+money(S.policy.cap)+' per child per day. Thank you for helping us get everyone home on time.';
+}
+function renderSet(){
+  const p=S.policy;
+  let h='<div class="panel"><h2>Late pickup policy</h2><div class="grid2">'+
+  '<label>Closing time<input type="time" data-p="close" value="'+p.close+'"></label>'+
+  '<label>Grace minutes<input type="number" min="0" max="60" data-p="grace" value="'+p.grace+'"></label>'+
+  '<label>Dollars per minute<input type="number" min="0" step="0.25" data-p="rate" value="'+p.rate+'"></label>'+
+  '<label>Daily cap per child<input type="number" min="0" data-p="cap" value="'+p.cap+'"></label></div>'+
+  '<label style="margin-top:12px">Program name for messages (optional)<input type="text" data-p="name" value="'+esc(p.name)+'"></label>'+
+  '<p class="note">Past the grace period, the fee counts from closing time. Make sure this matches your signed parent agreement.</p></div>';
+  h+='<div class="panel klist"><h2>Children</h2>';
+  S.kids.forEach(k=>{h+='<div class="r"><input type="text" aria-label="Child name" value="'+esc(k.name)+'" data-kn="'+k.id+'"><input type="text" aria-label="Family name" value="'+esc(k.family||'')+'" data-kf="'+k.id+'"><button class="x" data-del="'+k.id+'" aria-label="Remove '+esc(k.name)+'">&times;</button></div>'});
+  h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="add">Add a child</button><button class="btn ghost" data-act="sample">Load sample week</button><button class="btn ghost" data-act="clear">Clear all data</button></div></div>';
+  $('#view').innerHTML=h;
+}
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  ({door:renderDoor,week:renderWeek,set:renderSet})[tab]();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();return}
+  if(t.dataset.out){today()[t.dataset.out]={t:mins(new Date())};save();render();
+    const k=S.kids.find(x=>x.id===t.dataset.out),c=fee(mins(new Date()),pstr(S.policy.close));
+    toast(k.name+' signed out'+(c.fee?', '+money(c.fee)+' late fee logged':''));return}
+  if(t.dataset.undo){delete today()[t.dataset.undo];save();render();return}
+  if(t.dataset.wk){weekOff+=+t.dataset.wk;if(weekOff>0)weekOff=0;render();return}
+  if(t.dataset.copy){const m=message(t.dataset.copy,$('#view')._fams);
+    (navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast('Message copied. Paste it into your text thread.')).catch(()=>{prompt('Copy this message:',m)});return}
+  if(t.dataset.del){S.kids=S.kids.filter(k=>k.id!==t.dataset.del);save();render();return}
+  const a=t.dataset.act;
+  if(a==='sample')sample();
+  if(a==='add'){S.kids.push({id:uid(),name:'New child',family:''});save();render()}
+  if(a==='clear'&&confirm('Delete all children and pickup history on this device?')){S.kids=[];S.log={};save();render()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.p){const k=t.dataset.p;S.policy[k]=t.type==='number'?Math.max(0,+t.value||0):t.value;save();toast('Policy saved')}
+  if(t.dataset.kn){S.kids.find(k=>k.id===t.dataset.kn).name=t.value;save()}
+  if(t.dataset.kf){S.kids.find(k=>k.id===t.dataset.kf).family=t.value;save()}
+  if(t.dataset.edit&&t.value){today()[t.dataset.edit]={t:pstr(t.value)};save();render()}
+  if(t.dataset.waive){const [d,id]=t.dataset.waive.split('|');S.log[d][id].waived=t.checked;save();renderWeek()}
+});
+setInterval(()=>{if(tab==='door'&&!document.activeElement.matches('input'))renderDoor()},30000);
+render();
+})();
+</script>
+</body>
+</html>
