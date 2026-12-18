@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-18",
+      "slug": "2026-12-18",
+      "title": "Label Maker for Home Bakers",
+      "category": "business",
+      "design": "swiss-minimal",
+      "oneLiner": "Enter your recipe in grams and get a cottage food label with ingredients in legal order, allergens called out, and a print-ready sheet.",
+      "path": "apps/2026-12-18/"
+    },
+    {
       "date": "2026-12-17",
       "slug": "2026-12-17",
       "title": "Last Bell",

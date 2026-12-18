@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Label Maker for Home Bakers</title>
+<meta name="description" content="Type your recipe in grams. Get a cottage-food label with ingredients in legal order, allergens called out, and a print sheet.">
+<style>
+:root{
+  --paper:#fff; --ink:#111; --mute:#5c5c5c; --line:#d9d9d9; --soft:#f4f4f2;
+  --sig:#ff4f00; --sig-ink:#b83700; --ok:#0a7a3d;
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:72px;
+  --font:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  min-height:100dvh;font-feature-settings:"tnum"}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--s2)}
+header{padding:var(--s4) 0 var(--s3);border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(34px,7vw,64px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 var(--s2);max-width:14em}
+.lede{font-size:19px;line-height:1.45;max-width:34em;margin:0;color:#222}
+.who{margin:var(--s2) 0 0;color:var(--mute);font-size:15px;max-width:44em}
+main{display:grid;gap:var(--s5);padding:var(--s4) 0 var(--s6)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:var(--s6);align-items:start}
+  .preview{position:sticky;top:var(--s3)}}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.015em;margin:0 0 var(--s2);font-weight:700}
+section{margin-bottom:var(--s5)}
+.field{display:grid;gap:6px;margin-bottom:var(--s2)}
+label,.lab{font-size:14px;font-weight:600;color:#222}
+.hint{font-size:14px;color:var(--mute);margin:0;line-height:1.45}
+input[type=text],input[type=number],textarea,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #bdbdbd;border-radius:2px;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:hover,textarea:hover,select:hover{border-color:#777}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,79,0,.35)}
+textarea{min-height:88px;resize:vertical;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.pkg{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.rows{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:84px 1fr 44px;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line);position:relative;transition:background .3s}
+.row.flash{background:#fff3ec}
+.row .g{grid-row:1}
+.row .sub{grid-column:2/3;grid-row:2}
+.row .x{grid-column:3;grid-row:1}
+.row .meta{grid-column:1/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:0}
+.bar{height:4px;background:var(--soft);grid-column:1/4;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0;transition:width .5s var(--ease)}
+.chip{font-size:13px;font-weight:600;padding:2px 8px;border:1px solid var(--ink);border-radius:99px;line-height:1.5}
+.chip.warn{border-color:var(--sig);color:var(--sig-ink);background:#fff3ec}
+.iconbtn{min-width:44px;min-height:44px;border:1px solid transparent;background:none;border-radius:2px;cursor:pointer;font-size:20px;color:var(--mute);transition:color .15s,border-color .15s,transform .15s}
+.iconbtn:hover{color:var(--ink);border-color:var(--line)}
+.iconbtn:active{transform:scale(.92)}
+.btn{min-height:44px;padding:0 20px;border:2px solid var(--ink);background:#fff;font-weight:600;border-radius:2px;cursor:pointer;transition:transform .12s var(--ease),background .15s,color .15s}
+.btn:hover{background:var(--soft)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:var(--sig);border-color:var(--sig);color:#111}
+.btnrow{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
+details{margin-top:var(--s2);border:1px solid var(--line);padding:0 var(--s2)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:15px}
+details[open]{padding-bottom:var(--s2)}
+.checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.checks li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:15px;line-height:1.45}
+.checks .dot{width:12px;height:12px;margin-top:6px;border-radius:50%;background:var(--ok)}
+.checks .w .dot{background:var(--sig)}
+.checks b{font-weight:700}
+/* label */
+.preview h2{display:flex;justify-content:space-between;align-items:baseline}
+.preview .cnt{font-size:14px;font-weight:400;color:var(--mute)}
+.stage{container-type:inline-size;background:var(--soft);padding:var(--s3);display:grid;place-items:center;border-radius:2px}
+.cell{container-type:inline-size}
+.label{width:100%;background:#fff;color:#000;border:1px solid #000;
+  padding:4cqw;font-size:3.5cqw;line-height:1.28;font-family:var(--font);
+  box-shadow:0 1px 0 #0001,0 18px 30px -18px rgba(255,79,0,.55)}
+.label .nm{font-size:7.6cqw;font-weight:700;letter-spacing:-.03em;line-height:1.02;margin:0 0 2cqw;overflow-wrap:anywhere}
+.label .rule{border-top:.8cqw solid #000;margin:2cqw 0}
+.label .ing b{font-weight:700}
+.label .ing{margin:0}
+.label .al{margin:2cqw 0 0;font-weight:700}
+.label .nw{display:flex;justify-content:space-between;gap:3cqw;margin-top:2cqw;font-weight:700}
+.label .fine{font-size:2.9cqw;line-height:1.3;margin:2cqw 0 0;color:#222}
+.label .empty{color:#777}
+.size3x2{--w:3;--h:2}.size4x3{--w:4;--h:3}.size2x2{--w:2;--h:2}
+.printbar{margin-top:var(--s2);display:grid;gap:var(--s1)}
+.sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sel select{width:auto;min-width:96px}
+.seg{display:inline-flex;border:2px solid var(--ink)}
+.seg button{min-height:40px;padding:0 14px;border:0;background:#fff;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#sheet{display:none}
+@media print{
+  @page{margin:.4in}
+  body>*:not(#sheet){display:none!important}
+  #sheet{display:grid!important;grid-template-columns:repeat(auto-fill,calc(var(--pw)*1in));gap:0;justify-content:start}
+  #sheet .cell{width:calc(var(--pw)*1in)}
+  #sheet .label{box-shadow:none;break-inside:avoid;border:1px dashed #888}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+footer{border-top:1px solid var(--line);padding:var(--s3) 0 var(--s5);color:var(--mute);font-size:14px}
+@media(max-width:520px){.row{grid-template-columns:72px 1fr 44px}.two{grid-template-columns:1fr}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>A cottage food label that gets the law right.</h1>
+  <p class="lede">Enter your recipe in grams. The app puts ingredients in the required order, finds the allergens you'd miss, and prints a sheet of labels.</p>
+  <p class="who">For home bakers and cottage food sellers who label by hand. State rules differ, so check your own before you sell.</p>
+</header>
+
+<main>
+<div class="build">
+  <section aria-labelledby="h-prod">
+    <h2 id="h-prod">The product</h2>
+    <div class="field"><label for="name">Product name</label><input id="name" type="text" autocomplete="off" value="Brown butter chocolate chip cookies"></div>
+    <div class="field">
+      <span class="lab" id="nwl">Net weight per package</span>
+      <div class="pkg" role="group" aria-labelledby="nwl">
+        <input id="nw" type="number" inputmode="decimal" min="0" step="any" value="170" aria-label="Net weight amount">
+        <select id="nwu" aria-label="Unit"><option value="g">grams</option><option value="oz">ounces</option></select>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rec">
+    <h2 id="h-rec">The recipe, one batch</h2>
+    <p class="hint" style="margin-bottom:12px">Weigh what goes in. Order doesn't matter, the label sorts by weight.</p>
+    <div class="rows" id="rows" role="list"></div>
+    <div class="btnrow">
+      <button class="btn" id="add" type="button">Add ingredient</button>
+      <button class="btn" id="clear" type="button">Start empty</button>
+    </div>
+    <details>
+      <summary>Paste a recipe instead</summary>
+      <div class="field"><label for="paste">One per line: grams, then name</label>
+      <textarea id="paste" placeholder="280 all-purpose flour&#10;200 unsalted butter&#10;2 eggs"></textarea></div>
+      <button class="btn" id="parse" type="button">Fill the list</button>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-store">
+    <h2 id="h-store">Who's selling it</h2>
+    <div class="field"><label for="biz">Your name and address</label><textarea id="biz" style="min-height:72px">Maple Street Kitchen
+12 Maple St, Springfield</textarea></div>
+    <div class="field"><label for="disc">Home kitchen statement</label>
+      <textarea id="disc">Made in a home kitchen that is not inspected by the state health department.</textarea>
+      <p class="hint">Most states require wording like this. Replace it with your state's exact text.</p></div>
+  </section>
+
+  <section aria-labelledby="h-chk">
+    <h2 id="h-chk">Check before you print</h2>
+    <ul class="checks" id="checks" aria-live="polite"></ul>
+  </section>
+</div>
+
+<aside class="preview" aria-label="Label preview">
+  <h2>Your label <span class="cnt" id="cnt"></span></h2>
+  <div class="stage"><div class="label size3x2" id="label"></div></div>
+  <div class="printbar">
+    <div class="sel">
+      <span class="lab">Size</span>
+      <div class="seg" role="group" aria-label="Label size">
+        <button type="button" data-size="2x2" aria-pressed="false">2×2 in</button>
+        <button type="button" data-size="3x2" aria-pressed="true">3×2 in</button>
+        <button type="button" data-size="4x3" aria-pressed="false">4×3 in</button>
+      </div>
+    </div>
+    <div class="sel"><label for="copies">Copies on the sheet</label><input id="copies" type="number" min="1" max="60" value="8" style="width:88px"></div>
+    <div class="btnrow" style="margin-top:8px">
+      <button class="btn primary" id="print" type="button">Print label sheet</button>
+      <button class="btn" id="copy" type="button">Copy label text</button>
+    </div>
+    <p class="hint" id="msg" role="status"></p>
+  </div>
+</aside>
+</main>
+<footer>Not legal advice. Cottage food rules (allowed products, exact wording, tree nut naming, exemptions for cakes) come from your state. Everything runs on your device and nothing is saved.</footer>
+</div>
+<div id="sheet" aria-hidden="true"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const ALG=[
+ ['Milk',/\b(milk|butter|buttermilk|cream|cheese|whey|yogurt|yoghurt|casein|ghee|custard|half[- ]and[- ]half|kefir|lactose|milk chocolate)\b/i,
+   /^(?!.*(coconut|almond|oat|soy|cocoa|peanut|shea)\s*(milk|butter|cream)).*$/i],
+ ['Egg',/\b(eggs?|yolks?|egg whites?|albumen|meringue|mayonnaise)\b/i],
+ ['Wheat',/\b(wheat|flour|semolina|farina|spelt|durum|graham|bran|couscous|bulgur|seitan|panko|bread crumbs?|cake mix)\b/i,
+   /^(?!.*(almond|coconut|rice|oat|corn|tapioca|buckwheat|chickpea|cassava|potato|gluten[- ]free)\s*flour).*$/i],
+ ['Soy',/\b(soy|soya|lecithin|tofu|edamame|miso|tempeh)\b/i],
+ ['Peanuts',/\b(peanuts?|groundnuts?)\b/i],
+ ['Tree nuts',/\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|filberts?|macadamias?|brazil nuts?|pine nuts?|pignolias?|praline|marzipan|nutella|gianduja)\b/i],
+ ['Sesame',/\b(sesame|tahini|benne)\b/i],
+ ['Fish',/\b(fish|anchov(y|ies)|salmon|tuna|cod|worcestershire)\b/i],
+ ['Shellfish',/\b(shrimp|crab|lobster|crawfish|prawns?)\b/i]
+];
+const TREE=/\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|filberts?|macadamias?|brazil nuts?|pine nuts?)\b/ig;
+const COMPOUND=/\b(chocolate chips?|chips|sprinkles?|baking (powder|mix)|vanilla|extract|frosting|icing|marshmallows?|caramel|candy|candies|sauce|cream cheese|jam|jelly|filling|food coloring|syrup|cookie|cracker|pudding|mix)\b/i;
+const SAMPLE=[[280,'all-purpose flour',''],[225,'unsalted butter',''],[200,'brown sugar',''],[150,'semisweet chocolate chips','sugar, chocolate, cocoa butter, soy lecithin, vanilla'],[100,'granulated sugar',''],[100,'eggs',''],[8,'vanilla extract',''],[6,'baking soda',''],[5,'salt','']];
+let rows=SAMPLE.map(r=>({g:r[0],n:r[1],s:r[2],id:Math.random()}));
+let size='3x2',flash=null;
+
+function algOf(text){
+  const out=new Set();
+  for(const [k,re,guard] of ALG){ if(re.test(text)&&(!guard||guard.test(text))) out.add(k); }
+  return out;
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+function renderRows(){
+  const total=rows.reduce((a,r)=>a+(+r.g||0),0)||1;
+  $('#rows').innerHTML=rows.map((r,i)=>{
+    const al=[...algOf(r.n+' '+r.s)];
+    const comp=COMPOUND.test(r.n)&&!r.s.trim();
+    const pct=Math.round((+r.g||0)/total*100);
+    return `<div class="row${flash===r.id?' flash':''}" role="listitem" data-i="${i}">
+      <input class="g" type="number" inputmode="decimal" min="0" step="any" value="${r.g}" aria-label="Grams, ingredient ${i+1}" placeholder="grams">
+      <input class="n" type="text" autocomplete="off" value="${esc(r.n)}" aria-label="Ingredient ${i+1} name" placeholder="Ingredient">
+      <button class="iconbtn x" type="button" aria-label="Remove ${esc(r.n||'ingredient')}">×</button>
+      <input class="sub" type="text" autocomplete="off" value="${esc(r.s)}" aria-label="Sub-ingredients of ${esc(r.n||'ingredient')}" placeholder="Sub-ingredients, if packaged">
+      <div class="meta">${al.map(a=>`<span class="chip">${a}</span>`).join('')}${comp?'<span class="chip warn">Read its package: add sub-ingredients</span>':''}</div>
+      <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    </div>`}).join('');
+}
+
+function model(){
+  const list=rows.filter(r=>r.n.trim()).map(r=>({...r,g:+r.g||0}));
+  const sorted=[...list].sort((a,b)=>b.g-a.g);
+  const alg=new Set(); const trees=new Set();
+  list.forEach(r=>{const t=r.n+' '+r.s;algOf(t).forEach(a=>alg.add(a));(t.match(TREE)||[]).forEach(x=>trees.add(x.toLowerCase().replace(/s$/,'')+'s'))});
+  return {list,sorted,alg,trees};
+}
+const ORDER=['Milk','Egg','Fish','Shellfish','Tree nuts','Peanuts','Wheat','Soy','Sesame'];
+function labelHTML(m){
+  const name=$('#name').value.trim();
+  const ing=m.sorted.map(r=>{
+    let t=cap(r.n.trim().toLowerCase());
+    const sub=r.s.trim();
+    return sub?`${t} (${esc(sub.toLowerCase())})`:esc(t);
+  });
+  // allergen mark inside the list
+  const html=m.sorted.map(r=>{
+    const sub=r.s.trim(); const name=cap(r.n.trim().toLowerCase());
+    const body=sub?`${esc(name)} (${esc(sub.toLowerCase())})`:esc(name);
+    return body;
+  }).join(', ');
+  const al=ORDER.filter(a=>m.alg.has(a)).map(a=>a==='Tree nuts'&&m.trees.size?`Tree nuts (${[...m.trees].join(', ')})`:a);
+  const nw=+$('#nw').value||0,u=$('#nwu').value;
+  const oz=u==='g'?nw/28.3495:nw,g=u==='oz'?nw*28.3495:nw;
+  const nwText=nw?`Net wt ${(+oz.toFixed(1))} oz (${Math.round(g)} g)`:'Net wt';
+  const biz=esc($('#biz').value.trim()).replace(/\n/g,'<br>');
+  return `<p class="nm">${name?esc(name):'<span class="empty">Product name</span>'}</p>
+  <div class="rule"></div>
+  <p class="ing"><b>Ingredients:</b> ${html?html+'.':'<span class="empty">Add ingredients</span>'}</p>
+  ${al.length?`<p class="al">Contains: ${al.join(', ')}</p>`:''}
+  <div class="rule"></div>
+  <div class="nw"><span>${nwText}</span></div>
+  <p class="fine">${biz}</p>
+  <p class="fine">${esc($('#disc').value.trim())}</p>`;
+}
+function checks(m){
+  const out=[];const ok=(t)=>out.push(['ok',t]);const w=(t)=>out.push(['w',t]);
+  if(!$('#name').value.trim())w('<b>Name the product.</b> Labels need a common name.');
+  if(!m.list.length)w('<b>Add ingredients.</b> The list is empty.');
+  else ok('<b>Ingredients are sorted by weight,</b> heaviest first, as most states require.');
+  const bad=m.list.filter(r=>!r.g);if(bad.length)w(`<b>No weight for ${esc(bad.map(r=>r.n).join(', '))}.</b> The order may be wrong.`);
+  const ties=m.sorted.filter((r,i)=>i&&r.g&&r.g===m.sorted[i-1].g);if(ties.length)w('<b>Two ingredients weigh the same.</b> Either order is fine.');
+  const comps=m.list.filter(r=>COMPOUND.test(r.n)&&!r.s.trim());
+  if(comps.length)w(`<b>Add sub-ingredients for ${esc(comps.map(r=>r.n).join(', '))}.</b> Store-bought parts have their own ingredients and allergens, and a missed one is the usual cause of recalls.`);
+  if(m.alg.size)ok(`<b>${m.alg.size} allergen${m.alg.size>1?'s':''} found:</b> ${ORDER.filter(a=>m.alg.has(a)).join(', ')}. Check against your own ingredient list.`);
+  else if(m.list.length)ok('<b>No major allergens detected.</b> Double-check packaged items.');
+  if(m.alg.has('Tree nuts')&&!m.trees.size)w('<b>Name the tree nut.</b> Several states want "almonds" or "pecans", not just "tree nuts".');
+  if(!(+$('#nw').value>0))w('<b>Enter the net weight</b> of one package.');
+  if(!$('#biz').value.trim())w('<b>Add your name and address.</b> Required on cottage food labels.');
+  if(!$('#disc').value.trim())w('<b>Add the home kitchen statement.</b> Most states require it.');
+  if(m.list.length>=20)w('Long ingredient lists need the 4×3 size to stay readable.');
+  w2=out; return out;
+}
+let w2;
+function renderOut(){
+  const m=model();
+  $('#label').innerHTML=labelHTML(m);
+  $('#label').className='label size'+size;
+  const c=checks(m);
+  $('#checks').innerHTML=c.map(([k,t])=>`<li class="${k}"><span class="dot"></span><span>${t}</span></li>`).join('');
+  const n=c.filter(x=>x[0]==='w').length;
+  $('#cnt').textContent=n?`${n} to fix`:'Ready to print';
+}
+function renderAll(){renderRows();renderOut()}
+
+$('#rows').addEventListener('input',e=>{
+  const row=e.target.closest('.row');if(!row)return;const r=rows[+row.dataset.i];
+  if(e.target.classList.contains('g'))r.g=e.target.value;
+  else if(e.target.classList.contains('n'))r.n=e.target.value;
+  else if(e.target.classList.contains('sub'))r.s=e.target.value;
+  // refresh bars and chips without losing focus
+  const total=rows.reduce((a,x)=>a+(+x.g||0),0)||1;
+  document.querySelectorAll('.row').forEach((el,i)=>{
+    el.querySelector('.bar i').style.width=Math.round((+rows[i].g||0)/total*100)+'%';
+    const al=[...algOf(rows[i].n+' '+rows[i].s)];
+    const comp=COMPOUND.test(rows[i].n)&&!rows[i].s.trim();
+    el.querySelector('.meta').innerHTML=al.map(a=>`<span class="chip">${a}</span>`).join('')+(comp?'<span class="chip warn">Read its package: add sub-ingredients</span>':'');
+  });
+  renderOut();
+});
+$('#rows').addEventListener('click',e=>{
+  const b=e.target.closest('.x');if(!b)return;
+  rows.splice(+b.closest('.row').dataset.i,1);renderAll();
+});
+$('#rows').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.classList.contains('n')){
+    const i=+e.target.closest('.row').dataset.i;
+    if(i===rows.length-1){e.preventDefault();addRow()}
+  }
+});
+function addRow(){const r={g:'',n:'',s:'',id:Math.random()};rows.push(r);flash=r.id;renderAll();
+  const els=document.querySelectorAll('.row .g');els[els.length-1].focus();setTimeout(()=>{flash=null},600)}
+$('#add').onclick=addRow;
+$('#clear').onclick=()=>{rows=[];addRow()};
+$('#parse').onclick=()=>{
+  const out=[];
+  $('#paste').value.split('\n').forEach(l=>{
+    l=l.trim();if(!l)return;
+    let m=l.match(/^(\d+(?:\.\d+)?)\s*(?:g|grams?)?\s+(.+)$/i)||null;
+    if(m)out.push({g:m[1],n:m[2].replace(/^of\s+/i,''),s:'',id:Math.random()});
+    else{const k=l.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(?:g|grams?)?$/i);if(k)out.push({g:k[2],n:k[1],s:'',id:Math.random()});else out.push({g:'',n:l,s:'',id:Math.random()})}
+  });
+  if(out.length){rows=out;renderAll();$('#msg').textContent=`Filled ${out.length} ingredients.`}
+  else $('#msg').textContent='Nothing to read. Write the grams first, like "280 flour".';
+};
+['name','nw','nwu','biz','disc'].forEach(id=>$('#'+id).addEventListener('input',renderOut));
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{
+  size=b.dataset.size;document.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderOut()});
+$('#print').onclick=()=>{
+  const n=Math.max(1,Math.min(60,+$('#copies').value||1));
+  const [w]=size.split('x').map(Number);
+  const sh=$('#sheet');sh.style.setProperty('--pw',w);
+  const html=`<div class="cell"><div class="label size${size}">${labelHTML(model())}</div></div>`;
+  sh.innerHTML=html.repeat(n);
+  window.print();
+};
+$('#copy').onclick=async()=>{
+  const t=$('#label').innerText.replace(/\n{2,}/g,'\n');
+  try{await navigator.clipboard.writeText(t);$('#msg').textContent='Label text copied.'}
+  catch{$('#msg').textContent='Copy isn\'t available here. Select the label text and copy it.'}
+};
+renderAll();
+</script>
+</body>
+</html>
