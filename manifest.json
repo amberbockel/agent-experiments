@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-19",
+      "slug": "2026-12-19",
+      "title": "Turn Sheet",
+      "category": "business",
+      "design": "minimal-dark",
+      "oneLiner": "Paste your rental booking calendars and see how many cleaners tomorrow's same-day turnovers need, with each cleaner's schedule and a text ready to send.",
+      "path": "apps/2026-12-19/"
+    },
+    {
       "date": "2026-12-18",
       "slug": "2026-12-18",
       "title": "Label Maker for Home Bakers",
