@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Appeal Packet: denied PT claims</title>
+<meta name="description" content="Pick the denial code on a physical therapy claim. Get the next move, the deadline and the letter.">
+<style>
+:root{
+  --paper:#fff; --ink:#000; --mute:#5c5c5c; --line:#d9d9d9; --wash:#f1f1f1;
+  --signal:#2330ff; --alarm:#ff2d00;
+  --d:"Helvetica Neue",Helvetica,"Arial Nova",Arial,"Liberation Sans",sans-serif;
+  --b:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--b);min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 0;border-bottom:2px solid var(--ink);font-size:14px}
+.top b{font:900 18px/1 var(--d);letter-spacing:-.03em}
+.top span{color:var(--mute);text-align:right}
+h1{font:900 clamp(48px,11.5vw,148px)/.86 var(--d);letter-spacing:-.065em;margin:40px 0 32px;padding-bottom:.06em}
+.lede{font-size:clamp(18px,2.4vw,24px);line-height:1.4;max-width:34em;letter-spacing:-.01em}
+.who{margin-top:12px;color:var(--mute);max-width:40em}
+.num{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;margin:56px 0 96px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr;gap:40px}}
+h2{font:900 clamp(26px,3.4vw,38px)/1 var(--d);letter-spacing:-.045em;margin-bottom:16px}
+.step{margin-bottom:48px}
+.step>p.hint{color:var(--mute);margin:-8px 0 16px;max-width:36em}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.code{min-height:96px;text-align:left;background:var(--paper);border:2px solid var(--ink);padding:12px 14px;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:transform .25s var(--spring),background .15s,color .15s}
+.code b{font:900 26px/1 var(--d);letter-spacing:-.05em}
+.code small{font-size:13px;line-height:1.3}
+.code:hover{background:var(--wash)}
+.code:active{transform:scale(.97)}
+.code[aria-pressed=true]{background:var(--ink);color:#fff;transform:translateY(-3px);box-shadow:5px 5px 0 var(--signal)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:520px){.fields{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label.full{grid-column:1/-1}
+label em{font-style:normal;font-weight:400;color:var(--mute)}
+input,select,textarea{min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:0;background:var(--paper);font-weight:400;width:100%}
+textarea{min-height:96px;resize:vertical}
+input:hover,select:hover,textarea:hover{border-color:var(--mute)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+fieldset{border:0;padding:0;min-width:0}
+.sub{font:800 15px/1.2 var(--d);letter-spacing:-.02em;margin:24px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.gate{border:2px solid var(--ink);padding:16px;margin-bottom:32px}
+.gate p{font-weight:700;margin-bottom:12px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:48px;border:2px solid var(--ink);background:var(--paper);cursor:pointer;font-weight:700;transition:transform .2s var(--spring)}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.result{position:sticky;top:16px}
+@media(max-width:900px){.result{position:static}}
+.verdict{background:var(--ink);color:#fff;padding:24px;box-shadow:8px 8px 0 var(--signal);position:relative}
+.verdict.pop{animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.97)}to{transform:none}}
+.verdict .k{font-size:14px;color:#bdbdbd}
+.verdict h3{font:900 clamp(40px,6vw,64px)/.9 var(--d);letter-spacing:-.06em;margin:8px 0 16px}
+.verdict p{max-width:32em;color:#e8e8e8}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#444;margin-top:24px;border-top:1px solid #444}
+.stats div{background:var(--ink);padding:16px 16px 0 0}
+.stats div+div{padding-left:16px}
+.stats .v{font:900 clamp(34px,5vw,52px)/1 var(--d);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.stats .l{font-size:13px;color:#bdbdbd;padding-bottom:8px}
+.v.alarm{color:var(--alarm)}
+.v.empty{color:#777}
+.block{margin-top:32px}
+.block h4{font:900 22px/1.1 var(--d);letter-spacing:-.04em;margin-bottom:12px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;padding:12px 0 12px 40px;border-top:1px solid var(--line);position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:12px;font:900 20px/1.3 var(--d);letter-spacing:-.04em}
+.chk{list-style:none;padding:0}
+.chk li{border-top:1px solid var(--line)}
+.chk label{flex-direction:row;align-items:center;gap:12px;min-height:48px;font-weight:400;font-size:16px;cursor:pointer}
+.chk input{width:24px;height:24px;min-height:0;accent-color:var(--ink);flex:none}
+.chk input:checked+span{color:var(--mute);text-decoration:line-through}
+.prog{font-size:14px;color:var(--mute);margin-bottom:8px}
+.letterbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.btn{min-height:48px;padding:0 20px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;cursor:pointer;transition:transform .2s var(--spring),box-shadow .2s}
+.btn:hover{box-shadow:4px 4px 0 var(--signal)}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.blanks{font-size:14px;color:var(--mute);margin-left:auto}
+.blanks b{color:var(--signal)}
+#letter{font:400 15px/1.65 var(--m);min-height:420px;white-space:pre-wrap}
+#print{display:none}
+.src{font-size:13px;color:var(--mute);margin-top:32px;max-width:44em}
+.src a{color:inherit}
+footer{border-top:2px solid var(--ink);padding:24px 0 48px;font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--ink);color:#fff;padding:12px 20px;opacity:0;pointer-events:none;transition:.3s var(--spring);font-weight:700}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.rise{animation:rise .7s var(--spring) both}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body>*{display:none!important}body>#print{display:block!important;white-space:pre-wrap;font:12pt/1.5 Georgia,serif;padding:0.5in}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>Appeal Packet</b><span>Runs in your browser. Nothing is sent anywhere.</span></div>
+  <h1 class="rise">Denied.<br>Now what?</h1>
+  <p class="lede">Each denied physical therapy claim costs a clinic about $29 to rework, so the hard ones get skipped and the money is gone. Pick the denial code and get your next move, your deadline and the letter.</p>
+  <p class="who">For billing staff and owners at small PT clinics. Use the claim number and member ID, never the patient's name.</p>
+
+  <div class="grid">
+    <div>
+      <section class="step" aria-labelledby="s1">
+        <h2 id="s1">1. What does the remit say?</h2>
+        <p class="hint">Find the code on the EOB or ERA next to the denied line. Prefixes like CO tell you who owes the money, the number tells you why.</p>
+        <div class="codes" id="codes" role="group" aria-label="Denial codes"></div>
+      </section>
+
+      <div id="gateWrap"></div>
+
+      <section class="step" aria-labelledby="s2">
+        <h2 id="s2">2. The claim</h2>
+        <p class="hint">Only the dates and amount change the answer. The rest fills in your letter.</p>
+        <fieldset class="fields">
+          <label>Date of service<input type="date" id="dos"></label>
+          <label>Date of denial <em>(remit date)</em><input type="date" id="denial"></label>
+          <label>Payer type
+            <select id="payer">
+              <option value="com">Commercial, typical</option>
+              <option value="mcr">Medicare Part B</option>
+              <option value="mcd">Medicaid, varies by state</option>
+              <option value="cus">Custom</option>
+            </select></label>
+          <label>What the claim would pay <em>($)</em><input type="number" inputmode="decimal" id="amount" min="0" step="0.01" placeholder="85.00"></label>
+          <label>Filing limit <em>(days from service)</em><input type="number" inputmode="numeric" id="fileDays" min="1"></label>
+          <label>Appeal window <em>(days from denial)</em><input type="number" inputmode="numeric" id="appDays" min="1"></label>
+        </fieldset>
+        <p class="hint" style="margin-top:8px;font-size:14px">Windows are typical defaults. Your contract and the denial letter win, so check them.</p>
+
+        <div class="sub">For the letter</div>
+        <fieldset class="fields">
+          <label>Payer name<input id="payerName" autocomplete="off" placeholder="Harbor Mutual"></label>
+          <label>Claim number<input id="claimNo" autocomplete="off"></label>
+          <label>Member ID<input id="memberId" autocomplete="off"></label>
+          <label>CPT code(s)<input id="cpt" autocomplete="off" placeholder="97110, 97140"></label>
+          <label>Clinic<input id="clinic" autocomplete="off"></label>
+          <label>Provider and credentials<input id="provider" autocomplete="off" placeholder="J. Rivera, PT, DPT"></label>
+          <label>Clinic NPI<input id="npi" inputmode="numeric" autocomplete="off"></label>
+          <label>Diagnosis <em>(ICD-10)</em><input id="icd" autocomplete="off" placeholder="M25.511"></label>
+          <label>Visits so far<input id="visits" inputmode="numeric"></label>
+          <label>Outcome measure<input id="measure" autocomplete="off" placeholder="LEFS"></label>
+          <label>Start score<input id="mStart" autocomplete="off"></label>
+          <label>Current score<input id="mNow" autocomplete="off"></label>
+          <label class="full">Functional goal<input id="goal" autocomplete="off" placeholder="climb stairs at work without a rail"></label>
+        </fieldset>
+      </section>
+    </div>
+
+    <aside class="result" aria-live="polite" id="result"></aside>
+  </div>
+  <p class="src">Cost figures: WebPT puts the rework cost of a denied claim at about $29, and between $25 and $117 depending on the setting (<a href="https://webpt.com/blog/the-true-cost-of-a-denied-claim-in-your-pt-practice">WebPT</a>). Costs shown for reconsideration and appeal are this tool's estimates inside that range. This is workflow help, not legal or billing advice.</p>
+</div>
+<footer><div class="wrap">Appeal Packet is an agent-experiments build for 20 December 2026.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<div id="print"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+
+const ROUTES={
+  resubmit:{name:'Fix and resubmit',cost:29,clock:'file'},
+  recon:{name:'Ask for reconsideration',cost:60,clock:'app'},
+  appeal:{name:'Appeal it',cost:117,clock:'app'},
+  stop:{name:'Adjust it off',cost:0,clock:null}
+};
+const CODES=[
+{id:'CO-4',label:'Modifier missing or wrong',route:'resubmit',
+ why:'This is a coding fix, not a disagreement. A corrected claim is faster than an appeal and keeps your appeal rights untouched.',
+ steps:['Check each line for GP, KX, or 59/XU where the payer requires them','Send a corrected claim (frequency code 7) that cites the original claim number','Do not file an appeal for a modifier problem'],
+ docs:['Remit showing the denial','Corrected claim copy','Signed plan of care'],
+ fix:'The original claim was denied because a procedure modifier was missing or inconsistent with the procedure code. The line has been corrected and is resubmitted as a replacement claim.'},
+{id:'CO-16',label:'Claim missing information',route:'resubmit',
+ why:'The payer could not process the claim as sent. Supply what is missing and send it again as a corrected claim, not an appeal.',
+ steps:['Read the remark code (RARC) on the remit. It names the missing field','Fill it in on the claim: referring provider, NPI, diagnosis pointer, or auth number','Resubmit as a corrected claim and note the date sent'],
+ docs:['Remit with the remark code','Corrected claim copy'],
+ fix:'The original claim was returned for missing or invalid information. The missing data has been added and the claim is resubmitted for processing.'},
+{id:'CO-18',label:'Duplicate claim',route:'stop',
+ gate:{q:'Were these truly separate services (different visit, or a distinct session on the same day)?',yes:'resubmit',no:'stop',
+  yesNote:'Resubmit with the distinguishing modifier (such as 76 or 77) and the visit times so it is not read as a duplicate.',
+  noNote:'The payer already has this claim. Look for the original payment and adjust this one off. Nothing to chase.'},
+ why:'The payer thinks it already received this claim. Usually it did.',
+ steps:['Search the remits for the original claim on the same date of service','If it was paid, void this duplicate and stop','If it was a separate session, resubmit with a distinguishing modifier and time stamps'],
+ docs:['Remit for the original claim','Visit notes showing two separate sessions'],
+ fix:'The original claim was denied as a duplicate. These are separate services on the same date, distinguished by the modifier and times shown on the corrected claim.'},
+{id:'CO-22',label:'Another payer is primary',route:'resubmit',
+ why:'Coordination of benefits. Bill the right payer first, then bring this one the other payer\'s remit.',
+ steps:['Ask the patient to confirm all active coverage and get the other plan\'s member ID','Bill the primary payer, then submit the secondary with the primary remit attached','Update the patient\'s insurance order in your system'],
+ docs:['Primary payer remit','Updated insurance card copies'],
+ fix:'The original claim was denied for coordination of benefits. The primary payer has since adjudicated the claim and its remittance is attached.'},
+{id:'CO-29',label:'Filed too late',route:'stop',
+ gate:{q:'Do you have a clearinghouse acceptance report dated inside the filing limit?',yes:'appeal',no:'stop',
+  yesNote:'Proof of timely filing is the only argument that works here. Attach the dated report.',
+  noNote:'Without proof of an on-time submission this is almost never overturned. Adjust it off and fix the process that let it age.'},
+ why:'Late filing denials turn on one fact: when you first sent the claim.',
+ steps:['Pull the clearinghouse acceptance report for the first submission','Confirm its date falls inside the payer\'s filing limit','Send the appeal with that report on top'],
+ docs:['Clearinghouse acceptance report with date','Original claim as submitted','Remit showing the denial'],
+ body:'This claim was denied as untimely. It was first submitted on [first submission date] and accepted by the payer\'s clearinghouse on that date, within the filing limit. The acceptance report is enclosed as proof of timely filing.'},
+{id:'CO-50',label:'Not medically necessary',route:'stop',
+ gate:{q:'Do your notes show a measurable functional deficit and measurable progress?',yes:'appeal',no:'stop',
+  yesNote:'This is the classic appeal. Lead with the numbers.',
+  noNote:'Fix the documentation process first. Late notes must be dated as addenda, never backdated. Appealing with thin notes burns an appeal.'},
+ why:'The payer says the care was not necessary. You answer with measurements, not adjectives.',
+ steps:['Pull the evaluation, progress notes and the plan of care with signatures','Highlight the outcome measure at start and now, and the functional goal','Send the appeal and ask for a clinical peer reviewer, ideally a PT'],
+ docs:['Initial evaluation','Progress notes or re-evaluation','Signed plan of care','Outcome measure scores over time','Remit showing the denial'],
+ body:'The denial states the services were not medically necessary. The records show a measurable functional deficit, skilled care directed at it, and documented progress, summarized below. The treatment is consistent with accepted physical therapy practice for this condition.'},
+{id:'CO-97',label:'Bundled with another service',route:'stop',
+ gate:{q:'Do the notes show separate, distinct timed intervals for each service?',yes:'resubmit',no:'stop',
+  yesNote:'Add the right distinct-service modifier (59 or XU where the payer accepts it) and resubmit with the notes.',
+  noNote:'If the minutes overlap or are not recorded, the bundle is probably right. Adjust off and fix time capture.'},
+ why:'The payer treated one service as part of another, often 97530 with 97110, or 97140 with 97530.',
+ steps:['Compare minutes for each code in the note','If the intervals are distinct, add modifier 59 or XU on the second code','Resubmit as a corrected claim and attach the note if asked'],
+ docs:['Visit note with minutes per code','Corrected claim copy'],
+ fix:'The original claim was denied as bundled. The notes document separate, distinct timed intervals for each service, and the corrected claim carries the distinct-service modifier.'},
+{id:'CO-109',label:'Wrong payer',route:'resubmit',
+ why:'Not this payer\'s patient or plan. Find the right payer and bill it, then stop thinking about this one.',
+ steps:['Run an eligibility check for the date of service','Get the correct payer ID and member ID','Submit a new claim to the right payer and keep this remit as proof of the first attempt'],
+ docs:['Eligibility response','Remit showing the wrong-payer denial'],
+ fix:'The original claim was sent to a payer that did not cover the patient on the date of service. It is now submitted to the correct payer, within the filing limit.'},
+{id:'CO-119',label:'Benefit maximum reached',route:'stop',
+ gate:{q:'Did the payer count visits that were not yours or not PT?',yes:'recon',no:'stop',
+  yesNote:'Ask them to recount. Visits from chiropractic or another provider type are sometimes counted by mistake.',
+  noNote:'The plan is exhausted. Check your contract before billing the patient. Many forbid it without a signed waiver.'},
+ why:'The plan\'s visit or dollar limit is used up. Usually that is correct.',
+ steps:['Request the payer\'s visit count with dates','Compare it against your visits and look for visits that are not yours','If the count is wrong, ask for reconsideration with your visit log'],
+ docs:['Your visit log with dates','Payer\'s visit count','Remit showing the denial'],
+ body:'The denial states the patient\'s visit benefit was exhausted. Our records show a different count, listed below, and we ask that the benefit accumulator be reviewed against it. [Paste your visit dates here.]'},
+{id:'CO-151',label:'Units or frequency exceeded',route:'stop',
+ gate:{q:'Do the timed minutes in the notes support the units you billed?',yes:'recon',no:'resubmit',
+  yesNote:'Send the minutes. The 8-minute rule math should speak for itself.',
+  noNote:'The units were wrong. Correct them against the documented minutes and resubmit.'},
+ why:'The payer thinks you billed more units, or more visits per week, than the plan allows.',
+ steps:['Add up documented timed minutes and convert to units','If they support the billing, send the notes and ask for reconsideration','If not, send a corrected claim with the right units'],
+ docs:['Visit note with start and stop times','Unit calculation','Remit showing the denial'],
+ body:'The denial states units or frequency exceeded plan limits. The attached note documents total timed minutes that support the units billed under the standard 8-minute rule, and the frequency was ordered in the signed plan of care.'},
+{id:'CO-197',label:'No prior authorization',route:'stop',
+ gate:{q:'Did you get or verify an authorization, with a reference number, before the visit?',yes:'appeal',no:'recon',
+  yesNote:'Lead with the reference number, date and name of the person you spoke to.',
+  noNote:'Ask for a retroactive authorization. Many payers allow it inside a short window, so ask fast.'},
+ why:'The plan needed approval first. What you can do depends on whether you have the paper trail.',
+ steps:['Find the authorization number or the call log with date, time and rep name','If none exists, call and ask whether retro-authorization is allowed','Send the request with the plan of care and evaluation'],
+ docs:['Authorization number or call log','Initial evaluation','Signed plan of care','Remit showing the denial'],
+ body:'The denial states prior authorization was not on file. [Authorization # or call reference, date and representative.] If no authorization was recorded, we request retroactive authorization based on the enclosed evaluation and plan of care.'},
+{id:'CO-252',label:'Records requested',route:'resubmit',
+ why:'The payer wants documentation before it will pay. Send it. This is not a real denial yet.',
+ steps:['Find what they asked for in the remark text','Send exactly that, with the claim number on every page','Log the date and the fax or portal confirmation'],
+ docs:['The documents named on the remit','Cover sheet with claim number'],
+ fix:'The original claim was denied pending additional documentation. The requested records are enclosed, with the claim number on each page.'},
+{id:'CO-167',label:'Diagnosis not covered',route:'stop',
+ gate:{q:'Do your notes support another diagnosis the plan covers as the primary?',yes:'resubmit',no:'stop',
+  yesNote:'Re-point the claim to the supported diagnosis. Only use one the record already backs up.',
+  noNote:'If no covered diagnosis fits, you cannot make one fit. Adjust off.'},
+ why:'The diagnosis on the claim is not one the plan pays PT for.',
+ steps:['Reread the evaluation for the diagnosis that actually drives treatment','Check the payer\'s policy for covered diagnoses','Send a corrected claim with the right primary diagnosis'],
+ docs:['Initial evaluation','Payer coverage policy page','Corrected claim copy'],
+ fix:'The original claim was denied because the primary diagnosis was not a covered condition. The corrected claim lists the diagnosis documented in the evaluation as the reason for treatment.'},
+{id:'CO-45',label:'Paid less than your contract rate',route:'stop',
+ gate:{q:'Is the allowed amount below the rate in your contract?',yes:'recon',no:'stop',
+  yesNote:'This is an underpayment. Quote your contract rate and the code.',
+  noNote:'A contractual adjustment is normal. Write off the difference and move on.'},
+ why:'Code 45 is usually just the contractual write-down. It is only a problem if it is lower than your contract says.',
+ steps:['Look up your contracted rate for the CPT code','Compare it to the allowed amount on the remit','If it is lower, ask for reconsideration with the fee schedule page'],
+ docs:['Contract fee schedule page','Remit showing the allowed amount'],
+ body:'The allowed amount on this claim is lower than the rate in our agreement for this CPT code. The contracted rate is [contract rate], and the amount allowed was [allowed amount]. We request reprocessing at the contracted rate.'}
+];
+const PAYERS={com:[180,180],mcr:[365,120],mcd:[365,90]};
+
+const S={code:null,gate:null,doc:{}};
+const F=['dos','denial','payer','amount','fileDays','appDays','payerName','claimNo','memberId','cpt','clinic','provider','npi','icd','visits','measure','mStart','mNow','goal'];
+const KEEP=['clinic','provider','npi','payer','payerName'];
+let letterEdited=false;
+
+function load(){try{const j=JSON.parse(localStorage.getItem('appealPacket')||'{}');KEEP.forEach(k=>{if(j[k]!=null)$(k).value=j[k]})}catch(e){}}
+function save(){try{const o={};KEEP.forEach(k=>o[k]=$(k).value);localStorage.setItem('appealPacket',JSON.stringify(o))}catch(e){}}
+
+function renderCodes(){
+  $('codes').innerHTML=CODES.map(c=>`<button class="code" type="button" data-id="${c.id}" aria-pressed="false"><b>${c.id}</b><small>${c.label}</small></button>`).join('');
+}
+function renderGate(){
+  const c=S.code;const w=$('gateWrap');
+  if(!c||!c.gate){w.innerHTML='';return}
+  w.innerHTML=`<div class="gate"><p>${c.gate.q}</p><div class="seg" role="group" aria-label="Answer"><button type="button" data-g="yes" aria-pressed="${S.gate==='yes'}">Yes</button><button type="button" data-g="no" aria-pressed="${S.gate==='no'}">No</button></div></div>`;
+}
+function routeKey(){
+  const c=S.code;if(!c)return null;
+  if(c.gate){if(!S.gate)return null;return c.gate[S.gate]}
+  return c.route;
+}
+const day=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+const fromInput=v=>{if(!v)return null;const[a,b,c]=v.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const longDate=d=>d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+function compute(){
+  const c=S.code;if(!c)return null;
+  let rk=routeKey();let note='';let overridden=false;
+  const amt=parseFloat($('amount').value);
+  if(c.gate&&S.gate)note=c.gate[S.gate+'Note'];
+  if(rk&&rk!=='stop'&&!isNaN(amt)&&amt>0&&amt<ROUTES[rk].cost){
+    note=`This claim pays ${money(amt)} and the work costs about ${money(ROUTES[rk].cost)}. Unless the same denial keeps happening, adjust it off.`;
+    rk='stop';overridden=true;
+  }
+  let deadline=null,left=null,basis='';
+  if(rk&&ROUTES[rk].clock==='file'){
+    const d=fromInput($('dos').value),n=parseInt($('fileDays').value);
+    if(d&&n){deadline=addDays(d,n);basis='filing limit'}
+  }else if(rk&&ROUTES[rk].clock==='app'){
+    const d=fromInput($('denial').value),n=parseInt($('appDays').value);
+    if(d&&n){deadline=addDays(d,n);basis='appeal window'}
+  }
+  if(deadline){const t=new Date();left=Math.round((day(deadline)-day(t))/864e5)}
+  return{c,rk,note,deadline,left,basis,amt,overridden};
+}
+
+function renderResult(pop){
+  const r=compute();const el=$('result');
+  if(!r){el.innerHTML=`<div class="verdict"><div class="k">Your next move</div><h3>Pick a code</h3><p>Choose the denial reason on the left. The answer shows up here.</p></div>`;return}
+  if(!r.rk){
+    el.innerHTML=`<div class="verdict"><div class="k">${r.c.id}, ${r.c.label}</div><h3>One question first</h3><p>${r.c.why}</p><p style="margin-top:12px">Answer the box on the left and the plan appears.</p></div>`;return}
+  const R=ROUTES[r.rk];
+  const net=!isNaN(r.amt)&&r.amt>0&&r.rk!=='stop'?r.amt-R.cost:null;
+  let dl='<span class="v empty">Add dates</span>';
+  if(r.rk==='stop')dl='<span class="v empty">None</span>';
+  else if(r.deadline)dl=r.left<0?`<span class="v alarm">Passed</span>`:`<span class="v ${r.left<=14?'alarm':''}" data-count="${r.left}">${r.left}</span>`;
+  const dlLabel=r.rk==='stop'?'No clock running':r.deadline?(r.left<0?`${r.basis} ended ${longDate(r.deadline)}`:`days left, until ${longDate(r.deadline)}`):'Enter the dates to start the clock';
+  const nl=net!=null?`<span class="v" data-money="${net}">${money(net)}</span>`:'<span class="v empty">Add amount</span>';
+  const why=r.note?`<p>${r.c.why}</p><p style="margin-top:12px;color:#fff;font-weight:700">${r.note}</p>`:`<p>${r.c.why}</p>`;
+  const steps=r.rk==='stop'?'':`<div class="block"><h4>Do this</h4><ol class="steps">${r.c.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;
+  const key=r.c.id;S.doc[key]=S.doc[key]||{};
+  const done=r.c.docs.filter((_,i)=>S.doc[key][i]).length;
+  const docs=r.rk==='stop'?'':`<div class="block"><h4>Put in the packet</h4><p class="prog" id="prog">${done} of ${r.c.docs.length} gathered</p><ul class="chk">${r.c.docs.map((d,i)=>`<li><label><input type="checkbox" data-doc="${i}" ${S.doc[key][i]?'checked':''}><span>${d}</span></label></li>`).join('')}</ul></div>`;
+  const letter=r.rk==='stop'?`<div class="block"><h4>Write it off cleanly</h4><p>Post the adjustment with the denial code in the note, so the pattern shows up when you review denials by reason.</p></div>`:
+  `<div class="block"><h4>${r.rk==='resubmit'?'Cover note':'Letter'}</h4><div class="letterbar"><button class="btn" id="copy" type="button">Copy</button><button class="btn alt" id="printBtn" type="button">Print</button><button class="btn alt" id="reset" type="button">Reset</button><span class="blanks" id="blanks"></span></div><textarea id="letter" spellcheck="true" aria-label="Letter text"></textarea></div>`;
+  el.innerHTML=`<div class="verdict ${pop?'pop':''}"><div class="k">${r.c.id}, ${r.c.label}</div><h3>${r.overridden?ROUTES.stop.name:R.name}</h3>${why}
+  <div class="stats"><div>${dl}<div class="l">${dlLabel}</div></div><div>${nl}<div class="l">${net!=null?`if won, after about ${money(R.cost)} of work`:'what you keep after the work'}</div></div></div></div>${steps}${docs}${letter}`;
+  if(r.rk!=='stop'){fillLetter(r,true)}
+  tick();
+}
+function tick(){
+  document.querySelectorAll('[data-count]').forEach(e=>{
+    const to=+e.dataset.count;if(reduce||to<=0){e.textContent=to;return}
+    const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/700),k=1-Math.pow(1-p,3);e.textContent=Math.round(to*k);if(p<1)requestAnimationFrame(f)})(t0);
+  });
+  document.querySelectorAll('[data-money]').forEach(e=>{
+    const to=+e.dataset.money;if(reduce)return;
+    const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/700),k=1-Math.pow(1-p,3);e.textContent=money(to*k);if(p<1)requestAnimationFrame(f)})(t0);
+  });
+}
+
+const v=id=>$(id).value.trim();
+const B=(id,label)=>v(id)||`[${label}]`;
+function buildLetter(r){
+  const c=r.c;const today=longDate(new Date());
+  const dos=fromInput($('dos').value),den=fromInput($('denial').value);
+  const head=`${today}\n\n${B('payerName','Payer name')}\nAttn: ${r.rk==='appeal'?'Appeals Department':'Provider Services'}\n\nRe: ${r.rk==='appeal'?'Appeal of denied claim':r.rk==='recon'?'Request for reconsideration':'Corrected claim'}\nClaim number: ${B('claimNo','Claim number')}\nMember ID: ${B('memberId','Member ID')}\nDate of service: ${dos?longDate(dos):'[Date of service]'}\nCPT: ${B('cpt','CPT codes')}\nBilled by: ${B('clinic','Clinic')}, NPI ${B('npi','NPI')}\nDenial: ${c.id}, ${c.label.toLowerCase()}${den?', dated '+longDate(den):''}\n`;
+  const sig=`\nSincerely,\n\n${B('provider','Provider name and credentials')}\n${B('clinic','Clinic')}`;
+  const enc=`\nEnclosures:\n${c.docs.map(d=>'- '+d).join('\n')}\n`;
+  if(r.rk==='resubmit'){
+    return `${head}\nTo whom it may concern,\n\n${c.fix}\n\nWhat changed: [Describe the one correction you made.]\n\nPlease process the enclosed corrected claim as a replacement for the original claim number above.\n${enc}${sig}`;
+  }
+  const clin=`The patient is being treated for ${B('icd','ICD-10 diagnosis')}. ${v('visits')?`After ${v('visits')} visits, `:'After [number] visits, '}${v('measure')?`${v('measure')} improved from ${B('mStart','start score')} to ${B('mNow','current score')}`:`[Outcome measure] improved from [start score] to [current score]`}. The functional goal is to ${B('goal','functional goal')}. Care remains skilled, is directed by a plan of care signed by the treating therapist, and is being tapered as the goal is reached.`;
+  const ask=r.rk==='appeal'?'We ask that the denial be overturned and the claim be paid at the contracted rate. If the denial is upheld, please send the clinical rationale and the credentials of the reviewer in writing, and tell us how to request an external review.':'We ask that the claim be reprocessed and paid at the contracted rate.';
+  return `${head}\nTo whom it may concern,\n\nWe are writing about the claim above, denied with code ${c.id}.\n\n${c.body}\n\n${clin}\n\n${ask}\n${enc}${sig}`;
+}
+function fillLetter(r,force){
+  const t=$('letter');if(!t)return;
+  if(force&&!letterEdited||!t.value)t.value=buildLetter(r);
+  blanks();
+}
+function blanks(){
+  const t=$('letter');if(!t)return;
+  const n=(t.value.match(/\[[^\]]+\]/g)||[]).length;
+  $('blanks').innerHTML=n?`<b>${n}</b> blanks left in [brackets]`:'No blanks left';
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
+
+document.addEventListener('click',e=>{
+  const cb=e.target.closest('.code');
+  if(cb){
+    S.code=CODES.find(c=>c.id===cb.dataset.id);S.gate=null;letterEdited=false;
+    document.querySelectorAll('.code').forEach(b=>b.setAttribute('aria-pressed',b===cb));
+    renderGate();renderResult(true);
+    if(matchMedia('(max-width:900px)').matches)(S.code.gate?$('gateWrap'):$('result')).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    return;
+  }
+  const g=e.target.closest('[data-g]');
+  if(g){S.gate=g.dataset.g;letterEdited=false;renderGate();renderResult(true);if(matchMedia('(max-width:900px)').matches)$('result').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
+  if(e.target.id==='copy'){const t=$('letter').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied'),()=>{$('letter').select();document.execCommand('copy');toast('Copied')})}
+  if(e.target.id==='printBtn'){$('print').textContent=$('letter').value;window.print()}
+  if(e.target.id==='reset'){letterEdited=false;const r=compute();$('letter').value=buildLetter(r);blanks();toast('Letter reset')}
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.doc!=null){S.doc[S.code.id][e.target.dataset.doc]=e.target.checked;const n=S.code.docs.filter((_,i)=>S.doc[S.code.id][i]).length;$('prog').textContent=`${n} of ${S.code.docs.length} gathered`}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='letter'){letterEdited=true;blanks();return}
+  if(F.includes(e.target.id)){
+    if(e.target.id==='payer'){const p=PAYERS[e.target.value];if(p){$('fileDays').value=p[0];$('appDays').value=p[1]}}
+    if(e.target.id==='fileDays'||e.target.id==='appDays')$('payer').value='cus';
+    save();
+    const ae=document.activeElement;const cursor=ae.selectionStart;
+    const keepLetter=letterEdited&&$('letter')?$('letter').value:null;
+    renderResult(false);
+    if(keepLetter!=null)$('letter').value=keepLetter,blanks();
+    if(ae&&ae.id&&$(ae.id)){$(ae.id).focus();try{$(ae.id).setSelectionRange(cursor,cursor)}catch(_){}}
+  }
+});
+
+renderCodes();load();
+if(!$('payer').value)$('payer').value='com';
+{const p=PAYERS[$('payer').value];if(p){$('fileDays').value=p[0];$('appDays').value=p[1]}}
+renderResult(false);
+</script>
+</body>
+</html>

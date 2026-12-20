@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-20",
+      "slug": "2026-12-20",
+      "title": "Appeal Packet",
+      "category": "business",
+      "design": "high-contrast-type",
+      "oneLiner": "Pick the denial code on a physical therapy claim and get the next move (fix, reconsider, appeal or drop), the deadline, a cost check and the letter.",
+      "path": "apps/2026-12-20/"
+    },
+    {
       "date": "2026-12-19",
       "slug": "2026-12-19",
       "title": "Turn Sheet",
