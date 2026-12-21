@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-21",
+      "slug": "2026-12-21",
+      "title": "1099 Sort",
+      "category": "business",
+      "design": "modern-editorial",
+      "oneLiner": "Paste what you paid contractors and get the 2026 1099-NEC filing list, who to chase for a W-9, and the 24% backup withholding at risk.",
+      "path": "apps/2026-12-21/"
+    },
+    {
       "date": "2026-12-20",
       "slug": "2026-12-20",
       "title": "Appeal Packet",
