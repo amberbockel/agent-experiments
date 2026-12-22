@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Line Up</title>
+<meta name="description" content="A pass-and-play number line game for fractions, decimals, percents and negatives.">
+<style>
+:root{
+  --bg:#F3F5F8; --panel:#FFFFFF; --ink:#101A26; --ink2:#4A5A6C; --ink3:#7A8898; --rule:#DDE3EA; --rule2:#C5CED9;
+  --truth:#101A26; --good:#0E8F6E; --warn:#B45309;
+  --p0:#2563EB; --p1:#E8590C; --p2:#0F9D8A; --p3:#B83280;
+  --r:14px; --sp:8px;
+  --ease:cubic-bezier(.34,1.4,.5,1);
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0E141B;--panel:#17202B;--ink:#EEF2F7;--ink2:#A9B6C4;--ink3:#7F8D9C;--rule:#26323F;--rule2:#3A4858;--truth:#F4F7FA;--good:#3DD6A8;--warn:#F5A84B;
+  --p0:#6B9BFF;--p1:#FF8A4C;--p2:#34D1BC;--p3:#F078BE}
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+  min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:600px;margin:0 auto}
+h1{font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:750}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
+p{max-width:52ch}
+.lede{color:var(--ink2);font-size:18px;line-height:1.5;margin-top:12px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:24px;box-shadow:0 1px 2px rgba(16,26,38,.04),0 12px 32px -16px rgba(16,26,38,.12)}
+.stack>*+*{margin-top:24px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--p0);outline-offset:2px;border-radius:6px}
+.btn{min-height:52px;padding:0 24px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:650;font-size:17px;width:100%;transition:transform .15s var(--ease),opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--rule2)}
+.small{font-size:14px;color:var(--ink2)}
+.label{font-size:14px;font-weight:600;color:var(--ink2);display:block;margin-bottom:8px}
+
+/* setup */
+.players li{list-style:none;display:flex;gap:8px;align-items:center}
+.players li+li{margin-top:8px}
+.players{padding:0}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;background:var(--c)}
+.players input{flex:1;min-width:0;min-height:48px;border:1.5px solid var(--rule2);border-radius:10px;padding:0 14px;font:inherit;background:var(--bg);color:var(--ink)}
+.players input:focus{outline:3px solid var(--p0);outline-offset:1px;border-color:transparent}
+.icon{width:44px;height:44px;border-radius:10px;color:var(--ink3);font-size:22px;flex:none}
+.icon:hover{background:var(--bg);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:block;border:1.5px solid var(--rule2);border-radius:12px;padding:12px 14px;min-height:64px;cursor:pointer;transition:border-color .2s,background .2s}
+.seg b{display:block;font-size:16px}
+.seg small{color:var(--ink2);font-size:13px;line-height:1.3;display:block}
+.seg input:checked+span{border-color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--p0);outline-offset:2px}
+
+/* round */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.pips{display:flex;gap:6px}
+.pips i{width:20px;height:6px;border-radius:3px;background:var(--rule2)}
+.pips i.on{background:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--rule);font-weight:600;font-size:15px}
+.chip .dot{width:12px;height:12px}
+.card{text-align:center;padding:32px 16px}
+.ask{font-size:15px;color:var(--ink2)}
+.val{font-size:72px;line-height:1.1;font-weight:750;letter-spacing:-.03em;margin:8px 0 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.62em;line-height:1.05;margin:0 .05em}
+.frac span:first-child{border-bottom:.07em solid currentColor;padding:0 .18em .06em}
+.frac span:last-child{padding-top:.06em}
+.val .whole{margin-right:.08em}
+.pop{animation:pop .5s var(--ease)}
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+
+/* line */
+.line{position:relative;height:120px;margin:16px 10px 0;touch-action:none;cursor:pointer;user-select:none}
+.line:focus-visible{outline-offset:8px}
+.axis{position:absolute;left:0;right:0;top:60px;height:4px;border-radius:2px;background:var(--rule2)}
+.tick{position:absolute;top:52px;width:2px;height:20px;margin-left:-1px;background:var(--rule2);border-radius:1px}
+.tick.maj{top:46px;height:32px;background:var(--ink3)}
+.tl{position:absolute;top:86px;transform:translateX(-50%);font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.tl:first-of-type{transform:translateX(-50%)}
+.thumb{position:absolute;top:32px;width:44px;height:56px;margin-left:-22px;display:flex;flex-direction:column;align-items:center;pointer-events:none;
+  transition:transform .15s var(--ease),opacity .2s;opacity:0}
+.thumb.on{opacity:1}
+.thumb b{width:30px;height:30px;border-radius:50%;background:var(--c);border:4px solid var(--panel);box-shadow:0 0 0 2px var(--c),0 8px 16px -4px var(--c);margin-top:12px}
+.thumb.drag{transform:scale(1.15)}
+.hint{position:absolute;left:0;right:0;top:20px;text-align:center;color:var(--ink3);font-size:15px;pointer-events:none;transition:opacity .2s}
+
+/* reveal markers */
+.mk{position:absolute;top:0;width:0;transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.mk .pin{position:absolute;left:-13px;top:50px;width:26px;height:26px;border-radius:50%;background:var(--c);border:3px solid var(--panel);box-shadow:0 0 0 2px var(--c)}
+.mk .nm{position:absolute;left:0;transform:translateX(-50%);top:4px;font-size:12px;font-weight:700;color:var(--c);background:var(--panel);padding:0 4px;border-radius:4px;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis}
+.mk.truth .pin{border-radius:4px;transform:rotate(45deg) scale(.85);background:var(--truth);box-shadow:0 0 0 2px var(--truth);border-color:var(--panel);top:49px;width:28px;height:28px;left:-14px}
+.mk.truth .nm{color:var(--truth);top:-14px;font-size:13px}
+.err{position:absolute;top:60px;height:4px;border-radius:2px;background:var(--c);opacity:.55;transform-origin:left;animation:grow .9s .5s both cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.rows{padding:0;margin-top:24px}
+.rows li{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.rows li:first-child{border-top:0}
+.rows .who{font-weight:650}
+.rows .sub{font-size:14px;color:var(--ink2)}
+.pts{font-size:28px;font-weight:750;letter-spacing:-.02em;text-align:right;min-width:3ch}
+.pts small{font-size:13px;font-weight:600;color:var(--ink3);display:block;letter-spacing:0}
+.bull{color:var(--good);font-weight:700}
+.truthline{display:flex;gap:12px;align-items:baseline;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:15px;color:var(--ink2)}
+.truthline strong{color:var(--ink);font-size:18px}
+
+/* handoff */
+.handoff{text-align:center;padding:48px 24px}
+.handoff .big{width:72px;height:72px;border-radius:50%;background:var(--c);margin:0 auto 24px;box-shadow:0 16px 32px -8px var(--c)}
+
+/* final */
+.win{text-align:center}
+.win .crown{font-size:14px;color:var(--good);font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--rule);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--c);transform-origin:left;animation:grow 1s .3s both cubic-bezier(.2,.8,.2,1)}
+.final li{display:block}
+.final .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;background:var(--c);animation:fall var(--d) var(--w) ease-in forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:420px){.val{font-size:60px}h1{font-size:34px}.panel{padding:20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), app=$('#app');
+const COLORS=['--p0','--p1','--p2','--p3'];
+const ROUNDS=6;
+const MODES={
+  fractions:{t:'Fractions',d:'Between 0 and 1'},
+  decimals:{t:'Decimals and percents',d:'Between 0 and 1'},
+  negatives:{t:'Negatives',d:'From −10 to 10'},
+  mixed:{t:'Mixed numbers',d:'Between 0 and 4'}
+};
+let S={screen:'setup',names:['Player 1','Player 2'],mode:'fractions'};
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const minus=s=>String(s).replace('-','−');
+const frac=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+
+function makeQ(mode){
+  const types={fractions:['f'],decimals:['d','p'],negatives:['n','nd'],mixed:['m','i']}[mode];
+  const t=pick(types);
+  if(t==='f'){let d,n;do{d=pick([3,4,5,6,8,10,12]);n=1+rnd(d-1)}while(gcd(n,d)!==1||n*2===d);
+    return{v:n/d,min:0,max:1,html:frac(n,d),ends:['0','1'],step:.1,eq:`${n}/${d} = ${(n/d).toFixed(3).replace(/0+$/,'')}`,fmt:x=>x.toFixed(2)}}
+  if(t==='d'){const v=pick([rnd(95)+3,(rnd(95)+3)*10+pick([5,0])].map(x=>x))/ (Math.random()<.6?100:1000);const val=Math.min(.985,Math.max(.015,v));
+    const s=String(+val.toFixed(3));return{v:+val.toFixed(3),min:0,max:1,html:s,ends:['0','1'],step:.1,eq:`${s} = ${(val*100).toFixed(1).replace(/\.0$/,'')}%`}}
+  if(t==='p'){const p=pick([3,7,12,18,25,33,40,48,55,62,67,75,81,88,93,96]);return{v:p/100,min:0,max:1,html:p+'%',ends:['0%','100%'],step:.1,eq:`${p}% = ${p/100}`}}
+  if(t==='n'){const x=(rnd(19)-9)||-4;return{v:x,min:-10,max:10,html:minus(x),ends:['−10','10'],step:1,mid:'0',eq:`${minus(x)} is ${Math.abs(x)} ${x<0?'left':'right'} of zero`}}
+  if(t==='nd'){const x=(rnd(160)-80)/10;if(Number.isInteger(x))return makeQ(mode);return{v:x,min:-10,max:10,html:minus(x),ends:['−10','10'],step:1,mid:'0',eq:`${minus(x)} sits between ${minus(Math.floor(x))} and ${minus(Math.ceil(x))}`}}
+  if(t==='m'){let d,n;do{d=pick([2,3,4,5,6,8]);n=d+1+rnd(d*3-1)}while(n%d===0||gcd(n,d)!==1);
+    const w=Math.floor(n/d),r=n%d;return{v:n/d,min:0,max:4,html:`<span class="whole">${w}</span>${frac(r,d)}`,ends:['0','4'],step:1,eq:`${w} ${r}/${d} = ${n}/${d} = ${(n/d).toFixed(2).replace(/0+$/,'')}`}}
+  if(t==='i'){const v=(rnd(35)+3)/10;return{v,min:0,max:4,html:String(v),ends:['0','4'],step:1,eq:`${v} = ${Math.floor(v)} and ${Math.round((v%1)*10)}/10`}}
+}
+function score(q,g){const e=Math.abs(g-q.v)/(q.max-q.min);return{e,pts:Math.round(100*Math.max(0,1-e/.2)),bull:e<.012}}
+const fmtOff=e=>{const p=e*100;return p<.1?'right on it':`off by ${p<10?p.toFixed(1):Math.round(p)}% of the line`};
+const colorOf=i=>`var(${COLORS[i]})`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function lineHTML(q,id){
+  let h=id?`<div class="line" id="${id}" tabindex="0" role="slider" aria-label="Place the number on the line" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="axis"></div>`:'<div class="axis"></div>';
+  const span=q.max-q.min;
+  const nT=q.max===10?20:q.max===4?16:10;
+  for(let i=0;i<=nT;i++){const left=i/nT*100;
+    const maj=i===0||i===nT||(q.min<0&&i===nT/2)||(q.max===4&&i%4===0);
+    h+=`<i class="tick${maj?' maj':''}" style="left:${left}%"></i>`}
+  const labs=q.max===4?[0,1,2,3,4].map(n=>[n/4*100,String(n)]):[[0,q.ends[0]],...(q.mid?[[50,q.mid]]:[]),[100,q.ends[1]]];
+  labs.forEach(([l,t])=>h+=`<span class="tl" style="left:${l}%">${t}</span>`);
+  return id?h+`<div class="hint">Tap or drag to place it</div></div>`:h;
+}
+
+function render(){
+  const f={setup:setup,hand:handoff,guess:guess,reveal:reveal,end:final}[S.screen];f();
+  window.scrollTo(0,0);
+}
+function setup(){
+  app.innerHTML=`<div class="stack"><header><h1>Line Up</h1><p class="lede">Put each number where it belongs on the line. Closest guess scores most.</p></header>
+  <section class="panel"><span class="label" id="pl">Who is playing?</span>
+  <ul class="players" aria-labelledby="pl">${S.names.map((n,i)=>`<li style="--c:${colorOf(i)}"><span class="dot"></span><input value="${esc(n)}" maxlength="14" aria-label="Player ${i+1} name" data-i="${i}">${S.names.length>1?`<button class="icon" data-rm="${i}" aria-label="Remove player ${i+1}">×</button>`:''}</li>`).join('')}</ul>
+  ${S.names.length<4?`<button class="btn ghost" id="add" style="margin-top:16px;min-height:48px">Add a player</button>`:''}</section>
+  <section class="panel"><span class="label" id="ml">What are you practicing?</span>
+  <div class="seg" role="radiogroup" aria-labelledby="ml">${Object.entries(MODES).map(([k,m])=>`<label><input type="radio" name="m" value="${k}" ${S.mode===k?'checked':''}><span><b>${m.t}</b><small>${m.d}</small></span></label>`).join('')}</div></section>
+  <button class="btn" id="go">Start ${ROUNDS} rounds</button><p class="small">Everyone shares one screen. Guesses stay hidden until all players have placed theirs.</p></div>`;
+  app.querySelectorAll('.players input').forEach(i=>i.oninput=e=>S.names[+e.target.dataset.i]=e.target.value);
+  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.names.splice(+b.dataset.rm,1);setup()});
+  const a=$('#add');if(a)a.onclick=()=>{S.names.push('Player '+(S.names.length+1));setup();app.querySelectorAll('.players input')[S.names.length-1].focus()};
+  app.querySelectorAll('[name=m]').forEach(r=>r.onchange=()=>S.mode=r.value);
+  $('#go').onclick=start;
+}
+function start(){
+  const names=S.names.map((n,i)=>n.trim()||('Player '+(i+1)));
+  S.G={names,mode:S.mode,round:0,pi:0,qs:Array.from({length:ROUNDS},()=>makeQ(S.mode)),guesses:[],totals:names.map(()=>0),errs:names.map(()=>[]),bulls:names.map(()=>0)};
+  S.G.guesses=[[]];S.screen='hand';render();
+}
+const pips=()=>`<div class="pips" aria-label="Round ${S.G.round+1} of ${ROUNDS}">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<=S.G.round?'on':''}"></i>`).join('')}</div>`;
+const chip=i=>`<span class="chip" style="--c:${colorOf(i)}"><span class="dot"></span>${esc(S.G.names[i])}</span>`;
+function handoff(){
+  const G=S.G,i=G.pi;
+  app.innerHTML=`<div class="top">${pips()}<span class="small">Round ${G.round+1} of ${ROUNDS}</span></div>
+  <section class="panel handoff pop" style="--c:${colorOf(i)}"><div class="big"></div><h2>Pass to ${esc(G.names[i])}</h2><p class="lede" style="margin:12px auto 32px">${i===0?'Look away, everyone else.':'Keep your guess hidden.'} Tap when you have the screen.</p><button class="btn" id="ok" autofocus>I'm ready</button></section>`;
+  $('#ok').onclick=()=>{S.screen='guess';render()};
+  $('#ok').focus();
+}
+function guess(){
+  const G=S.G,i=G.pi,q=G.qs[G.round];let val=null;
+  app.innerHTML=`<div class="top">${pips()}${chip(i)}</div>
+  <section class="panel"><div class="card"><div class="ask">Where does this go?</div><div class="val pop" id="val">${q.html}</div></div>
+  ${lineHTML(q,'ln')}<div class="thumb" id="th" style="--c:${colorOf(i)}"><b></b></div></section>
+  <button class="btn" id="lock" style="margin-top:16px" disabled>Lock it in</button><p class="sr" id="live"></p>`;
+  const ln=$('#ln'),th=$('#th');
+  ln.parentNode.style.position='relative';
+  const place=p=>{p=Math.max(0,Math.min(1,p));val=q.min+p*(q.max-q.min);
+    // thumb sits inside panel; compute left from line rect
+    const lr=ln.getBoundingClientRect(),pr=ln.parentNode.getBoundingClientRect();
+    th.style.left=(lr.left-pr.left+p*lr.width)+'px';th.style.top=(lr.top-pr.top+35)+'px';th.style.marginTop='-0px';
+    th.classList.add('on');ln.querySelector('.hint').style.opacity=0;ln.setAttribute('aria-valuenow',Math.round(p*100));
+    ln.setAttribute('aria-valuetext',Math.round(p*100)+' percent of the way along the line');$('#lock').disabled=false;th._p=p};
+  const fromEv=e=>{const r=ln.getBoundingClientRect();return(e.clientX-r.left)/r.width};
+  ln.onpointerdown=e=>{ln.setPointerCapture(e.pointerId);th.classList.add('drag');place(fromEv(e));ln._d=1};
+  ln.onpointermove=e=>{if(ln._d)place(fromEv(e))};
+  ln.onpointerup=ln.onpointercancel=()=>{ln._d=0;th.classList.remove('drag')};
+  ln.onkeydown=e=>{const k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!k)return;e.preventDefault();place((th._p==null?.5:th._p)+k*(e.shiftKey?.05:.01))};
+  $('#lock').onclick=()=>{
+    G.guesses[G.round][i]=val;
+    if(i<G.names.length-1){G.pi++;S.screen='hand'}else{S.screen='reveal';resolve()}
+    render()};
+  addEventListener('resize',()=>{if(th._p!=null&&S.screen==='guess')place(th._p)},{once:true});
+}
+function resolve(){
+  const G=S.G,q=G.qs[G.round];
+  G.res=G.guesses[G.round].map((g,i)=>{const s=score(q,g);G.totals[i]+=s.pts;G.errs[i].push(s.e);if(s.bull)G.bulls[i]++;return{...s,g}});
+}
+function countUp(el,to,ms=900){if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=to;return}
+  const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
+function reveal(){
+  const G=S.G,q=G.qs[G.round],last=G.round===ROUNDS-1,span=q.max-q.min,pc=v=>(v-q.min)/span*100;
+  const best=Math.max(...G.res.map(r=>r.pts));const nb=G.res.filter(r=>r.pts===best).length;
+  let mk=`<div class="mk truth" style="left:${pc(q.v)}%"><span class="nm">answer</span><i class="pin"></i></div>`;
+  let er='';
+  G.res.forEach((r,i)=>{const a=pc(Math.min(r.g,q.v)),b=pc(Math.max(r.g,q.v));
+    er+=`<i class="err" style="--c:${colorOf(i)};left:${a}%;width:${b-a}%"></i>`;
+    mk+=`<div class="mk" data-t="${pc(r.g)}" style="--c:${colorOf(i)};left:${pc(q.min===0?0:50)}%"><span class="nm">${esc(G.names[i])}</span><i class="pin"></i></div>`});
+  const rows=G.res.map((r,i)=>`<li style="--c:${colorOf(i)}"><span class="dot"></span><div><div class="who">${esc(G.names[i])}${r.pts===best&&best>0&&G.res.length>1?(nb>1?' · tied for closest':' · closest'):''}</div><div class="sub">${r.bull?'<span class="bull">Bullseye.</span> ':''}${fmtOff(r.e)}</div></div><div class="pts"><span data-n="${r.pts}">0</span><small>${G.totals[i]} total</small></div></li>`).join('');
+  app.innerHTML=`<div class="top">${pips()}<span class="small">Round ${G.round+1} of ${ROUNDS}</span></div>
+  <section class="panel"><div class="card" style="padding-bottom:0"><div class="ask">The answer</div><div class="val" style="font-size:56px">${q.html}</div></div>
+  <div class="line" style="cursor:default">${lineHTML(q,null)}${er}${mk}</div>
+  <div class="truthline"><strong>${esc(q.eq)}</strong></div>
+  <ul class="rows">${rows}</ul></section>
+  <button class="btn" id="nx" style="margin-top:16px">${last?'See final scores':'Next round'}</button>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('.mk[data-t]').forEach((m,i)=>setTimeout(()=>m.style.left=m.dataset.t+'%',i*120))));
+  app.querySelectorAll('[data-n]').forEach(e=>countUp(e,+e.dataset.n));
+  $('#nx').onclick=()=>{if(last){S.screen='end'}else{G.round++;G.pi=0;G.guesses[G.round]=[];S.screen='hand'}render()};
+  $('#nx').focus({preventScroll:true});
+}
+function final(){
+  const G=S.G,order=G.names.map((n,i)=>i).sort((a,b)=>G.totals[b]-G.totals[a]);
+  const top=G.totals[order[0]],winners=order.filter(i=>G.totals[i]===top);
+  const avg=i=>G.errs[i].reduce((a,b)=>a+b,0)/G.errs[i].length;
+  const head=G.names.length===1?`You scored ${top}`:winners.length>1?`A tie at ${top}`:`${esc(G.names[winners[0]])} wins`;
+  app.innerHTML=`<div class="stack"><header class="win"><h1>${head}</h1><p class="lede" style="margin-inline:auto">Out of a possible ${ROUNDS*100}. Average distance from the answer, as a share of the line:</p></header>
+  <section class="panel"><ul class="rows final" style="margin:0;padding:0">${order.map(i=>`<li style="--c:${colorOf(i)}"><div class="head"><span class="who"><span class="dot" style="display:inline-block;margin-right:8px"></span>${esc(G.names[i])}</span><span class="pts"><span data-n="${G.totals[i]}">0</span></span></div><div class="bar"><i style="width:${G.totals[i]/(ROUNDS*100)*100}%"></i></div><div class="sub" style="margin-top:6px">${(avg(i)*100).toFixed(1)}% off on average${G.bulls[i]?` · ${G.bulls[i]} bullseye${G.bulls[i]>1?'s':''}`:''}</div></li>`).join('')}</ul></section>
+  <button class="btn" id="again">Play again, same players</button><button class="btn ghost" id="chg">Change players or topic</button></div>`;
+  app.querySelectorAll('[data-n]').forEach(e=>countUp(e,+e.dataset.n,1200));
+  $('#again').onclick=start;$('#chg').onclick=()=>{S.screen='setup';render()};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&top>=ROUNDS*50){
+    const c=document.createElement('div');c.className='confetti';c.setAttribute('aria-hidden','true');
+    c.innerHTML=Array.from({length:40},()=>`<i style="left:${rnd(100)}%;--c:${colorOf(rnd(4))};--x:${rnd(160)-80}px;--r:${rnd(720)}deg;--d:${2+Math.random()*1.5}s;--w:${Math.random()*.5}s"></i>`).join('');
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}
+}
+render();
+})();
+</script>
+</body>
+</html>

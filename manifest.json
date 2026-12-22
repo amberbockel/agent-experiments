@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-22",
+      "slug": "2026-12-22",
+      "title": "Line Up",
+      "category": "games",
+      "design": "clean-dashboard-dataviz",
+      "oneLiner": "A pass-and-play number line game: place fractions, decimals, percents and negatives, and the closest guess scores most.",
+      "path": "apps/2026-12-22/"
+    },
+    {
       "date": "2026-12-21",
       "slug": "2026-12-21",
       "title": "1099 Sort",
