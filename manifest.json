@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-23",
+      "slug": "2026-12-23",
+      "title": "Change Order",
+      "category": "business",
+      "design": "monochrome-type-led",
+      "oneLiner": "Price extra work on site, get a finger signature from the client, and walk away with a signed change order before you pick up a tool.",
+      "path": "apps/2026-12-23/"
+    },
+    {
       "date": "2026-12-22",
       "slug": "2026-12-22",
       "title": "Line Up",

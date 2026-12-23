@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Change Order</title>
+<style>
+:root{
+  --ink:#000; --paper:#fff; --mute:#6a6a6a; --line:#d9d9d9; --wash:#f2f2f2; --fog:#e8e8e8;
+  --sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --pad:clamp(20px,5vw,56px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+.hero{padding:clamp(40px,9vw,112px) var(--pad) clamp(32px,5vw,56px);max-width:1280px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(2.6rem,9.5vw,7.4rem);line-height:.92;letter-spacing:-.045em;margin:0;max-width:11ch}
+.lede{max-width:46ch;margin:32px 0 0;font-size:clamp(1.05rem,2.2vw,1.35rem);line-height:1.45;color:var(--ink)}
+.who{margin:12px 0 0;color:var(--mute);max-width:52ch;font-size:.95rem}
+.shell{display:grid;gap:clamp(32px,5vw,72px);padding:0 var(--pad) 96px;max-width:1280px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.shell{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.doc-wrap{position:sticky;top:24px}}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 40px;padding:20px 0 0;min-width:0}
+legend{font-weight:700;font-size:1.5rem;letter-spacing:-.02em;padding:0 16px 0 0;float:left;width:100%;margin-bottom:16px}
+legend+*{clear:both}
+.row{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.row.one{grid-template-columns:1fr}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:.875rem;font-weight:600;margin-bottom:16px}
+label span.h{display:block;font-weight:400;color:var(--mute);margin-top:2px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:0;padding:12px;min-height:48px;margin-top:6px;appearance:none;-webkit-appearance:none;transition:background .15s,box-shadow .15s}
+select{background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px;border-radius:0}
+textarea{min-height:104px;resize:vertical;line-height:1.45}
+input:hover,textarea:hover,select:hover{background:var(--wash)}
+input:focus,textarea:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--ink);background:var(--paper)}
+.lines{display:grid;gap:12px;margin-bottom:16px}
+.line{display:grid;grid-template-columns:1fr 84px 104px 48px;gap:8px;align-items:end;animation:in .3s var(--spring)}
+.line label{margin:0}
+.line .lab{font-size:.75rem;font-weight:600;color:var(--mute)}
+.line .d{grid-column:1/-1}
+.line .kind{grid-column:1/4}
+@media(max-width:480px){.line{grid-template-columns:1fr 1fr 48px}.line .d{grid-column:1/-1}.line .kind{grid-column:1/-1}}
+.rm{min-height:48px;width:48px;border:1.5px solid var(--ink);background:var(--paper);font-size:1.25rem;cursor:pointer;margin-top:6px;border-radius:0}
+.rm:hover{background:var(--ink);color:var(--paper)}
+button{font:inherit}
+.btn{min-height:48px;padding:0 24px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;cursor:pointer;border-radius:0;transition:transform .2s var(--spring),box-shadow .2s,background .15s,color .15s}
+.btn:hover{box-shadow:4px 4px 0 var(--ink);transform:translate(-2px,-2px)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.pri{background:var(--ink);color:var(--paper)}
+.btn.pri:hover{box-shadow:4px 4px 0 var(--mute)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:12px}
+.sigfield{margin-bottom:16px}.sigfield b{display:block;font-size:.875rem;margin-bottom:6px}
+.sig{border:1.5px solid var(--ink);background:var(--paper);position:relative;touch-action:none}
+.sig canvas{display:block;width:100%;height:132px;cursor:crosshair}
+.sig .ph{position:absolute;left:12px;bottom:10px;color:#9a9a9a;pointer-events:none;font-size:.875rem;transition:opacity .2s}
+.sig.has .ph{opacity:0}
+.sig .clr{position:absolute;right:0;top:0;border:0;border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);background:var(--paper);min-height:44px;min-width:64px;cursor:pointer;font-size:.8rem;font-weight:600}
+.sig .clr:hover{background:var(--ink);color:var(--paper)}
+/* document */
+.doc{background:var(--paper);border:2px solid var(--ink);padding:clamp(20px,4vw,40px);box-shadow:10px 10px 0 var(--fog)}
+.status{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.05rem;padding:14px 16px;background:var(--ink);color:var(--paper);margin:calc(-1*clamp(20px,4vw,40px));margin-bottom:28px;transition:background .4s,color .4s}
+.status i{width:12px;height:12px;border-radius:50%;border:2px solid var(--paper);flex:none;transition:background .3s}
+.status.ok{background:var(--paper);color:var(--ink);border-bottom:2px solid var(--ink)}
+.status.ok i{background:var(--ink);border-color:var(--ink);animation:pop .6s var(--spring)}
+.dh{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
+.dh h2{margin:0;font-size:1.1rem;font-weight:700}
+.dh .no{font-family:var(--mono);font-size:.9rem}
+.meta{margin:12px 0 0;color:var(--mute);font-size:.9rem;overflow-wrap:anywhere}
+.total{font-weight:700;font-size:clamp(3rem,10vw,5.75rem);line-height:.95;letter-spacing:-.05em;margin:28px 0 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.total small{font-size:.35em;letter-spacing:-.02em;color:var(--mute);margin-left:2px}
+.days{font-weight:600;margin:0 0 24px}
+.what{font-size:1.05rem;line-height:1.55;max-width:60ch;margin:0 0 24px;white-space:pre-wrap;overflow-wrap:anywhere}
+.what.empty,.meta.empty{color:#9a9a9a}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--mute);padding:8px 0;border-bottom:1.5px solid var(--ink);font-size:.8rem}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th:last-child,td:last-child{text-align:right}
+td.n{color:var(--mute)}
+tr.sum td{border-bottom:0;padding:6px 0}
+tr.sum.big td{font-weight:700;border-top:1.5px solid var(--ink);padding-top:10px}
+.contract{margin-top:28px}
+.contract h3{font-size:.95rem;margin:0 0 4px}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.sigs div{border-bottom:1.5px solid var(--ink);height:84px;display:flex;align-items:flex-end}
+.sigs img{max-width:100%;max-height:80px;display:block}
+.sigs p{margin:6px 0 0;font-size:.8rem;color:var(--mute)}
+.fine{font-size:.8rem;color:var(--mute);margin:24px 0 0;max-width:62ch}
+.log{max-width:1280px;margin:0 auto;padding:0 var(--pad) 96px}
+.log h2{font-size:1.5rem;letter-spacing:-.02em;margin:0 0 16px;border-top:2px solid var(--ink);padding-top:20px}
+.log ul{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:auto 1fr auto auto;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.log .mono{font-family:var(--mono);font-size:.875rem}
+.log .tag{font-size:.8rem;font-weight:600;border:1.5px solid var(--ink);padding:2px 8px}
+.log .tag.on{background:var(--ink);color:var(--paper)}
+.log .none{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--ink);color:var(--paper);padding:14px 20px;font-weight:600;opacity:0;transition:.35s var(--spring);pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+.pg{animation:rise .9s var(--spring) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  body{background:#fff}
+  .hero,.form,.log,.toast,.noprint{display:none!important}
+  .shell{display:block;padding:0}
+  .doc-wrap{position:static}
+  .doc{border:0;box-shadow:none;padding:0}
+  .status{margin:0 0 24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1 class="pg">Extra work isn't owed until it's signed.</h1>
+  <p class="lede pg" style="animation-delay:.12s">The homeowner says "while you're here, can you also&hellip;" Price it, date it and get a signature on your phone before you pick up a tool.</p>
+  <p class="who pg" style="animation-delay:.2s">For remodelers, general contractors and subs. Nothing leaves this page: it runs offline and saves only on this device.</p>
+</header>
+
+<div class="shell">
+  <form class="form" id="form" autocomplete="off" onsubmit="return false">
+    <fieldset>
+      <legend>The job</legend>
+      <div class="row">
+        <label>Project<input id="project" placeholder="Kitchen remodel, 14 Alder St"></label>
+        <label>Client<input id="client" placeholder="Dana Whitfield"></label>
+      </div>
+      <div class="row">
+        <label>Original contract<input id="orig" inputmode="decimal" placeholder="48000"></label>
+        <label>Change order number<input id="num" inputmode="numeric" placeholder="1"></label>
+      </div>
+      <label>Earlier approved changes<input id="prior" inputmode="decimal" placeholder="0"><span class="h" id="priorHint">Filled in for you from saved orders on the same project.</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>The change</legend>
+      <label>What is changing
+        <textarea id="desc" placeholder="Add four outlets along the backsplash wall and move the range hood vent 8 inches left."></textarea>
+      </label>
+      <label>Why
+        <select id="why">
+          <option>Client request</option>
+          <option>Hidden condition found</option>
+          <option>Code or inspection requirement</option>
+          <option>Design change</option>
+          <option>Material unavailable</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>The price</legend>
+      <div class="lines" id="lines"></div>
+      <div class="bar" style="margin-bottom:24px">
+        <button type="button" class="btn" id="add">Add a line</button>
+        <button type="button" class="btn" id="demo">Fill an example</button>
+      </div>
+      <div class="row">
+        <label>Overhead and profit, percent<input id="mk" inputmode="decimal" value="20"></label>
+        <label>Days added to the schedule<input id="days" inputmode="numeric" value="0"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Signatures</legend>
+      <p style="margin:0 0 16px;color:var(--mute)">Hand the phone to the client. Sign with a finger.</p>
+      <div class="sigfield"><b>Client</b>
+        <div class="sig" id="s1"><canvas aria-label="Client signature pad"></canvas><span class="ph">Sign here</span><button type="button" class="clr">Clear</button></div>
+      </div>
+      <div class="sigfield"><b>Contractor</b>
+        <div class="sig" id="s2"><canvas aria-label="Contractor signature pad"></canvas><span class="ph">Sign here</span><button type="button" class="clr">Clear</button></div>
+      </div>
+      <div class="bar">
+        <button type="button" class="btn pri" id="save">Save to log</button>
+        <button type="button" class="btn" id="print">Print or save PDF</button>
+        <button type="button" class="btn" id="copy">Copy as text message</button>
+        <button type="button" class="btn" id="reset">Start a new one</button>
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="doc-wrap">
+    <article class="doc" id="doc" aria-live="polite">
+      <div class="status" id="status"><i></i><span id="stxt">Not approved. Don't start this work.</span></div>
+      <div class="dh"><h2>Change Order</h2><span class="no" id="dno">No. 1</span></div>
+      <p class="meta" id="dmeta"></p>
+      <div class="total" id="total">$0<small>.00</small></div>
+      <p class="days" id="ddays">No change to the schedule</p>
+      <p class="what" id="dwhat"></p>
+      <table>
+        <thead><tr><th>Line</th><th>Qty</th><th>Amount</th></tr></thead>
+        <tbody id="dlines"></tbody>
+      </table>
+      <div class="contract">
+        <h3>Contract after this change</h3>
+        <table><tbody id="dcon"></tbody></table>
+      </div>
+      <div class="sigs">
+        <div><img id="i1" alt="" hidden></div>
+        <div><img id="i2" alt="" hidden></div>
+        <p id="n1">Client</p><p id="n2">Contractor</p>
+      </div>
+      <p class="fine" id="dfine"></p>
+    </article>
+  </div>
+</div>
+
+<section class="log noprint" aria-labelledby="lh">
+  <h2 id="lh">Saved change orders</h2>
+  <ul id="loglist"></ul>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="change-order-log-v1";
+var money=function(n){return n.toLocaleString("en-US",{style:"currency",currency:"USD"})};
+var num=function(v){var n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isFinite(n)?n:0};
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var lines=[{d:"",k:"Labor",q:"",r:""}];
+var sigData={s1:"",s2:""};
+var log=[];try{log=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+var toastT;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2200)}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+
+function drawLines(){
+  var box=$("lines");box.innerHTML="";
+  lines.forEach(function(l,i){
+    var el=document.createElement("div");el.className="line";
+    el.innerHTML='<label class="d"><span class="lab">Line '+(i+1)+'</span><input data-i="'+i+'" data-f="d" placeholder="Electrician, 4 outlets" value="'+esc(l.d).replace(/"/g,"&quot;")+'"></label>'+
+    '<label class="kind"><span class="lab">Type</span><select data-i="'+i+'" data-f="k">'+["Labor","Material","Subcontractor","Equipment"].map(function(k){return '<option'+(k===l.k?' selected':'')+'>'+k+'</option>'}).join("")+'</select></label>'+
+    '<label class="q"><span class="lab">Qty or hours</span><input inputmode="decimal" data-i="'+i+'" data-f="q" value="'+esc(String(l.q))+'"></label>'+
+    '<label class="r"><span class="lab">Rate, each</span><input inputmode="decimal" data-i="'+i+'" data-f="r" value="'+esc(String(l.r))+'"></label>'+
+    '<button type="button" class="rm" data-rm="'+i+'" aria-label="Remove line '+(i+1)+'">&times;</button>';
+    box.appendChild(el);
+  });
+  fixKindLayout();
+}
+function fixKindLayout(){}
+$("lines").addEventListener("input",function(e){var t=e.target,i=t.dataset.i;if(i==null)return;lines[i][t.dataset.f]=t.value;render()});
+$("lines").addEventListener("change",function(e){var t=e.target,i=t.dataset.i;if(i==null)return;lines[i][t.dataset.f]=t.value;render()});
+$("lines").addEventListener("click",function(e){var b=e.target.closest("[data-rm]");if(!b)return;lines.splice(+b.dataset.rm,1);if(!lines.length)lines.push({d:"",k:"Labor",q:"",r:""});drawLines();render()});
+$("add").onclick=function(){lines.push({d:"",k:"Labor",q:"",r:""});drawLines();render();var ins=$("lines").querySelectorAll("input[data-f=d]");ins[ins.length-1].focus()};
+$("demo").onclick=function(){
+  $("project").value="Kitchen remodel, 14 Alder St";$("client").value="Dana Whitfield";
+  $("orig").value="48000";$("desc").value="Add four outlets along the backsplash wall and move the range hood vent 8 inches left.";
+  $("why").value="Client request";
+  lines=[{d:"Electrician, outlets and wire",k:"Labor",q:"5.5",r:"95"},{d:"Outlets, boxes, cover plates",k:"Material",q:"1",r:"86"},{d:"Hood duct re-route",k:"Labor",q:"2",r:"70"}];
+  $("days").value="2";drawLines();syncPrior();render();toast("Example filled in. Replace it with your job.");
+};
+
+function calc(){
+  var sub=0,rows=lines.filter(function(l){return l.d||num(l.q)||num(l.r)}).map(function(l){var a=Math.round(num(l.q)*num(l.r)*100)/100;sub+=a;return{d:l.d||"Untitled line",k:l.k,q:l.q,a:a}});
+  var mk=Math.round(sub*num($("mk").value)/100*100)/100;
+  var total=Math.round((sub+mk)*100)/100;
+  return{rows:rows,sub:sub,mk:mk,total:total};
+}
+var shown=0,anim;
+function tween(to){
+  cancelAnimationFrame(anim);
+  var el=$("total");
+  function put(v){var s=money(v).split(".");el.innerHTML=s[0]+"<small>."+s[1]+"</small>"}
+  if(reduce||Math.abs(to-shown)<1){shown=to;put(to);return}
+  var from=shown,t0=performance.now();
+  (function step(t){var p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);shown=from+(to-from)*e;put(shown);if(p<1)anim=requestAnimationFrame(step);else{shown=to;put(to)}})(t0);
+}
+function signed(){return !!(sigData.s1&&sigData.s2)}
+function render(){
+  var c=calc(),orig=num($("orig").value),prior=num($("prior").value),days=Math.round(num($("days").value));
+  tween(c.total);
+  var n=$("num").value||String(log.length+1);
+  $("dno").textContent="No. "+n;
+  var proj=$("project").value.trim(),cl=$("client").value.trim();
+  var meta=$("dmeta");
+  meta.className="meta"+(proj||cl?"":" empty");
+  meta.textContent=(proj||cl)?[proj,cl&&("Client: "+cl),new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"})].filter(Boolean).join("  |  "):"Project, client and date appear here.";
+  $("ddays").textContent=days>0?"Adds "+days+(days===1?" day":" days")+" to the schedule":days<0?"Takes "+(-days)+" days off the schedule":"No change to the schedule";
+  var w=$("dwhat"),d=$("desc").value.trim();
+  w.className="what"+(d?"":" empty");
+  w.textContent=d?d+"\n\nReason: "+$("why").value+".":"Describe the extra work in plain words. The client signs what this says.";
+  var h="";
+  c.rows.forEach(function(r){h+="<tr><td>"+esc(r.d)+'<br><span style="color:var(--mute);font-size:.8rem">'+r.k+"</span></td><td>"+esc(String(r.q||""))+"</td><td>"+money(r.a)+"</td></tr>"});
+  if(!c.rows.length)h='<tr><td class="n" colspan="3">Add a line to see the price build up.</td></tr>';
+  else{h+='<tr class="sum"><td colspan="2">Subtotal</td><td>'+money(c.sub)+'</td></tr><tr class="sum"><td colspan="2">Overhead and profit ('+num($("mk").value)+'%)</td><td>'+money(c.mk)+'</td></tr><tr class="sum big"><td colspan="2">This change</td><td>'+money(c.total)+'</td></tr>'}
+  $("dlines").innerHTML=h;
+  $("dcon").innerHTML='<tr><td>Original contract</td><td>'+money(orig)+'</td></tr><tr><td>Earlier approved changes</td><td>'+money(prior)+'</td></tr><tr><td>This change</td><td>'+money(c.total)+'</td></tr><tr class="sum big"><td>New contract total</td><td>'+money(orig+prior+c.total)+'</td></tr>';
+  $("n1").textContent=cl?"Client: "+cl:"Client";
+  ["1","2"].forEach(function(k){var im=$("i"+k),v=sigData["s"+k];im.hidden=!v;if(v)im.src=v});
+  var ok=signed();
+  $("status").className="status"+(ok?" ok":"");
+  $("stxt").textContent=ok?"Approved and signed. You can start this work.":"Not approved. Don't start this work.";
+  $("dfine").textContent="By signing, the client approves the work, price and schedule change above, and the contract total is adjusted to match. Work outside this order needs its own signed change order.";
+  $("save").disabled=!c.rows.length;
+}
+
+/* signature pads */
+function pad(id,key){
+  var box=$(id),cv=box.querySelector("canvas"),ctx=cv.getContext("2d"),draw=false,lx=0,ly=0;
+  function size(){var r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1,img=sigData[key];cv.width=r.width*dp;cv.height=r.height*dp;ctx.setTransform(dp,0,0,dp,0,0);ctx.lineWidth=2.4;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#000";if(img){var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,r.width,r.height)};im.src=img}}
+  function pt(e){var r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+  cv.addEventListener("pointerdown",function(e){draw=true;cv.setPointerCapture(e.pointerId);var p=pt(e);lx=p[0];ly=p[1];ctx.beginPath();ctx.arc(lx,ly,1.2,0,7);ctx.fill();e.preventDefault()});
+  cv.addEventListener("pointermove",function(e){if(!draw)return;var p=pt(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p[0],p[1]);ctx.stroke();lx=p[0];ly=p[1];e.preventDefault()});
+  function end(){if(!draw)return;draw=false;sigData[key]=cv.toDataURL("image/png");box.classList.add("has");render()}
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  box.querySelector(".clr").onclick=function(){sigData[key]="";ctx.clearRect(0,0,cv.width,cv.height);box.classList.remove("has");render()};
+  box.reset=function(){sigData[key]="";size();box.classList.remove("has")};
+  size();addEventListener("resize",function(){if(!draw)size()});
+  return box;
+}
+var p1=pad("s1","s1"),p2=pad("s2","s2");
+
+/* log */
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){toast("Couldn't save. Storage is full or blocked.")}}
+function drawLog(){
+  var ul=$("loglist");
+  if(!log.length){ul.innerHTML='<li class="none">Nothing saved yet. Finish an order above and choose Save to log.</li>';return}
+  ul.innerHTML=log.slice().reverse().map(function(o){return '<li><span class="mono">No. '+esc(String(o.n))+'</span><span>'+esc(o.project||"Untitled project")+'<br><span style="color:var(--mute);font-size:.85rem">'+esc(o.date)+(o.days?" | "+o.days+" days":"")+'</span></span><span class="mono">'+money(o.total)+'</span><span class="tag'+(o.signed?" on":"")+'">'+(o.signed?"Signed":"Unsigned")+'</span></li>'}).join("");
+}
+function priorFor(proj){return log.filter(function(o){return o.signed&&o.project.trim().toLowerCase()===proj.trim().toLowerCase()&&proj.trim()}).reduce(function(s,o){return s+o.total},0)}
+function syncPrior(){
+  var proj=$("project").value,pr=priorFor(proj);
+  if(pr>0&&!$("prior").dataset.manual){$("prior").value=String(pr);$("priorHint").textContent="Added up from your signed orders on this project."}
+}
+$("prior").addEventListener("input",function(){this.dataset.manual="1"});
+$("project").addEventListener("change",function(){syncPrior();render()});
+$("save").onclick=function(){
+  var c=calc();
+  log.push({n:$("num").value||String(log.length+1),project:$("project").value.trim(),client:$("client").value.trim(),total:c.total,days:Math.round(num($("days").value)),signed:signed(),date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})});
+  persist();drawLog();toast(signed()?"Saved as signed.":"Saved. It isn't signed yet, so don't start the work.");
+};
+function textMsg(){
+  var c=calc(),orig=num($("orig").value),prior=num($("prior").value),days=Math.round(num($("days").value));
+  return "Change order No. "+($("num").value||log.length+1)+(($("project").value)?" for "+$("project").value:"")+"\n"+
+  ($("desc").value.trim()||"(describe the work)")+"\n"+
+  "Price: "+money(c.total)+" | Schedule: "+(days>0?"+"+days+" days":"no change")+"\n"+
+  "New contract total: "+money(orig+prior+c.total)+"\n"+
+  "Reply YES to approve. I'll start once I have your yes or your signature.";
+}
+$("copy").onclick=function(){
+  var t=textMsg();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Copied. Paste it into a text message.")},function(){prompt("Copy this message:",t)})}
+  else prompt("Copy this message:",t);
+};
+$("print").onclick=function(){window.print()};
+$("reset").onclick=function(){
+  ["project","client","orig","desc","prior","num"].forEach(function(k){$(k).value="";delete $(k).dataset.manual});
+  $("mk").value="20";$("days").value="0";$("why").selectedIndex=0;
+  lines=[{d:"",k:"Labor",q:"",r:""}];drawLines();p1.reset();p2.reset();$("priorHint").textContent="Filled in for you from saved orders on the same project.";render();toast("Cleared.");
+};
+$("form").addEventListener("input",render);
+$("form").addEventListener("change",render);
+drawLines();drawLog();render();
+})();
+</script>
+</body>
+</html>
