@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memory Sweep</title>
+<style>
+:root{
+  --ink:#10302d; --ink2:#3f5b57; --ink3:#6b8480;
+  --teal:#0e6b62; --teal2:#17a395; --mint:#dff3ec; --coral:#ef5f45; --coral-soft:#fde4dd; --sun:#f6c98b;
+  --card:rgba(255,255,255,.72); --line:rgba(16,48,45,.12);
+  --sans:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font:400 1rem/1.55 var(--sans);color:var(--ink);min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:
+    radial-gradient(60rem 40rem at 90% -10%,#fbe3cf 0,transparent 60%),
+    radial-gradient(50rem 40rem at -10% 10%,#cdeee5 0,transparent 60%),
+    linear-gradient(180deg,#f1f8f5,#f8f1ea);
+  background-attachment:fixed;
+}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal2);outline-offset:3px;border-radius:12px}
+.wrap{max-width:68rem;margin:0 auto;padding:clamp(24px,5vw,56px) 20px 120px}
+header{max-width:44rem}
+h1{font-size:clamp(2.25rem,7vw,3.75rem);line-height:1.02;letter-spacing:-.035em;font-weight:700}
+.problem{margin-top:20px;font-size:1.1875rem;line-height:1.5;color:var(--ink2);max-width:38rem}
+.who{margin-top:12px;font-size:.9375rem;color:var(--ink3)}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);
+  border-radius:24px;box-shadow:0 1px 0 #fff inset,0 24px 48px -24px rgba(14,107,98,.35),0 4px 12px -4px rgba(16,48,45,.08)}
+.input{margin-top:32px;padding:20px}
+textarea{width:100%;min-height:15rem;resize:vertical;border:1px solid var(--line);border-radius:16px;padding:16px;
+  background:rgba(255,255,255,.8);font:400 .875rem/1.65 var(--mono);transition:box-shadow .2s,border-color .2s}
+textarea:focus{outline:none;border-color:var(--teal2);box-shadow:0 0 0 4px rgba(23,163,149,.2)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.btn{min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;font-weight:600;transition:transform .25s var(--spring),box-shadow .2s,background .2s}
+.btn:active{transform:scale(.95)}
+.primary{background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;box-shadow:0 10px 24px -8px rgba(14,107,98,.7)}
+.primary:hover{transform:translateY(-2px);box-shadow:0 14px 28px -8px rgba(14,107,98,.75)}
+.ghost{background:rgba(255,255,255,.7);border:1px solid var(--line)}
+.ghost:hover{background:#fff;transform:translateY(-1px)}
+.hint{font-size:.875rem;color:var(--ink3)}
+#results{display:none;margin-top:40px}
+#results.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.stat{padding:16px 20px}
+.stat b{display:block;font-size:clamp(1.75rem,6vw,2.5rem);line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:.875rem;color:var(--ink3)}
+.cols{display:grid;gap:24px}
+@media(min-width:60rem){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.preview{position:sticky;top:16px}}
+h2{font-size:1.25rem;letter-spacing:-.01em;margin-bottom:12px}
+.find{padding:20px;margin-bottom:16px;transition:box-shadow .3s,transform .3s var(--spring)}
+.find.hl{box-shadow:0 0 0 3px var(--teal2),0 24px 48px -24px rgba(14,107,98,.45)}
+.find.done{opacity:.72}
+.kind{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9375rem}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.quote{margin:12px 0 8px;padding:10px 14px;border-radius:12px;background:rgba(16,48,45,.05);font:400 .8125rem/1.6 var(--mono);overflow-wrap:anywhere}
+.why{font-size:.9375rem;color:var(--ink2);max-width:60ch}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.opt{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.8);cursor:pointer;font-size:.9375rem;font-weight:500;
+  transition:transform .25s var(--spring),background .2s,color .2s,border-color .2s}
+.opt:hover{border-color:var(--teal2)}
+.opt:active{transform:scale(.94)}
+.opt[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt.rec::after{content:" · suggested";font-weight:400;opacity:.7}
+.preview{padding:20px}
+.pv{max-height:60vh;overflow:auto;border-radius:16px;background:rgba(255,255,255,.85);border:1px solid var(--line);padding:12px 0;font:400 .8125rem/1.65 var(--mono)}
+.ln{padding:1px 16px 1px 44px;position:relative;white-space:pre-wrap;overflow-wrap:anywhere;transition:background .3s,color .3s}
+.ln::before{content:attr(data-n);position:absolute;left:12px;color:var(--ink3);opacity:.6;font-size:.6875rem;line-height:2.3}
+.ln.rm{background:var(--coral-soft);color:#a23a27;text-decoration:line-through;text-decoration-color:rgba(239,95,69,.6)}
+.ln.ch{background:var(--mint)}
+.ln.hl{background:#fff1c9}
+.ln.flag{box-shadow:inset 3px 0 0 var(--sun)}
+.ln.hd{font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:none;justify-content:center;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(180deg,transparent,rgba(241,248,245,.95) 40%);z-index:5}
+.bar.on{display:flex}
+.done-msg{display:none;padding:20px;margin-bottom:24px;align-items:center;gap:16px}
+.done-msg.on{display:flex;animation:pop .6s var(--spring)}
+.done-msg svg{flex:none}
+.done-msg strong{display:block;font-size:1.125rem}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.check path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .6s .2s forwards ease-out}
+@keyframes draw{to{stroke-dashoffset:0}}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.35s var(--spring);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{padding:24px;text-align:center;color:var(--ink2)}
+@media(max-width:30rem){.stats{gap:8px}.stat{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.check path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Memory Sweep</h1>
+  <p class="problem">Your coding agent re-reads its memory file every session, so each stale, repeated or contradictory note costs tokens and nudges it the wrong way. Paste the file and clear them out in a minute.</p>
+  <p class="who">For developers who keep a CLAUDE.md, AGENTS.md or memory notes. Runs in your browser; nothing is uploaded.</p>
+</header>
+
+<section class="card input" aria-label="Paste memory file">
+  <label for="src" class="hint" style="display:block;margin-bottom:8px">Memory file contents</label>
+  <textarea id="src" spellcheck="false" placeholder="# Project notes&#10;- Use pnpm for installs&#10;- ..."></textarea>
+  <div class="row">
+    <button class="btn primary" id="go">Sweep memory</button>
+    <button class="btn ghost" id="ex">Load an example</button>
+    <span class="hint" id="count"></span>
+  </div>
+</section>
+
+<section id="results" aria-live="polite">
+  <div class="stats">
+    <div class="card stat"><b id="s1">0</b><span>issues found</span></div>
+    <div class="card stat"><b id="s2">0</b><span>lines removed</span></div>
+    <div class="card stat"><b id="s3">0</b><span>tokens saved (est.)</span></div>
+  </div>
+  <div class="card done-msg" id="doneMsg">
+    <svg class="check" width="44" height="44" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="21" fill="#dff3ec" stroke="#17a395" stroke-width="2"/><path d="M13 23l6 6 12-13" stroke="#0e6b62" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><strong>Every issue is decided.</strong><span class="why">Copy the cleaned file below into your agent's memory.</span></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h2>Issues to decide</h2>
+      <div id="finds"></div>
+    </div>
+    <div class="card preview">
+      <h2>Cleaned file</h2>
+      <div class="pv" id="pv" tabindex="0" aria-label="Preview of cleaned file"></div>
+      <p class="hint" style="margin-top:12px">Red lines are removed, green lines are rewritten, yellow edge marks lines with open issues.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="bar" id="bar">
+  <button class="btn ghost" id="acc">Apply all suggestions</button>
+  <button class="btn primary" id="copy">Copy cleaned file</button>
+  <button class="btn ghost" id="dl">Download</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const today=new Date().toISOString().slice(0,10);
+const EXAMPLE=`# Project notes
+## Setup
+- Use pnpm for all installs
+- We just migrated the API to Fastify, still cleaning up the old Express routes
+- Always use tabs for indentation
+- Run tests with vitest before every commit
+- Run the tests with vitest before each commit
+
+## Style
+- Prefer spaces over tabs, 2 wide
+- Write clean code and follow best practices
+- Never use default exports
+- Currently working on the billing refactor, avoid touching /billing for now
+
+## Access
+- Staging key: api_key = sk-test-4f9a8b7c6d5e4f3a2b1c0d9e
+- Deploys go through the staging branch first
+- Use yarn for the docs site only
+`;
+const STOP=new Set("the a an to of for in on and or is are be we our with at it this that before every each all always never use run when then".split(" "));
+const GROUPS={
+ indent:{tabs:/\btabs?\b/i,spaces:/\bspaces?\b/i},
+ pkg:{npm:/\bnpm\b/i,pnpm:/\bpnpm\b/i,yarn:/\byarn\b/i,bun:/\bbun\b/i},
+ test:{jest:/\bjest\b/i,vitest:/\bvitest\b/i,mocha:/\bmocha\b/i},
+ quote:{single:/\bsingle quotes?\b/i,double:/\bdouble quotes?\b/i},
+ case:{camel:/\bcamel ?case\b/i,snake:/\bsnake[_ ]?case\b/i},
+ merge:{squash:/\bsquash/i,rebase:/\brebase/i,merge:/\bmerge commits?\b/i},
+ db:{postgres:/\bpostgres/i,mysql:/\bmysql\b/i,sqlite:/\bsqlite\b/i}
+};
+const REL=/\b(today|yesterday|tomorrow|tonight|this (?:week|sprint|month|quarter)|last (?:week|month|sprint)|right now|currently|at the moment|for now|recently|just (?:migrated|switched|moved))\b/i;
+const VAGUE=/\b(write (?:clean|good|quality) code|follow best practices|be careful|be thorough|use good judg?ement|do a good job)\b/i;
+const SECRET=/(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:password|passwd|secret|api[_ -]?key|token)\s*[:=]\s*\S{6,})/i;
+const NEG=/\b(never|don'?t|do not|avoid|stop using|not)\b/i;
+const SCOPE=/\b(only|for the|for .* only)\b/i;
+
+let lines=[],finds=[],choice={};
+
+function toks(s){return new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)))}
+function jac(a,b){let i=0;a.forEach(x=>b.has(x)&&i++);return i/(a.size+b.size-i||1)}
+const isHead=t=>/^#{1,6}\s/.test(t.trim());
+const isEntry=(t)=>t.trim()&&!isHead(t);
+const clip=t=>t.trim().length>110?t.trim().slice(0,107)+"…":t.trim();
+
+function analyze(text){
+  lines=text.replace(/\r/g,"").split("\n");
+  finds=[];choice={};
+  const ents=[];lines.forEach((t,i)=>{if(isEntry(t))ents.push(i)});
+  const dupSeen=new Set();
+  // secrets
+  ents.forEach(i=>{const m=lines[i].match(SECRET);if(m)finds.push({kind:"Secret in memory",c:"#ef5f45",at:[i],
+    why:"Memory files get committed and pasted around. Anything key-shaped here is a leak waiting to happen; rotate it too.",
+    opts:[{l:"Redact the value",rec:1,ops:{rep:{[i]:lines[i].replace(m[0],m[0].replace(/[:=]\s*\S+$/,"= [REDACTED]").replace(/^(sk-|ghp_|AKIA|Bearer\s+).*/i,"[REDACTED]"))}}},{l:"Delete the line",ops:{rm:[i]}},{l:"Keep it"}]})});
+  // duplicates
+  for(let a=0;a<ents.length;a++)for(let b=a+1;b<ents.length;b++){
+    const i=ents[a],j=ents[b];if(dupSeen.has(j))continue;
+    const ta=toks(lines[i]),tb=toks(lines[j]);
+    if(ta.size>=3&&jac(ta,tb)>=.7){dupSeen.add(j);finds.push({kind:"Said twice",c:"#f0a03c",at:[i,j],
+      why:"These two notes say the same thing. The agent pays for both and gains nothing.",
+      opts:[{l:"Drop the second",rec:1,ops:{rm:[j]}},{l:"Drop the first",ops:{rm:[i]}},{l:"Keep both"}]})}}
+  // contradictions
+  const cDone=new Set();
+  for(let a=0;a<ents.length;a++)for(let b=a+1;b<ents.length;b++){
+    const i=ents[a],j=ents[b];if(dupSeen.has(j)||cDone.has(i+"-"+j))continue;
+    if(SCOPE.test(lines[i])||SCOPE.test(lines[j]))continue;
+    if(conflict(lines[i],lines[j])){cDone.add(i+"-"+j);finds.push({kind:"Contradiction",c:"#8a5cf6",at:[i,j],
+      why:"The agent will follow whichever it reads last, or flip between them. Keep the one that is true today.",
+      opts:[{l:"Keep the later note",rec:1,ops:{rm:[i]}},{l:"Keep the earlier note",ops:{rm:[j]}},{l:"Keep both"}]})}}
+  // stale + vague
+  ents.forEach(i=>{
+    const m=lines[i].match(REL);
+    if(m)finds.push({kind:"Goes stale",c:"#e0a100",at:[i],
+      why:`“${m[0]}” means nothing a month from now. Date it, or drop it once the work is done.`,
+      opts:[{l:"Stamp with today’s date",rec:1,ops:{rep:{[i]:lines[i].replace(/\s*$/,` (as of ${today})`)}}},{l:"Delete the line",ops:{rm:[i]}},{l:"Keep it"}]});
+    if(VAGUE.test(lines[i]))finds.push({kind:"Too vague to act on",c:"#17a395",at:[i],
+      why:"The agent already tries to write good code. A note only earns its tokens if it changes what the agent does.",
+      opts:[{l:"Delete the line",rec:1,ops:{rm:[i]}},{l:"Keep it"}]});
+  });
+  finds.sort((x,y)=>x.at[0]-y.at[0]);
+  finds.forEach((f,k)=>f.id=k);
+}
+function terms(line,g){
+  const parts=line.split(/\b(?:over|instead of|rather than)\b/i);
+  const pos=new Set(),neg=new Set();
+  parts.forEach((p,n)=>{for(const [k,re] of Object.entries(g))if(re.test(p)){(n>0||NEG.test(p)?neg:pos).add(k)}});
+  return{pos,neg};
+}
+function conflict(a,b){
+  for(const g of Object.values(GROUPS)){
+    const A=terms(a,g),B=terms(b,g);
+    if([...A.pos].some(x=>B.neg.has(x))||[...B.pos].some(x=>A.neg.has(x)))return true;
+    if(A.pos.size&&B.pos.size&&![...A.pos].some(x=>B.pos.has(x)))return true;
+  }
+  const ra=a.match(/\b(always|never)\s+(.*)/i),rb=b.match(/\b(always|never)\s+(.*)/i);
+  if(ra&&rb&&ra[1].toLowerCase()!==rb[1].toLowerCase()&&jac(toks(ra[2]),toks(rb[2]))>=.6)return true;
+  return false;
+}
+function state(){
+  const rm=new Set(),rep={};
+  finds.forEach(f=>{const o=f.opts[choice[f.id]];if(!o||!o.ops)return;(o.ops.rm||[]).forEach(i=>rm.add(i));Object.assign(rep,o.ops.rep||{})});
+  return{rm,rep};
+}
+function cleaned(){
+  const {rm,rep}=state();
+  let out=lines.map((t,i)=>rm.has(i)?null:(rep[i]??t));
+  // drop headings with no entries beneath
+  for(let i=0;i<out.length;i++){
+    if(out[i]!==null&&isHead(out[i])){
+      let k=i+1,has=false;
+      while(k<out.length){if(out[k]!==null&&out[k].trim()){has=!isHead(out[k])||(/^##/.test(out[k])&&!/^##/.test(out[i])?false:false);break}k++}
+      if(k<out.length&&out[k]!==null&&!isHead(out[k]))has=true;
+      if(!has)out[i]=null;
+    }
+  }
+  const res=[];out.forEach(t=>{if(t===null)return;if(!t.trim()&&(!res.length||!res[res.length-1].trim()))return;res.push(t)});
+  while(res.length&&!res[res.length-1].trim())res.pop();
+  return res.join("\n")+"\n";
+}
+const nf=new Map();
+function tick(el,to){
+  const from=nf.get(el)??0;nf.set(el,to);
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||from===to){el.textContent=to;return}
+  const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/500),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
+}
+let hlSet=new Set();
+function renderPv(){
+  const {rm,rep}=state();const flagged=new Set();
+  finds.forEach(f=>{if(choice[f.id]===undefined)f.at.forEach(i=>flagged.add(i))});
+  const pv=$("#pv");pv.textContent="";
+  lines.forEach((t,i)=>{
+    const d=document.createElement("div");d.className="ln";d.dataset.n=i+1;
+    let txt=t;
+    if(rm.has(i))d.classList.add("rm");else if(rep[i]!==undefined){d.classList.add("ch");txt=rep[i]}
+    if(isHead(t))d.classList.add("hd");
+    if(flagged.has(i))d.classList.add("flag");
+    if(hlSet.has(i))d.classList.add("hl");
+    d.textContent=txt||"\u00a0";d.id="ln"+i;pv.appendChild(d);
+  });
+}
+function renderStats(){
+  const {rm}=state();
+  const out=cleaned();
+  const before=lines.join("\n").length,after=out.length;
+  tick($("#s1"),finds.length);
+  tick($("#s2"),lines.filter(t=>t.trim()).length-out.split("\n").filter(t=>t.trim()).length);
+  tick($("#s3"),Math.max(0,Math.round((before-after)/4)));
+  const all=finds.length&&finds.every(f=>choice[f.id]!==undefined);
+  $("#doneMsg").classList.toggle("on",!!all);
+  finds.forEach(f=>{const el=$("#f"+f.id);if(el)el.classList.toggle("done",choice[f.id]!==undefined)});
+}
+function renderFinds(){
+  const box=$("#finds");box.textContent="";
+  if(!finds.length){const e=document.createElement("div");e.className="card empty";e.innerHTML="<strong>Nothing to sweep.</strong><br>No stale, repeated, contradictory or secret-looking notes found. Paste another file to check it.";box.appendChild(e);return}
+  finds.forEach(f=>{
+    const c=document.createElement("article");c.className="card find";c.id="f"+f.id;c.style.setProperty("--c",f.c);
+    const k=document.createElement("div");k.className="kind";k.innerHTML='<span class="dot"></span>';k.append(f.kind);c.appendChild(k);
+    f.at.forEach(i=>{const q=document.createElement("div");q.className="quote";q.textContent=`${i+1}: ${clip(lines[i])}`;c.appendChild(q)});
+    const w=document.createElement("p");w.className="why";w.textContent=f.why;c.appendChild(w);
+    const o=document.createElement("div");o.className="opts";o.setAttribute("role","group");o.setAttribute("aria-label","Decision");
+    f.opts.forEach((op,n)=>{
+      const b=document.createElement("button");b.className="opt"+(op.rec?" rec":"");b.textContent=op.l;b.setAttribute("aria-pressed","false");
+      b.onclick=()=>{choice[f.id]=n;sync();$("#f"+f.id).querySelectorAll(".opt").forEach((x,m)=>x.setAttribute("aria-pressed",m===n))};
+      o.appendChild(b)});
+    c.appendChild(o);
+    const on=()=>{hlSet=new Set(f.at);renderPv();const el=$("#ln"+f.at[0]);if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"});c.classList.add("hl")};
+    const off=()=>{hlSet=new Set();renderPv();c.classList.remove("hl")};
+    c.addEventListener("mouseenter",on);c.addEventListener("mouseleave",off);c.addEventListener("focusin",on);c.addEventListener("focusout",off);
+    box.appendChild(c);
+  });
+}
+function sync(){renderPv();renderStats()}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1800)}
+
+$("#ex").onclick=()=>{$("#src").value=EXAMPLE;upd()};
+const upd=()=>{const n=$("#src").value.split("\n").filter(x=>x.trim()).length;$("#count").textContent=n?n+" lines":""};
+$("#src").addEventListener("input",upd);
+$("#go").onclick=()=>{
+  const v=$("#src").value;if(!v.trim()){toast("Paste a memory file first");$("#src").focus();return}
+  analyze(v);nf.clear();renderFinds();sync();
+  $("#results").classList.add("on");$("#bar").classList.add("on");
+  $("#results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+};
+$("#acc").onclick=()=>{finds.forEach(f=>{const n=f.opts.findIndex(o=>o.rec);if(n>=0&&choice[f.id]===undefined){choice[f.id]=n;$("#f"+f.id).querySelectorAll(".opt").forEach((x,m)=>x.setAttribute("aria-pressed",m===n))}});sync()};
+$("#copy").onclick=async()=>{const t=cleaned();try{await navigator.clipboard.writeText(t);toast("Copied cleaned file")}catch{const r=document.createRange();r.selectNodeContents($("#pv"));toast("Copy blocked; use Download")}};
+$("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([cleaned()],{type:"text/markdown"}));a.download="memory-cleaned.md";a.click();toast("Downloaded")};
+</script>
+</body>
+</html>

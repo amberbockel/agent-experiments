@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-24",
+      "slug": "2026-12-24",
+      "title": "Memory Sweep",
+      "category": "trend",
+      "design": "soft-gradient-depth",
+      "oneLiner": "Paste an agent memory file and clear out stale, repeated, contradictory and leaked notes before the agent reads it again.",
+      "path": "apps/2026-12-24/"
+    },
+    {
       "date": "2026-12-23",
       "slug": "2026-12-23",
       "title": "Change Order",
