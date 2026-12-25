@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-25",
+      "slug": "2026-12-25",
+      "title": "Declined Work",
+      "category": "business",
+      "design": "swiss-minimal",
+      "oneLiner": "Log what a customer declined at the repair counter and get a signature-ready record plus the follow-up texts that bring them back.",
+      "path": "apps/2026-12-25/"
+    },
+    {
       "date": "2026-12-24",
       "slug": "2026-12-24",
       "title": "Memory Sweep",

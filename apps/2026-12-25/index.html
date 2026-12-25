@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Declined Work</title>
+<style>
+:root{
+  --paper:#eceee9; --sheet:#fbfbf8; --ink:#16191c; --mute:#5d646b; --line:#cfd3cc;
+  --now:#d63a1c; --soon:#d69a00; --later:#2e8b5a; --now-bg:#fbe6e0; --soon-bg:#faf0d2; --later-bg:#dff0e6;
+  --font:"Helvetica Neue",Helvetica,"Inter","Segoe UI",Arial,sans-serif;
+  --spring:cubic-bezier(.34,1.45,.5,1);
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--paper);color:var(--ink);min-height:100dvh;line-height:1.5;font-size:16px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1200px;margin:0 auto;padding:var(--s3) var(--s2) var(--s5)}
+header{padding:var(--s3) 0 var(--s4);border-bottom:2px solid var(--ink);margin-bottom:var(--s4);display:grid;gap:var(--s2);grid-template-columns:1fr}
+h1{font-size:clamp(40px,8vw,88px);line-height:.95;letter-spacing:-.045em;font-weight:700}
+.lede{font-size:clamp(18px,2.2vw,22px);line-height:1.4;max-width:34em;letter-spacing:-.01em}
+.who{color:var(--mute);font-size:15px;max-width:44em}
+.grid{display:grid;gap:var(--s4);grid-template-columns:1fr}
+@media(min-width:960px){.grid{grid-template-columns:minmax(380px,5fr) 7fr;align-items:start}.out{position:sticky;top:var(--s2)}}
+h2{font-size:22px;letter-spacing:-.02em;line-height:1.2;margin-bottom:var(--s2)}
+section.panel{margin-bottom:var(--s4)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.fields .full{grid-column:1/-1}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],input[type=date]{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--sheet);transition:border-color .15s,box-shadow .15s}
+input:hover{border-color:#9aa09a}
+input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(22,25,28,.16)}
+.catalog{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s2)}
+.chip{min-height:44px;padding:0 14px;border:1.5px solid var(--line);background:var(--sheet);border-radius:999px;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:transform .2s var(--spring),border-color .15s,background .15s}
+.chip:hover{border-color:var(--ink)}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.dot.now{--c:var(--now)}.dot.soon{--c:var(--soon)}.dot.later{--c:var(--later)}
+.custom{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin-top:var(--s2)}
+.btn{min-height:48px;padding:0 var(--s2);border-radius:8px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;transition:transform .2s var(--spring),box-shadow .2s}
+.btn:hover{box-shadow:0 6px 16px -6px rgba(22,25,28,.5)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.rows{margin-top:var(--s3);display:grid;gap:12px}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:var(--s3);color:var(--mute)}
+.row{background:var(--sheet);border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:var(--s2);display:grid;gap:12px;animation:pop .35s var(--spring)}
+.row.now{--c:var(--now)}.row.soon{--c:var(--soon)}.row.later{--c:var(--later)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.row-top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.row-name{font-weight:600;letter-spacing:-.01em}
+.rm{width:44px;height:44px;border:0;background:transparent;border-radius:8px;font-size:22px;color:var(--mute)}
+.rm:hover{background:#0001;color:var(--ink)}
+.row-ctl{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:end}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.seg button{min-height:44px;border:0;background:transparent;font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg.dec button[aria-pressed=true][data-v=no]{background:var(--now)}
+.seg.dec button[aria-pressed=true][data-v=yes]{background:var(--later)}
+.tiers{display:grid;gap:8px;grid-column:1/-1}
+.tiers .seg{grid-template-columns:repeat(3,1fr)}
+.tiers button[aria-pressed=true].t-now{background:var(--now)}
+.tiers button[aria-pressed=true].t-soon{background:var(--soon);color:var(--ink)}
+.tiers button[aria-pressed=true].t-later{background:var(--later)}
+/* output */
+.tabs{display:flex;gap:4px;margin-bottom:var(--s2);border-bottom:1.5px solid var(--line)}
+.tab{min-height:48px;padding:0 var(--s2);border:0;background:transparent;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.paper{background:var(--sheet);border:1.5px solid var(--ink);border-radius:4px;padding:clamp(20px,4vw,40px);box-shadow:8px 8px 0 -1px rgba(22,25,28,.08),0 20px 40px -24px rgba(22,25,28,.35)}
+.sh-head{display:flex;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:var(--s2);margin-bottom:var(--s3)}
+.sh-title{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.sh-meta{font-size:14px;color:var(--mute);text-align:right;line-height:1.5}
+.sh-meta strong{color:var(--ink);font-weight:600}
+.tier{margin-bottom:var(--s3)}
+.tier-h{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.tier-sub{color:var(--mute);font-size:14px;margin:2px 0 12px 20px;max-width:48ch}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:12px 0 12px 20px;border-top:1px solid var(--line)}
+.item b{font-weight:600}
+.item p{grid-column:1;color:#343a40;font-size:15px;line-height:1.5;max-width:56ch}
+.item .pr{font-variant-numeric:tabular-nums;font-weight:600;grid-row:1;grid-column:2}
+.tot{display:flex;justify-content:space-between;padding:12px 0 0 20px;border-top:1px solid var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.approved{background:var(--later-bg);border-radius:8px;padding:12px 16px;margin-bottom:var(--s3);display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+.bundle{background:var(--soon-bg);border-radius:8px;padding:var(--s2);margin-bottom:var(--s3);font-size:15px}
+.bundle b{font-weight:700}
+.bundle.open{background:var(--now-bg)}
+.bundle+.bundle{margin-top:-12px}
+.sign{margin-top:var(--s4);display:grid;grid-template-columns:2fr 1fr;gap:var(--s3);font-size:13px;color:var(--mute)}
+.sign div{border-top:1.5px solid var(--ink);padding-top:6px}
+.fine{margin-top:var(--s2);font-size:13px;color:var(--mute);max-width:60ch}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:var(--s2)}
+.msgs{display:grid;gap:var(--s2)}
+.msg{background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;padding:var(--s2)}
+.msg-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.when{font-weight:700;letter-spacing:-.01em}
+.when span{font-weight:400;color:var(--mute);margin-left:8px;font-size:14px}
+.msg pre{font:inherit;white-space:pre-wrap;line-height:1.55;max-width:60ch;color:#262b30}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,24px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s var(--spring);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;left:-9999px}
+@media(max-width:520px){.fields{grid-template-columns:1fr}.custom{grid-template-columns:1fr 96px}.custom .btn{grid-column:1/-1}.row-ctl{grid-template-columns:1fr}.sh-meta{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}header,.in,.tabs,.actions,.toast{display:none!important}.grid{display:block}.paper{box-shadow:none;border:0;padding:0}.out{position:static}#pane-texts{display:none!important}#pane-sheet{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Declined Work</h1>
+  <p class="lede">When a customer says "not today" to a repair, record exactly what they declined and why it matters, then get the follow-up texts that bring them back.</p>
+  <p class="who">For service advisors and owners of independent repair shops. A MOTOR survey of about 700 shops found roughly half say customers are declining or delaying work, and most follow-up is still a sticky note.</p>
+</header>
+
+<div class="grid">
+<div class="in">
+  <section class="panel" aria-labelledby="h-visit">
+    <h2 id="h-visit">The visit</h2>
+    <div class="fields">
+      <div class="full"><label for="shop">Shop name</label><input id="shop" type="text" autocomplete="off" placeholder="Your shop"></div>
+      <div><label for="cust">Customer first name</label><input id="cust" type="text" autocomplete="off" placeholder="Dana"></div>
+      <div><label for="veh">Vehicle</label><input id="veh" type="text" autocomplete="off" placeholder="2016 Honda CR-V"></div>
+      <div><label for="date">Visit date</label><input id="date" type="date"></div>
+      <div><label for="rate">Labor rate per hour</label><input id="rate" type="number" inputmode="decimal" min="0" value="140"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-found">
+    <h2 id="h-found">What you found</h2>
+    <div class="catalog" id="catalog" role="group" aria-label="Common repairs"></div>
+    <form class="custom" id="customForm">
+      <div><label class="sr" for="cname">Other repair</label><input id="cname" type="text" placeholder="Something else you found"></div>
+      <div><label class="sr" for="cprice">Price</label><input id="cprice" type="number" inputmode="decimal" min="0" placeholder="Price"></div>
+      <button class="btn ghost" type="submit">Add</button>
+    </form>
+    <div class="rows" id="rows" aria-live="polite"></div>
+    <div class="actions"><button class="btn ghost" id="sample" type="button">Try a sample visit</button><button class="btn ghost" id="clear" type="button">Start over</button></div>
+  </section>
+</div>
+
+<div class="out">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-sheet" aria-selected="true" aria-controls="pane-sheet">Customer record</button>
+    <button class="tab" role="tab" id="tab-texts" aria-selected="false" aria-controls="pane-texts">Follow-up texts</button>
+  </div>
+  <div id="pane-sheet" role="tabpanel" aria-labelledby="tab-sheet"></div>
+  <div id="pane-texts" role="tabpanel" aria-labelledby="tab-texts" hidden></div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const CAT=[
+ {id:'brakeF',n:'Front brake pads and rotors',t:'now',p:420,c:'The pads are at the wear limit. Stopping takes longer, and once they wear to metal the rotors are ruined and the bill roughly doubles.'},
+ {id:'brakeR',n:'Rear brake pads',t:'soon',p:210,c:'The rear pads are thinning. They still stop the car, but waiting past the wear limit damages the rotors.'},
+ {id:'tires',n:'Tires, set of four',t:'now',p:640,c:'Tread is near the legal minimum. Wet-road stopping distance grows quickly, and a shop cannot patch a worn tire.'},
+ {id:'align',n:'Wheel alignment',t:'soon',p:119,c:'The car pulls and wears the edges of the tires. New tires on a bad alignment can wear out in half the miles.'},
+ {id:'timing',n:'Timing belt',t:'soon',p:780,g:'timing',c:'The belt is past its service interval. If it snaps on this engine, the engine stops and can be damaged beyond repair.'},
+ {id:'pump',n:'Water pump',t:'soon',p:340,g:'timing',c:'Seeping at the weep hole. A failed pump overheats the engine within minutes.'},
+ {id:'serp',n:'Serpentine belt',t:'soon',p:160,g:'belt',c:'Cracks across the ribs. When it breaks the battery stops charging and steering gets heavy.'},
+ {id:'tens',n:'Belt tensioner',t:'soon',p:210,g:'belt',c:'The tensioner is noisy and loose. It wears the new belt fast if left alone.'},
+ {id:'batt',n:'Battery',t:'soon',p:189,c:'The battery tested weak. Cold mornings are when weak batteries fail.'},
+ {id:'ball',n:'Ball joint or control arm',t:'now',p:520,g:'susp',c:'There is play in the joint. If it separates, the wheel can fold under the car.'},
+ {id:'tie',n:'Tie rod end',t:'now',p:240,g:'susp',c:'There is play in the steering linkage. The car wanders and a failed tie rod means no steering at that wheel.'},
+ {id:'strut',n:'Front struts',t:'soon',p:880,g:'susp',c:'The struts are leaking. The car bounces, stops longer, and wears tires unevenly.'},
+ {id:'plug',n:'Spark plugs',t:'soon',p:260,g:'valve',c:'Plugs are past interval. Fuel economy drops, and worn plugs can cause misfires that damage the catalytic converter.'},
+ {id:'vcg',n:'Valve cover gasket',t:'later',p:310,g:'valve',c:'A slow oil seep. It is not urgent, but oil on the belt and plugs shortens their life.'},
+ {id:'trans',n:'Transmission fluid service',t:'soon',p:289,c:'The fluid is dark and past interval. It is the cheapest protection a transmission gets.'},
+ {id:'cool',n:'Coolant flush',t:'later',p:149,c:'The coolant protection has dropped. Old coolant slowly corrodes the radiator and water pump.'},
+ {id:'bfl',n:'Brake fluid flush',t:'later',p:119,c:'The fluid has absorbed moisture. It lowers the boiling point and rusts brake parts from the inside.'},
+ {id:'cv',n:'CV axle boot',t:'soon',p:330,c:'The boot is torn and grease is flying out. Fixing the boot is cheap; replacing the axle after it fails is not.'},
+ {id:'o2',n:'Oxygen sensor',t:'later',p:230,c:'The sensor is slow. It costs fuel economy before it causes any other trouble.'},
+ {id:'cab',n:'Cabin air filter',t:'later',p:59,c:'The filter is clogged. Airflow is weaker and the cabin smells musty.'},
+ {id:'wip',n:'Wiper blades',t:'later',p:38,c:'The blades streak. This one is about seeing in rain, and takes five minutes.'}
+];
+const GROUPS={timing:{n:'timing belt and water pump',h:3.0},belt:{n:'serpentine belt and tensioner',h:.5},susp:{n:'front suspension and steering parts',h:1.0},valve:{n:'spark plugs and valve cover gasket',h:1.2}};
+const TIER={now:{n:'Safety item',sub:'Fix before you drive much more. We would not want you on the road with this.'},soon:{n:'Soon',sub:'It still works, but it is getting worse and will cost more later.'},later:{n:'Can wait',sub:'Keep an eye on it. We will remind you.'}};
+const $=s=>document.querySelector(s);
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={shop:'',cust:'',veh:'',date:new Date().toISOString().slice(0,10),rate:140,items:[],tab:'sheet'};
+try{const v=JSON.parse(localStorage.getItem('dw1')||'null');if(v&&v.items)S=Object.assign(S,v)}catch(e){}
+let uid=Date.now();
+const save=()=>{try{localStorage.setItem('dw1',JSON.stringify(S))}catch(e){}};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+
+function buildCatalog(){
+  $('#catalog').innerHTML=CAT.map(c=>`<button type="button" class="chip" data-id="${c.id}" aria-pressed="false"><span class="dot ${c.t}"></span>${esc(c.n)}</button>`).join('');
+}
+function syncChips(){document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',S.items.some(i=>i.cid===b.dataset.id)))}
+
+function addCat(id){
+  const i=S.items.findIndex(x=>x.cid===id);
+  if(i>-1){S.items.splice(i,1)}else{const c=CAT.find(x=>x.id===id);S.items.push({uid:++uid,cid:id,n:c.n,t:c.t,p:c.p,c:c.c,g:c.g||'',d:'no'})}
+  render();
+}
+function itemsBy(d){return S.items.filter(i=>i.d===d)}
+const sum=a=>a.reduce((s,i)=>s+(+i.p||0),0);
+
+function bundles(){
+  const out=[];
+  for(const k in GROUPS){
+    const m=S.items.filter(i=>i.g===k);
+    if(m.length<2)continue;
+    const saving=GROUPS[k].h*(+S.rate||0);
+    const yes=m.filter(i=>i.d==='yes'),no=m.filter(i=>i.d==='no');
+    if(!no.length)continue;
+    out.push({k,saving,open:yes.length>0,yes,no,g:GROUPS[k]});
+  }
+  return out;
+}
+
+function renderRows(){
+  const r=$('#rows');
+  if(!S.items.length){r.innerHTML='<div class="empty">Tap the repairs you found. Each one gets a plain-language reason the customer can read, and you mark what they decided.</div>';return}
+  r.innerHTML=S.items.map(i=>`<div class="row ${i.t}" data-u="${i.uid}">
+   <div class="row-top"><span class="row-name">${esc(i.n)}</span><button class="rm" aria-label="Remove ${esc(i.n)}" data-a="rm">×</button></div>
+   <div class="row-ctl">
+    <div><label for="p${i.uid}">Price</label><input id="p${i.uid}" type="number" inputmode="decimal" min="0" value="${i.p}" data-a="price"></div>
+    <div><label id="dl${i.uid}">Customer said</label><div class="seg dec" role="group" aria-labelledby="dl${i.uid}"><button data-a="dec" data-v="yes" aria-pressed="${i.d==='yes'}">Do it today</button><button data-a="dec" data-v="no" aria-pressed="${i.d==='no'}">Not today</button></div></div>
+    <div class="tiers"><label id="tl${i.uid}">How urgent</label><div class="seg" role="group" aria-labelledby="tl${i.uid}"><button class="t-now" data-a="tier" data-v="now" aria-pressed="${i.t==='now'}">Safety</button><button class="t-soon" data-a="tier" data-v="soon" aria-pressed="${i.t==='soon'}">Soon</button><button class="t-later" data-a="tier" data-v="later" aria-pressed="${i.t==='later'}">Can wait</button></div></div>
+   </div></div>`).join('');
+}
+
+function fmtDate(d,off){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+off);return x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+
+function sheetHTML(){
+  const dec=itemsBy('no'),yes=itemsBy('yes');
+  const veh=S.veh||'Vehicle',cust=S.cust||'Customer';
+  let h=`<div class="paper"><div class="sh-head"><div class="sh-title">${esc(S.shop||'Your shop')}<br>Repairs for later</div>
+   <div class="sh-meta"><strong>${esc(cust)}</strong><br>${esc(veh)}<br>${fmtDate(S.date,0)}</div></div>`;
+  if(!S.items.length)return h+'<p class="empty" style="border:0;padding:0">Add what you found and mark what the customer decided. The record builds itself here.</p></div>';
+  if(yes.length)h+=`<div class="approved"><span>Done today: ${yes.map(i=>esc(i.n)).join(', ')}</span><b data-count="${sum(yes)}">${money(sum(yes))}</b></div>`;
+  bundles().forEach(b=>{
+    const names=b.no.map(i=>esc(i.n)).join(' and ');
+    h+=b.open
+     ?`<div class="bundle open"><b>Since we are already in there:</b> we are doing ${b.yes.map(i=>esc(i.n)).join(', ')} today. Adding ${names} now saves about <b>${money(b.saving)}</b> in labor, because it is the same job.</div>`
+     :`<div class="bundle"><b>Do these together:</b> ${names} share the same labor (${b.g.n}). Booking them as one visit saves about <b>${money(b.saving)}</b> compared with two trips.</div>`;
+  });
+  if(!dec.length)h+='<p>Everything was approved today. Nothing is left open.</p>';
+  ['now','soon','later'].forEach(t=>{
+    const m=dec.filter(i=>i.t===t);if(!m.length)return;
+    h+=`<div class="tier"><div class="tier-h"><span class="dot ${t}"></span>${TIER[t].n}</div><div class="tier-sub">${TIER[t].sub}</div>`+
+     m.map(i=>`<div class="item"><b>${esc(i.n)}</b><span class="pr">${money(i.p)}</span><p>${esc(i.c)}</p></div>`).join('')+
+     `<div class="tot"><span>Subtotal</span><span>${money(sum(m))}</span></div></div>`;
+  });
+  if(dec.length)h+=`<div class="sign"><div>I was shown these repairs and chose not to do them today. Signature</div><div>Date</div></div>
+   <p class="fine">Prices are estimates and can change. Parts and labor are held for 30 days. This record is for your files and the customer's.</p>`;
+  return h+'</div>'+(dec.length?`<div class="actions"><button class="btn" data-a="print">Print or save as PDF</button><button class="btn ghost" data-a="copysheet">Copy as text</button></div>`:'');
+}
+
+function list(a){const n=a.map(i=>i.n.toLowerCase());return n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+', and '+n.slice(-1)}
+function textsHTML(){
+  const dec=itemsBy('no');
+  if(!dec.length)return '<div class="empty">No declined work yet. Mark something "Not today" and the three follow-ups write themselves.</div>';
+  const top=dec.filter(i=>i.t==='now'),soon=dec.filter(i=>i.t==='soon'),later=dec.filter(i=>i.t==='later');
+  const nm=S.cust||'there',sh=S.shop||'the shop',v=S.veh||'your car';
+  const bs=bundles().filter(b=>!b.open);
+  const m=[];
+  m.push({o:0,t:'Text',k:'Same day',b:`Hi ${nm}, it's ${sh}. Thanks for bringing in ${v} today. Here's what we noted for later: ${list(dec)}. Nothing is urgent beyond what we talked about, and we have it all written down. Reply any time and we'll find you a slot.`});
+  const lead=top.length?top:(soon.length?soon:later);
+  m.push({o:14,t:'Text',k:'Two weeks',b:top.length
+   ?`Hi ${nm}, ${sh} here. Checking in on ${v}. The ${list(top)} we flagged as a safety item is still open, and it's the one we'd do first. Any questions I can answer? I can hold a bay for you this week.`
+   :`Hi ${nm}, ${sh} here. Quick check on ${v}. The ${list(lead)} we noted is the next thing to keep an eye on. Happy to answer any questions, or quote it again.`});
+  const rest=dec.filter(i=>!lead.includes(i));
+  const bt=bs.length?` If you book ${bs[0].no.map(i=>i.n.toLowerCase()).join(' and ')} together it saves about ${money(bs[0].saving)} in labor.`:'';
+  m.push({o:42,t:'Call',k:'Six weeks',b:`Hi ${nm}, this is ${sh} calling about ${v}. We noted ${list(dec)} last time and I wanted to see how the car is running. No pressure.${bt} Would you like me to pencil in a time, or text you a fresh quote?`});
+  return `<div class="msgs">`+m.map((x,i)=>`<div class="msg"><div class="msg-h"><div class="when">${x.t} · ${x.k}<span>${fmtDate(S.date,x.o)}</span></div><button class="btn ghost" data-a="copymsg" data-i="${i}">Copy</button></div><pre>${esc(x.b)}</pre></div>`).join('')+`</div><p class="fine">Cadence: a text at two weeks and a call at six, no pressure. Edit anything before you send it.</p>`;
+  }
+function textsPlain(){const d=$('#pane-texts');return [...d.querySelectorAll('pre')].map(p=>p.textContent)}
+
+function counters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const to=+el.dataset.count;if(matchMedia('(prefers-reduced-motion:reduce)').matches||el._v===to){el._v=to;return}
+    const from=el._v||0,t0=performance.now();
+    (function f(t){const k=Math.min(1,(t-t0)/500),e=1-Math.pow(1-k,3);el.textContent=money(from+(to-from)*e);if(k<1)requestAnimationFrame(f);else el._v=to})(t0);
+  });
+}
+function renderOut(){
+  $('#pane-sheet').innerHTML=sheetHTML();
+  $('#pane-texts').innerHTML=textsHTML();
+  $('#pane-sheet').hidden=S.tab!=='sheet';$('#pane-texts').hidden=S.tab!=='texts';
+  ['sheet','texts'].forEach(t=>$('#tab-'+t).setAttribute('aria-selected',S.tab===t));
+  counters();
+}
+function render(){renderRows();syncChips();renderOut();save()}
+function outOnly(){renderOut();save()}
+
+function sheetPlain(){
+  const dec=itemsBy('no');let o=`${S.shop||'Your shop'}: repairs for later\n${S.cust||'Customer'}, ${S.veh||'vehicle'}, ${fmtDate(S.date,0)}\n\n`;
+  ['now','soon','later'].forEach(t=>{const m=dec.filter(i=>i.t===t);if(!m.length)return;o+=`${TIER[t].n.toUpperCase()}: ${TIER[t].sub}\n`+m.map(i=>` - ${i.n} ${money(i.p)}\n   ${i.c}`).join('\n')+`\n Subtotal ${money(sum(m))}\n\n`});
+  bundles().forEach(b=>{o+=`Tip: ${b.no.map(i=>i.n).join(' + ')} share labor; doing them together saves about ${money(b.saving)}.\n`});
+  return o;
+}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Select the text and copy it')}}
+
+document.addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');if(chip){addCat(chip.dataset.id);return}
+  const tab=e.target.closest('.tab');if(tab){S.tab=tab.id.replace('tab-','');outOnly();return}
+  const a=e.target.closest('[data-a]');if(!a)return;
+  const row=a.closest('.row'),it=row&&S.items.find(x=>x.uid==row.dataset.u);
+  switch(a.dataset.a){
+   case 'rm':S.items=S.items.filter(x=>x!==it);render();break;
+   case 'dec':it.d=a.dataset.v;render();break;
+   case 'tier':it.t=a.dataset.v;render();break;
+   case 'print':window.print();break;
+   case 'copysheet':copy(sheetPlain(),'Record copied');break;
+   case 'copymsg':copy(textsPlain()[+a.dataset.i],'Message copied');break;
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.a==='price'){const it=S.items.find(x=>x.uid==t.closest('.row').dataset.u);it.p=+t.value||0;outOnly()}
+  else if(t.id==='shop'){S.shop=t.value;outOnly()}
+  else if(t.id==='cust'){S.cust=t.value;outOnly()}
+  else if(t.id==='veh'){S.veh=t.value;outOnly()}
+  else if(t.id==='date'){S.date=t.value||S.date;outOnly()}
+  else if(t.id==='rate'){S.rate=+t.value||0;outOnly()}
+});
+$('#customForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('#cname').value.trim();if(!n)return;
+  S.items.push({uid:++uid,cid:'x'+uid,n,t:'soon',p:+$('#cprice').value||0,c:'Your advisor will explain this one in person.',g:'',d:'no'});
+  $('#cname').value='';$('#cprice').value='';render();
+});
+$('#sample').onclick=()=>{
+  S.shop=S.shop||'Northside Auto';S.cust='Dana';S.veh='2016 Honda CR-V, 112,400 mi';S.rate=140;
+  S.items=[];
+  [['brakeF','yes'],['timing','no'],['pump','no'],['strut','no'],['ball','no'],['cab','no']].forEach(([id,d])=>{const c=CAT.find(x=>x.id===id);S.items.push({uid:++uid,cid:id,n:c.n,t:c.t,p:c.p,c:c.c,g:c.g||'',d})});
+  fill();render();
+};
+$('#clear').onclick=()=>{S.items=[];render()};
+function fill(){$('#shop').value=S.shop;$('#cust').value=S.cust;$('#veh').value=S.veh;$('#date').value=S.date;$('#rate').value=S.rate}
+buildCatalog();fill();render();
+})();
+</script>
+</body>
+</html>
