@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Detention Claim</title>
+<style>
+:root{
+  --bg:#0e131b;--bg2:#141b26;--panel:#18212e;--line:#263245;--ink:#e9eef5;--mute:#93a1b5;
+  --amber:#f2b84b;--amber-d:#c48a1c;--ok:#7fd1a8;--bad:#f08a7a;
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:72px;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;color:var(--ink);line-height:1.5;font-size:16px;
+  background:radial-gradient(900px 500px at 85% -10%,#1b2a40 0,transparent 70%),var(--bg);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1080px;margin:0 auto;padding:var(--s4) var(--s2) var(--s6)}
+h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 var(--s2);font-weight:700;max-width:18ch}
+.lede{font-size:1.125rem;color:var(--mute);max-width:56ch;margin:0 0 var(--s5);line-height:1.6}
+.lede b{color:var(--ink);font-weight:600}
+.grid{display:grid;gap:var(--s3);grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}.sticky{position:sticky;top:var(--s2)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:var(--s3);box-shadow:0 24px 48px -28px #000}
+h2{font-size:1.125rem;margin:0 0 var(--s2);font-weight:650;letter-spacing:-.01em}
+.f{display:block;margin-bottom:var(--s2)}
+.f span{display:block;font-size:.875rem;color:var(--mute);margin-bottom:6px}
+input,select,textarea{width:100%;min-height:48px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;color-scheme:dark;transition:border-color .2s,box-shadow .2s}
+input:hover,select:hover,textarea:hover{border-color:#3a4b66}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--amber)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg2);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;min-height:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;border-radius:10px;font-size:.9375rem;color:var(--mute);text-align:center;margin:0;padding:0 8px;transition:all .25s var(--spring)}
+.seg input:checked+span{background:var(--amber);color:#1a1405;font-weight:650}
+.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.checks{display:grid;gap:8px;margin:0;padding:0;border:0}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer;transition:border-color .2s,background .2s}
+.chk:hover{border-color:#3a4b66}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--amber);flex:none}
+.chk:has(input:checked){border-color:#5a4a1f;background:#1f2229}
+.chk small{display:block;color:var(--mute);font-size:.8125rem;line-height:1.35}
+.hero{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:flex-end;justify-content:space-between}
+.amt{font-size:clamp(3.5rem,12vw,6rem);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--amber);text-shadow:0 8px 40px #f2b84b33}
+.amt.zero{color:var(--mute);text-shadow:none}
+.sub{color:var(--mute);margin-top:var(--s1);max-width:40ch}
+.badge{padding:10px 16px;border-radius:999px;font-weight:600;font-size:.9375rem;border:1px solid;transition:all .3s}
+.badge.strong{color:var(--ok);border-color:#2f5a49;background:#14261f}
+.badge.mid{color:var(--amber);border-color:#5a4a1f;background:#241f10}
+.badge.weak{color:var(--bad);border-color:#5e3430;background:#2a1715}
+.tl{margin:var(--s4) 0 var(--s2);position:relative;height:56px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.tl i{position:absolute;top:0;bottom:0;transition:left .6s var(--spring),width .6s var(--spring)}
+.tl .free{background:repeating-linear-gradient(135deg,#223049 0 8px,#1b2740 8px 16px)}
+.tl .det{background:linear-gradient(90deg,var(--amber-d),var(--amber))}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2);font-size:.8125rem;color:var(--mute);margin-bottom:var(--s3)}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s2);margin:0 0 var(--s2)}
+.facts div{border-top:1px solid var(--line);padding-top:10px}
+.facts dt{font-size:.8125rem;color:var(--mute)}
+.facts dd{margin:2px 0 0;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.warn{background:#2a1715;border:1px solid #5e3430;color:#f6c4bb;border-radius:12px;padding:12px 16px;margin:var(--s2) 0;font-size:.9375rem}
+.warn[hidden]{display:none}
+textarea{min-height:300px;resize:vertical;line-height:1.6;font-size:.9375rem;max-width:72ch}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s2)}
+button{min-height:48px;padding:0 24px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:transform .2s var(--spring),background .2s,box-shadow .2s}
+button:hover{background:#1d2837}
+button:active{transform:scale(.96)}
+button.pri{background:var(--amber);color:#1a1405;border-color:var(--amber);box-shadow:0 10px 28px -10px #f2b84b88}
+button.pri:hover{background:#ffc95e}
+.toast{position:fixed;left:50%;bottom:calc(var(--s3) + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--ok);color:#06231a;padding:12px 20px;border-radius:999px;font-weight:650;opacity:0;pointer-events:none;transition:all .35s var(--spring)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.pop{animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.97);opacity:.6}}
+.hint{color:var(--mute);font-size:.875rem;margin:0 0 var(--s2)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;color:#000}.card:not(#out),.acts,.lede,h1{display:none}#out{border:0;box-shadow:none;background:#fff}textarea{border:0;background:#fff;color:#000}.tl,.legend,.badge,.hero{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Get paid for the hours you waited.</h1>
+  <p class="lede">Truckers often wait hours at docks and get <b>nothing</b>, because the broker says there is "no proof." Enter your times and what you have on file. You get the amount owed and a claim email that brokers can't easily brush off.</p>
+
+  <div class="grid">
+    <form class="card sticky" id="f" autocomplete="off" aria-label="Load details">
+      <h2>Your load</h2>
+      <label class="f"><span>Broker and load number</span><input id="load" value="" placeholder="e.g. Northline Logistics, load 48213"></label>
+      <label class="f"><span>Stop location</span><input id="stop" placeholder="e.g. Receiver, Joliet IL"></label>
+      <label class="f"><span>Appointment time</span><input type="datetime-local" id="appt"></label>
+      <div class="row">
+        <label class="f"><span>You arrived</span><input type="datetime-local" id="arr"></label>
+        <label class="f"><span>You left</span><input type="datetime-local" id="dep"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>Free hours</span><input type="number" id="free" value="2" min="0" step="0.5" inputmode="decimal"></label>
+        <label class="f"><span>Rate per hour ($)</span><input type="number" id="rate" value="50" min="0" step="5" inputmode="decimal"></label>
+      </div>
+      <label class="f"><span>Max billable hours (leave blank if none)</span><input type="number" id="cap" min="0" step="1" placeholder="e.g. 8" inputmode="decimal"></label>
+      <div class="f"><span style="display:block;font-size:.875rem;color:var(--mute);margin-bottom:6px">Free time starts at</span>
+        <div class="seg" role="radiogroup" aria-label="Free time starts at">
+          <label><input type="radio" name="mode" value="appt" checked><span>Appointment time</span></label>
+          <label><input type="radio" name="mode" value="arr"><span>My arrival</span></label>
+        </div></div>
+      <fieldset class="checks" style="margin-top:var(--s3)"><legend class="hint" style="padding:0">What you have (tick all that are true)</legend>
+        <label class="chk"><input type="checkbox" data-w="3" id="c_rc"><div>Detention terms on the rate confirmation<small>Rate, free time, who approves</small></div></label>
+        <label class="chk"><input type="checkbox" data-w="3" id="c_call"><div>Told the broker before it started<small>Call or message at the 2-hour mark</small></div></label>
+        <label class="chk"><input type="checkbox" data-w="2" id="c_eld"><div>ELD or GPS arrival record<small>A screenshot of the dwell time</small></div></label>
+        <label class="chk"><input type="checkbox" data-w="2" id="c_bol"><div>Dock stamps on the BOL<small>In and out times, signed</small></div></label>
+      </fieldset>
+    </form>
+
+    <section class="card" id="out" aria-live="polite">
+      <div class="hero">
+        <div><div class="amt" id="amt">$0</div><div class="sub" id="sub">Enter your arrival and departure times.</div></div>
+        <div class="badge weak" id="badge">Add what you have</div>
+      </div>
+      <div class="tl" id="tl" aria-hidden="true"><i class="free" id="tFree"></i><i class="det" id="tDet"></i></div>
+      <div class="legend"><span><b style="background:#223049"></b>Free time</span><span><b style="background:var(--amber)"></b>Billable detention</span></div>
+      <dl class="facts">
+        <div><dt>Time at the dock</dt><dd id="fDock">0h 0m</dd></div>
+        <div><dt>Detention starts</dt><dd id="fStart">n/a</dd></div>
+        <div><dt>Billable hours</dt><dd id="fHrs">0.00</dd></div>
+      </dl>
+      <div class="warn" id="warn" hidden></div>
+      <h2 style="margin-top:var(--s4)">Claim email</h2>
+      <p class="hint">Edit anything before you send. It rebuilds when you change the form.</p>
+      <label class="f"><span class="sr" style="position:absolute;left:-9999px">Claim email text</span><textarea id="msg"></textarea></label>
+      <div class="acts"><button class="pri" type="button" id="copy">Copy email</button><button type="button" id="print">Print claim</button></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status">Copied</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=d=>d.toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const hm=m=>`${Math.floor(m/60)}h ${Math.round(m%60)}m`;
+const pad=n=>String(n).padStart(2,'0');
+const loc=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+let edited=false,shown=0,raf;
+// sensible starting example: a 4h45m wait on a 9:00 appointment
+const t0=new Date();t0.setHours(9,0,0,0);
+$('appt').value=loc(t0);
+$('arr').value=loc(new Date(t0.getTime()-30*60000));
+$('dep').value=loc(new Date(t0.getTime()+4*3600000+15*60000));
+
+function animate(to){
+  cancelAnimationFrame(raf);
+  const from=shown,start=performance.now();
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const step=t=>{const p=reduce?1:Math.min(1,(t-start)/600),e=1-Math.pow(1-p,3);
+    shown=from+(to-from)*e;$('amt').textContent='$'+Math.round(shown).toLocaleString();
+    if(p<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+  $('amt').classList.toggle('zero',to<=0);
+}
+function calc(){
+  const A=$('appt').value?new Date($('appt').value):null,R=$('arr').value?new Date($('arr').value):null,D=$('dep').value?new Date($('dep').value):null;
+  const free=+$('free').value||0,rate=+$('rate').value||0,cap=+$('cap').value||0;
+  const mode=document.querySelector('[name=mode]:checked').value;
+  return {A,R,D,free,rate,cap,mode};
+}
+function render(){
+  const s=calc(),warn=$('warn');let msgs=[];
+  let amount=0,hrs=0,startAt=null,dockMin=0;
+  if(s.R&&s.D){
+    dockMin=(s.D-s.R)/60000;
+    if(dockMin<=0)msgs.push('Your departure is before your arrival. Check the times.');
+    let clock=s.R;
+    if(s.mode==='appt'&&s.A)clock=new Date(Math.max(s.A,s.R));
+    startAt=new Date(clock.getTime()+s.free*3600000);
+    if(s.A&&s.R>s.A&&s.mode==='appt')msgs.push('You arrived after your appointment, so free time started when you arrived. Brokers often use this to deny claims. Mention any reason you were late only if it was not your fault.');
+    const min=Math.max(0,(s.D-startAt)/60000);
+    hrs=Math.ceil(min/15)/4; // rounded up to the next 15 minutes
+    if(s.cap&&hrs>s.cap){hrs=s.cap;msgs.push(`Capped at ${s.cap} hours by your rate confirmation.`)}
+    amount=hrs*s.rate;
+  }
+  animate(amount);
+  $('sub').textContent=amount>0?`${hrs.toFixed(2)} billable hours at $${s.rate}/hr after ${s.free} free.`:(s.R&&s.D?'You left inside your free time, so there is nothing to bill.':'Enter your arrival and departure times.');
+  $('fDock').textContent=dockMin>0?hm(dockMin):'0h 0m';
+  $('fStart').textContent=startAt?startAt.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'n/a';
+  $('fHrs').textContent=hrs.toFixed(2);
+  // timeline
+  if(s.R&&s.D&&dockMin>0){
+    const tot=dockMin,fmin=Math.min(tot,Math.max(0,(startAt-s.R)/60000));
+    $('tFree').style.left='0%';$('tFree').style.width=(fmin/tot*100)+'%';
+    $('tDet').style.left=(fmin/tot*100)+'%';$('tDet').style.width=(100-fmin/tot*100)+'%';
+  }else{$('tFree').style.width='0';$('tDet').style.width='0'}
+  // evidence strength
+  const w=[...document.querySelectorAll('.chk input')].reduce((a,c)=>a+(c.checked?+c.dataset.w:0),0);
+  const b=$('badge');
+  const lvl=w>=8?['strong','Strong claim']:w>=5?['mid','Decent claim']:['weak','Weak: add proof'];
+  b.className='badge '+lvl[0];b.textContent=lvl[1];
+  if(!$('c_rc').checked)msgs.push('No detention terms on the rate confirmation is the biggest reason claims get denied. Ask for a written confirmation now, before you send this.');
+  if(!$('c_call').checked)msgs.push('If you did not notify the broker, say so honestly in the email and ask them to approve it as a courtesy. Notify earlier on the next load.');
+  warn.hidden=!msgs.length;warn.innerHTML=msgs.map(m=>'<div>'+m.replace(/</g,'&lt;')+'</div>').join('');
+  if(!edited)$('msg').value=email(s,amount,hrs,startAt);
+}
+function email(s,amount,hrs,startAt){
+  if(!(s.R&&s.D)||amount<=0)return 'Enter times where you waited past your free time and your claim email will appear here.';
+  const load=$('load').value||'[broker and load number]',stop=$('stop').value||'the stop';
+  const proof=[];
+  if($('c_rc').checked)proof.push('the detention terms on the signed rate confirmation');
+  if($('c_eld').checked)proof.push('ELD/GPS dwell-time record (attached)');
+  if($('c_bol').checked)proof.push('BOL with dock in/out stamps (attached)');
+  const notified=$('c_call').checked?'I notified you that detention was starting.':'';
+  return `Subject: Detention invoice, ${load}
+
+Hello,
+
+Please approve detention for ${load}.
+
+Stop: ${stop}
+Appointment: ${s.A?fmt(s.A):'n/a'}
+Arrived: ${fmt(s.R)}
+Departed: ${fmt(s.D)}
+Free time: ${s.free} hours (${s.mode==='appt'?'from the appointment time, or arrival if later':'from arrival'})
+Detention started: ${fmt(startAt)}
+Billable time: ${hrs.toFixed(2)} hours at $${s.rate}/hr${s.cap?` (cap ${s.cap} hrs)`:''}
+
+Amount due: $${amount.toFixed(2)}
+
+${notified?notified+'\n':''}${proof.length?'Documentation: '+proof.join('; ')+'.\n':''}
+Please confirm approval, or tell me exactly what is missing, by end of day tomorrow so I can invoice with the load.
+
+Thank you.`;
+}
+document.querySelectorAll('#f input').forEach(e=>e.addEventListener('input',()=>{edited=false;render()}));
+$('msg').addEventListener('input',()=>{edited=true});
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('msg').value)}catch(e){$('msg').select();document.execCommand('copy')}
+  const t=$('toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);
+};
+$('print').onclick=()=>print();
+render();
+</script>
+</body>
+</html>

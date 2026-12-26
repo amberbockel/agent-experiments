@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-26",
+      "slug": "2026-12-26",
+      "title": "Detention Claim",
+      "category": "business",
+      "design": "minimal-dark",
+      "oneLiner": "Truckers enter dock times and get the detention owed, an evidence-strength check, and a claim email brokers can't brush off.",
+      "path": "apps/2026-12-26/"
+    },
+    {
       "date": "2026-12-25",
       "slug": "2026-12-25",
       "title": "Declined Work",
