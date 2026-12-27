@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ratio Breaks: break plans that keep every room in ratio</title>
+<meta name="description" content="Enter your rooms and staff. Get a break and lunch plan for every teacher that never drops a classroom below its required ratio.">
+<style>
+:root{
+  --lichen:#E6EEDF; --paper:#F7FAF2; --fir:#1B2E24; --moss:#35634A; --fern:#8DBB78; --fern-soft:#CDE2BF;
+  --pond:#2C6E78; --sun:#E0A526; --berry:#A63A5A; --muted:#51655A; --line:rgba(27,46,36,.16);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif;
+  --sans:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Nunito","Segoe UI",system-ui,sans-serif;
+  --leaf:40px 10px 40px 10px; --leaf-s:22px 8px 22px 8px;
+  --spring:cubic-bezier(.34,1.45,.5,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font:16px/1.55 var(--sans);color:var(--fir);background:
+  radial-gradient(60rem 40rem at -10% -10%,rgba(141,187,120,.45),transparent 60%),
+  radial-gradient(50rem 36rem at 110% 8%,rgba(44,110,120,.16),transparent 62%),
+  radial-gradient(40rem 30rem at 50% 120%,rgba(224,165,38,.14),transparent 60%),var(--lichen);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pond);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 20px 72px}
+header.hero{max-width:820px;padding:24px 0 32px}
+h1{font:600 clamp(1.95rem,5.2vw,3.05rem)/1.1 var(--serif);letter-spacing:-.015em;margin:0 0 16px;max-width:19ch;text-wrap:balance}
+.lead{font-size:1.125rem;line-height:1.6;max-width:60ch;margin:0;color:#2c4337}
+.lead b{font-weight:650}
+h2{font:600 1.5rem/1.2 var(--serif);margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--muted);font-size:.9375rem;max-width:62ch}
+.grid{display:grid;gap:24px;grid-template-areas:"summary" "setup" "plan"}
+.summary{grid-area:summary}.setup{grid-area:setup}.plan{grid-area:plan;min-width:0}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(360px,440px) minmax(0,1fr);grid-template-areas:"setup summary" "setup plan";align-items:start}}
+.panel{background:var(--paper);border-radius:var(--leaf);padding:24px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 18px 40px -22px rgba(27,46,36,.35)}
+@media(max-width:520px){.panel{padding:20px 16px;border-radius:28px 8px 28px 8px}}
+.panel+.panel{margin-top:24px}
+
+/* summary */
+.status{position:relative;overflow:hidden;color:#fff;background:linear-gradient(140deg,#2f5b43,#1e3d2d 70%);border-radius:var(--leaf);padding:28px 28px 24px;box-shadow:0 24px 44px -24px rgba(30,61,45,.8);transition:background .5s}
+.status.bad{background:linear-gradient(140deg,#8c3351,#5e2037 75%);box-shadow:0 24px 44px -24px rgba(94,32,55,.8)}
+.status.idle{background:linear-gradient(140deg,#3d5a66,#2a4048)}
+.status::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:62% 38% 55% 45%;background:rgba(255,255,255,.07);pointer-events:none}
+.status h2{font-size:clamp(1.4rem,3.4vw,1.9rem);line-height:1.2;max-width:26ch;margin-bottom:8px;position:relative}
+.status p{margin:0;color:rgba(255,255,255,.86);max-width:62ch;position:relative}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:20px;position:relative}
+.stat b{display:block;font:600 2.25rem/1 var(--serif);font-variant-numeric:tabular-nums}
+.stat span{font-size:.875rem;color:rgba(255,255,255,.8)}
+.fixes{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:8px;position:relative}
+.fixes li{background:rgba(255,255,255,.12);border-radius:16px 6px 16px 6px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.fixes span{flex:1 1 240px}
+.btn{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--fir);color:#fff;font-weight:600;cursor:pointer;transition:transform .25s var(--spring),box-shadow .25s,background .2s;box-shadow:0 8px 18px -10px rgba(27,46,36,.7)}
+.btn:hover{background:#0f1d16}.btn:active{transform:scale(.95)}
+.btn.light{background:#fff;color:#5e2037}.btn.light:hover{background:#ffe9ef}
+.btn.ghost{background:transparent;color:var(--fir);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{background:rgba(53,99,74,.1)}
+.btn.small{min-height:44px;padding:0 16px;font-size:.9375rem}
+
+/* setup */
+.setup h2{margin-bottom:4px}
+.group-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 8px}
+.group-title h3{font:600 1.125rem/1.2 var(--serif);margin:0}
+.card{background:#fff;border-radius:var(--leaf-s);padding:16px;margin-bottom:12px;box-shadow:0 8px 20px -16px rgba(27,46,36,.5);border:1px solid rgba(27,46,36,.06)}
+.card .swatch{width:12px;height:12px;border-radius:50% 50% 50% 0;display:inline-block;margin-right:8px;transform:rotate(-45deg)}
+.row{display:grid;gap:12px;grid-template-columns:repeat(6,1fr)}
+.row .f2{grid-column:span 2}.row .f3{grid-column:span 3}.row .f6{grid-column:1/-1}
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:.8125rem;color:var(--muted);font-weight:600;min-width:0}
+input[type=text],input[type=number],input[type=time],select{min-height:44px;width:100%;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--fir);font-size:1rem;transition:border-color .2s,box-shadow .2s}
+input:hover,select:hover{border-color:rgba(27,46,36,.35)}
+input:focus,select:focus{border-color:var(--pond);box-shadow:0 0 0 3px rgba(44,110,120,.2);outline:none}
+.ratio-line{display:flex;align-items:center;gap:8px;font-size:.9375rem}
+.ratio-line input{width:72px}
+.need{font-size:.875rem;color:var(--moss);font-weight:600;margin-top:4px}
+details.nap{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+details.nap summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.9375rem;color:var(--muted);font-weight:600}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.9375rem;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--moss)}
+.x{width:44px;height:44px;border:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--muted);font-size:1.25rem;line-height:1;transition:background .2s,color .2s,transform .25s var(--spring)}
+.x:hover{background:rgba(166,58,90,.12);color:var(--berry)}.x:active{transform:scale(.88)}
+.staff-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 12px;align-items:end}
+.staff-row .nm{grid-column:1/3;grid-row:1}
+.staff-row .rm-wrap{grid-column:3;grid-row:1;justify-self:end}
+.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.note{font-size:.8125rem;color:var(--muted);margin:8px 0 0;max-width:62ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+
+/* chart */
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.875rem;color:var(--muted);margin:0 0 16px;padding:0;list-style:none}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50% 50% 50% 4px;margin-right:6px;vertical-align:-2px}
+.scroller{overflow-x:auto;padding-bottom:8px;margin:0 -8px;padding:0 8px 8px;-webkit-overflow-scrolling:touch}
+.chart{min-width:720px;position:relative}
+.lane{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:12px;margin-bottom:6px}
+.lane .lbl{position:sticky;left:0;font-size:.875rem;font-weight:600;line-height:1.2;background:linear-gradient(90deg,var(--paper) 85%,transparent);padding:4px 0;z-index:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane .lbl small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+.track{position:relative;height:26px;border-radius:13px 4px 13px 4px;background:rgba(27,46,36,.06);overflow:hidden}
+.track.t{height:22px}
+.seg{position:absolute;top:0;bottom:0}
+.seg.plus{background:var(--fern-soft)}.seg.ok{background:var(--fern)}.seg.cov{background:var(--pond)}.seg.gap{background:var(--berry);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)}
+.shift{position:absolute;top:6px;bottom:6px;background:var(--fern-soft);border-radius:8px}
+.pill{position:absolute;top:2px;bottom:2px;border-radius:7px;background:var(--pond);color:#fff;font-size:.6875rem;line-height:18px;text-align:center;overflow:hidden;box-shadow:0 2px 6px -2px rgba(44,110,120,.7)}
+.pill.l{background:var(--moss)}
+.ticks{position:relative;height:20px;margin-left:124px;margin-bottom:4px;font-size:.75rem;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.gridlines{position:absolute;left:124px;right:0;top:20px;bottom:0;pointer-events:none;z-index:1}
+.gridlines i{position:absolute;top:0;bottom:0;width:1px;background:rgba(27,46,36,.07)}
+.reveal .track{animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+.reveal .lane:nth-child(2) .track{animation-delay:.05s}.reveal .lane:nth-child(3) .track{animation-delay:.12s}.reveal .lane:nth-child(4) .track{animation-delay:.19s}.reveal .lane:nth-child(5) .track{animation-delay:.26s}
+@keyframes grow{from{clip-path:inset(0 100% 0 0 round 13px)}to{clip-path:inset(0 0 0 0 round 13px)}}
+.chart h3{font:600 1rem/1.2 var(--serif);margin:20px 0 8px}
+.chart h3:first-child{margin-top:0}
+
+/* cards */
+.people{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.person{background:#fff;border-radius:var(--leaf-s);padding:16px;border:1px solid rgba(27,46,36,.06);box-shadow:0 8px 20px -16px rgba(27,46,36,.5)}
+.person h4{margin:0;font:600 1.125rem/1.25 var(--serif)}
+.person .meta{font-size:.8125rem;color:var(--muted);margin-bottom:8px}
+.person ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.person li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.9375rem;padding-top:8px;border-top:1px solid var(--line)}
+.person li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.person li em{grid-column:2;font-style:normal;font-size:.8125rem;color:var(--muted)}
+.person li em.warn{color:var(--berry);font-weight:600}
+.person .none{color:var(--muted);font-size:.9375rem}
+.covers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.covers li{display:flex;flex-wrap:wrap;gap:4px 12px;background:#fff;border-radius:14px 5px 14px 5px;padding:10px 14px;font-size:.9375rem}
+.covers b{font-variant-numeric:tabular-nums}
+.empty{padding:32px 16px;text-align:center;color:var(--muted);max-width:44ch;margin:0 auto}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--fir);color:#fff;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--spring);z-index:10}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}.setup,.tools,.btn,.legend{display:none!important}.grid{display:block}.panel,.status{box-shadow:none;background:#fff;color:#000;border:1px solid #999}.status h2,.status p,.stat span{color:#000}.status.bad,.status{background:#fff}.scroller{overflow:visible}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>Give every teacher a break and keep every room in ratio.</h1>
+  <p class="lead">For child care directors who build the daily break chart by hand. <b>Enter your rooms and staff, and get a break and lunch time for each person</b>, plus who steps in to cover. A sample center is loaded so you can see it work, then replace it with yours.</p>
+</header>
+
+<main class="grid">
+  <section class="summary" aria-live="polite" id="summary"></section>
+
+  <section class="setup panel" aria-label="Your center">
+    <h2>Your center</h2>
+    <p class="sub">Changes save in this browser and the plan updates as you type. Nothing leaves your device.</p>
+    <div class="tools">
+      <button class="btn ghost small" id="sampleBtn" type="button">Load sample center</button>
+      <button class="btn ghost small" id="clearBtn" type="button">Start empty</button>
+    </div>
+
+    <div class="group-title"><h3>Rooms</h3><button class="btn small" id="addRoom" type="button">Add room</button></div>
+    <div id="rooms"></div>
+
+    <div class="group-title"><h3>Staff</h3><button class="btn small" id="addStaff" type="button">Add person</button></div>
+    <div id="staff"></div>
+
+    <div class="group-title"><h3>Break rules</h3></div>
+    <div class="settings">
+      <label class="fld">Break (min)<input type="number" inputmode="numeric" min="5" max="30" step="5" data-set="breakLen"></label>
+      <label class="fld">Lunch (min)<input type="number" inputmode="numeric" min="15" max="60" step="5" data-set="lunchLen"></label>
+      <label class="fld">Lunch starts by (hr)<input type="number" inputmode="decimal" min="3.5" max="6" step="0.25" data-set="lunchBy"></label>
+    </div>
+    <label class="chk"><input type="checkbox" data-set="lend"> Teachers with an extra adult in their room can cover another room</label>
+    <p class="note">Rule of thumb used: one break per 4 hours worked, plus a lunch on shifts of 6 hours or more. Ratios and nap rules differ by state, so enter the numbers from your own licensing rules.</p>
+  </section>
+
+  <section class="plan" id="plan"></section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const SLOT=5, KEY='ratio-breaks-v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const toMin=t=>{const [h,m]=(t||'0:0').split(':').map(Number);return h*60+(m||0)};
+const fmt=m=>{const h=Math.floor(m/60)%24,mm=String(m%60).padStart(2,'0');return `${h%12||12}:${mm} ${h<12?'am':'pm'}`};
+const fmtH=m=>{const h=Math.floor(m/60)%24;return `${h%12||12}${h<12?'a':'p'}`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COLORS=['#8DBB78','#2C6E78','#E0A526','#A63A5A','#6C8EBF','#7A5C99'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function sample(){
+  const R=[
+    {id:'inf',name:'Infants',kids:8,ratio:4,from:'07:00',to:'17:30'},
+    {id:'tod',name:'Toddlers',kids:12,ratio:6,from:'07:00',to:'17:30'},
+    {id:'pre',name:'Preschool',kids:20,ratio:10,from:'08:00',to:'17:30'}];
+  R.forEach(r=>Object.assign(r,{napOn:false,napFrom:'12:30',napTo:'14:30',napRatio:r.ratio+2}));
+  const P=(name,room,start,end)=>({id:uid(),name,room,start,end});
+  return {rooms:R,staff:[
+    P('Maya','inf','06:45','15:15'),P('Jo','inf','07:00','15:30'),P('Priya','inf','09:30','18:00'),P('Lena','inf','10:00','18:00'),
+    P('Ana','tod','07:00','15:30'),P('Ben','tod','07:00','16:00'),P('Cal','tod','09:30','18:00'),P('Dee','tod','10:00','18:00'),
+    P('Eli','pre','07:45','16:00'),P('Fay','pre','08:00','16:30'),P('Gus','pre','09:30','18:00'),P('Hana','pre','10:00','18:00'),
+    P('Dana (director)','float','08:00','17:00'),P('Omar','float','10:30','18:30')],
+    breakLen:15,lunchLen:30,lunchBy:5,lend:false};
+}
+function empty(){return {rooms:[{id:uid(),name:'Room 1',kids:10,ratio:5,from:'08:00',to:'17:00',napOn:false,napFrom:'12:30',napTo:'14:30',napRatio:8}],staff:[],breakLen:15,lunchLen:30,lunchBy:5,lend:false}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rooms&&s.staff)return s}catch(e){}return sample()}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- solver ---------- */
+function solve(S){
+  const rooms=S.rooms;
+  const staff=S.staff.map(s=>({...s,rm:rooms.findIndex(r=>r.id===s.room),a:toMin(s.start),b:toMin(s.end)})).filter(s=>s.b>s.a);
+  if(!rooms.length||!staff.length) return null;
+  const lend=!!S.lend, nR=rooms.length;
+  let t0=Infinity,t1=0;
+  staff.forEach(s=>{t0=Math.min(t0,s.a);t1=Math.max(t1,s.b)});
+  rooms.forEach(r=>{if(r.kids>0){t0=Math.min(t0,toMin(r.from));t1=Math.max(t1,toMin(r.to))}});
+  t0=Math.floor(t0/60)*60;t1=Math.ceil(t1/60)*60;
+  const N=(t1-t0)/SLOT, ix=m=>Math.round((m-t0)/SLOT);
+  const need=rooms.map(r=>{const a=new Int16Array(N);
+    if(r.kids>0&&r.ratio>0){
+      const base=Math.ceil(r.kids/r.ratio-1e-9);
+      const nap=(r.napOn&&r.napRatio>0)?Math.ceil(r.kids/r.napRatio-1e-9):base;
+      const f=ix(toMin(r.from)),t=ix(toMin(r.to)),nf=ix(toMin(r.napFrom)),nt=ix(toMin(r.napTo));
+      for(let i=Math.max(0,f);i<Math.min(N,t);i++)a[i]=(r.napOn&&i>=nf&&i<nt)?nap:base;
+    }return a});
+  const on=rooms.map(()=>new Int16Array(N)), fl=new Int16Array(N);
+  staff.forEach(s=>{for(let i=Math.max(0,ix(s.a));i<Math.min(N,ix(s.b));i++){s.rm<0?fl[i]++:on[s.rm][i]++}});
+
+  const bl=Math.max(1,Math.round(S.breakLen/SLOT)), ll=Math.max(1,Math.round(S.lunchLen/SLOT));
+  const lunchBy=Math.max(3.5,+S.lunchBy||5);
+  const tasks=[];
+  staff.forEach((s,si)=>{
+    const D=(s.b-s.a)/60,a=ix(s.a),b=ix(s.b),h=x=>a+Math.round(x*60/SLOT);
+    const n=Math.floor(D/4), lunch=D>=6;
+    const add=(kind,len,lo,hi)=>{hi=Math.min(hi,b-len-6);if(hi<lo)hi=lo;if(lo+len>b)return;tasks.push({si,kind,len,lo,hi,p:-1})};
+    if(lunch){
+      if(n>=1)add('break',bl,h(1.5),h(3));
+      add('lunch',ll,h(Math.min(3.25,lunchBy-.5)),h(lunchBy));
+      if(n>=2)add('break',bl,h(5.5),h(D-1));
+    }else if(n>=1)add('break',bl,h(1.5),h(Math.max(1.5,D-1.5)));
+  });
+
+  const f=s=>s<0?1000*-s:s===0?4:s===1?1:0;
+  const slack=i=>{let d=0,u=0;for(let r=0;r<nR;r++){const x=need[r][i]-on[r][i];if(x>0)d+=x;else if(lend)u-=x}return fl[i]+u-d};
+  const apply=(s,p,len,v)=>{for(let i=p;i<p+len;i++){s.rm<0?fl[i]+=v:on[s.rm][i]+=v}};
+  const overlaps=(t,p)=>tasks.some(o=>o!==t&&o.si===t.si&&o.p>=0&&p<o.p+o.len&&o.p<p+t.len);
+  const costAt=(t,p)=>{const s=staff[t.si];let b=0,a=0;
+    for(let i=p;i<p+t.len;i++)b+=f(slack(i));
+    apply(s,p,t.len,-1);for(let i=p;i<p+t.len;i++)a+=f(slack(i));apply(s,p,t.len,1);
+    return a-b+(((p%3)+3)%3?.4:0)+.02*Math.abs(p-(t.lo+t.hi)/2)};
+  const place=t=>{let best=-1,bc=Infinity;
+    for(let p=t.lo;p<=t.hi;p++){if(overlaps(t,p))continue;const c=costAt(t,p);if(c<bc){bc=c;best=p}}
+    if(best>=0){t.p=best;apply(staff[t.si],best,t.len,-1)}return best};
+  const order=[...tasks].sort((x,y)=>(x.hi-x.lo)-(y.hi-y.lo));
+  order.forEach(place);
+  for(let r=0;r<4;r++){let ch=false;
+    order.forEach(t=>{const old=t.p;if(old>=0){apply(staff[t.si],old,t.len,1);t.p=-1}place(t);if(t.p!==old)ch=true});
+    if(!ch)break}
+
+  const brk=staff.map(()=>new Uint8Array(N));
+  tasks.forEach(t=>{if(t.p>=0)for(let i=t.p;i<t.p+t.len;i++)brk[t.si][i]=1});
+  const covered=rooms.map(()=>new Int16Array(N)), gap=rooms.map(()=>new Int16Array(N));
+  const coverSlots=[]; let prev={};
+  for(let i=0;i<N;i++){
+    const def=rooms.map((_,r)=>Math.max(0,need[r][i]-on[r][i]));
+    const lenders=[];
+    staff.forEach((s,si)=>{if(s.rm<0&&ix(s.a)<=i&&i<ix(s.b)&&!brk[si][i])lenders.push(si)});
+    if(lend)rooms.forEach((_,r)=>{let sur=on[r][i]-need[r][i];if(sur>0)staff.forEach((s,si)=>{if(sur>0&&s.rm===r&&ix(s.a)<=i&&i<ix(s.b)&&!brk[si][i]){lenders.push(si);sur--}})});
+    const cur={},left=def.slice(),free=[];
+    lenders.forEach(si=>{const r=prev[si];if(r!==undefined&&left[r]>0){cur[si]=r;left[r]--}else free.push(si)});
+    free.forEach(si=>{let br=-1;left.forEach((d,r)=>{if(d>0&&(br<0||d>left[br]))br=r});if(br>=0){cur[si]=br;left[br]--}});
+    Object.entries(cur).forEach(([si,r])=>{covered[r][i]++;coverSlots.push({i,si:+si,r})});
+    left.forEach((d,r)=>gap[r][i]=d);
+    prev=cur;
+  }
+  const runs=[];const open={};
+  for(let i=0;i<=N;i++){const here={};coverSlots.filter(c=>c.i===i).forEach(c=>here[c.si+'_'+c.r]=c);
+    Object.keys(open).forEach(k=>{if(!here[k]){runs.push(open[k]);delete open[k]}});
+    Object.keys(here).forEach(k=>{if(open[k])open[k].to=i+1;else open[k]={si:here[k].si,r:here[k].r,from:i,to:i+1}})}
+  const gapTot=new Int16Array(N);for(let i=0;i<N;i++)for(let r=0;r<nR;r++)gapTot[i]+=gap[r][i];
+  const gaps=[];
+  rooms.forEach((rm,r)=>{let st=-1,mx=0;for(let i=0;i<=N;i++){const g=i<N?gap[r][i]:0;if(g>0){if(st<0){st=i;mx=0}mx=Math.max(mx,g)}else if(st>=0){gaps.push({r,from:st,to:i,n:mx});st=-1}}});
+  return {rooms,staff,tasks:tasks.filter(t=>t.p>=0),skipped:tasks.length-tasks.filter(t=>t.p>=0).length,t0,t1,N,need,on,fl,covered,gap,gapTot,runs,gaps,ix,brk,SLOT};
+}
+
+/* ---------- render ---------- */
+let first=true;
+const count=(el,to)=>{const from=+el.dataset.v||0;el.dataset.v=to;if(reduce||from===to){el.textContent=to;return}
+  const t=performance.now();const tick=n=>{const k=Math.min(1,(n-t)/600),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)};
+const mm=(P,i)=>P.t0+i*SLOT;
+const dur=m=>m>=60&&m%60===0?`${m/60} hr`:`${m} min`;
+
+function renderSummary(P){
+  const el=$('#summary');
+  if(!P){el.innerHTML=`<div class="status idle"><h2>Add a room and the people working in it.</h2><p>As soon as you have at least one room with children and one person on shift, your break plan appears here.</p></div>`;return}
+  const nBreaks=P.tasks.length;
+  const gapMin=P.gapTot.reduce((a,b)=>a+(b>0?1:0),0)*SLOT;
+  const bad=P.gaps.length>0;
+  const needCover=P.tasks.filter(t=>{const s=P.staff[t.si];if(s.rm<0)return false;for(let i=t.p;i<t.p+t.len;i++)if(P.covered[s.rm][i]>0)return true;return false}).length;
+  let head,body,fixes='';
+  if(!nBreaks&&!bad){head='No breaks are needed yet.';body='Everyone is on shift for under 4 hours, and every room stays in ratio.'}
+  else if(!bad){head=`All ${nBreaks} breaks fit. Every room stays in ratio all day.`;
+    body=needCover?`${needCover} of them need someone to step in, and the cover list below says who and when. The rest happen while the room has an adult to spare.`:'Each break happens while the room still has an adult to spare.'}
+  else{
+    const n=P.gaps.length;
+    head=`${n} stretch${n>1?'es':''} of the day can't be covered with the staff you entered.`;
+    body='These are the times a room drops below ratio even after the best possible break placement. Add a person for just that window and the plan will use them.';
+    const merged=[];P.gaps.slice().sort((a,b)=>a.from-b.from).forEach(g=>{const l=merged[merged.length-1];if(l&&g.from<=l.to+6){l.to=Math.max(l.to,g.to);l.n=Math.max(l.n,g.n);l.rooms.add(P.rooms[g.r].name)}else merged.push({...g,rooms:new Set([P.rooms[g.r].name])})});
+    fixes='<ul class="fixes">'+merged.map(g=>{
+      const a=Math.floor(mm(P,g.from)/30)*30-30,b=Math.ceil(mm(P,g.to)/30)*30+30;
+      return `<li><span><b>${[...g.rooms].map(esc).join(' and ')}</b> is short ${g.n} adult${g.n>1?'s':''} from ${fmt(mm(P,g.from))} to ${fmt(mm(P,g.to))}.</span><button class="btn light small" data-fix="${a},${b},${g.n}" type="button">Add ${g.n>1?g.n+' floats':'a float'} ${fmt(a)} to ${fmt(b)}</button></li>`}).join('')+'</ul>';
+  }
+  el.innerHTML=`<div class="status ${bad?'bad':''}"><h2>${head}</h2><p>${body}</p>
+    <div class="stats"><div class="stat"><b data-n="${nBreaks}">0</b><span>breaks and lunches placed</span></div>
+    <div class="stat"><b data-n="${bad?P.gaps.length:needCover}">0</b><span>${bad?'uncovered stretches':'covered by a float'}</span></div>
+    <div class="stat"><b data-n="${gapMin}">0</b><span>minutes below ratio</span></div></div>${fixes}</div>`;
+  el.querySelectorAll('[data-n]').forEach(b=>{b.dataset.v=0;count(b,+b.dataset.n)});
+}
+
+function runsFor(P,r){
+  const segs=[];let cur=null;
+  for(let i=0;i<=P.N;i++){
+    let st=null;
+    if(i<P.N&&P.need[r][i]>0){st=P.gap[r][i]>0?'gap':P.covered[r][i]>0?'cov':P.on[r][i]>P.need[r][i]?'plus':'ok'}
+    if(cur&&cur.st!==st){segs.push(cur);cur=null}
+    if(st&&!cur)cur={st,a:i,b:i+1};else if(cur)cur.b=i+1;
+  }return segs}
+const pct=(i,P)=>(i/P.N*100).toFixed(3)+'%';
+const stateName={plus:'extra adult',ok:'exactly at ratio',cov:'covered by a float',gap:'below ratio'};
+
+function renderPlan(P){
+  const el=$('#plan');
+  if(!P){el.innerHTML='';return}
+  const hours=[];for(let m=P.t0;m<=P.t1;m+=60)hours.push(m);
+  const ticks=`<div class="ticks">${hours.map(m=>`<span style="left:${((m-P.t0)/(P.t1-P.t0)*100).toFixed(2)}%">${fmtH(m)}</span>`).join('')}</div>`;
+  const lines=`<div class="gridlines">${hours.map(m=>`<i style="left:${((m-P.t0)/(P.t1-P.t0)*100).toFixed(2)}%"></i>`).join('')}</div>`;
+  const roomLanes=P.rooms.map((r,ri)=>{
+    const peak=Math.max(0,...P.need[ri]);
+    const segs=runsFor(P,ri).map(s=>`<div class="seg ${s.st}" aria-hidden="true" title="${esc(r.name)}, ${fmt(mm(P,s.a))} to ${fmt(mm(P,s.b))}: ${stateName[s.st]}" style="left:${pct(s.a,P)};width:${((s.b-s.a)/P.N*100).toFixed(3)}%"></div>`).join('');
+    return `<div class="lane"><div class="lbl">${esc(r.name||'Room')}<small>${r.kids||0} children, needs ${peak}</small></div><div class="track">${segs}</div></div>`}).join('');
+  const order=P.staff.map((s,i)=>i).sort((a,b)=>(P.staff[a].rm<0)-(P.staff[b].rm<0)||P.staff[a].rm-P.staff[b].rm);
+  const staffLanes=order.map(si=>{const s=P.staff[si];
+    const pills=P.tasks.filter(t=>t.si===si).map(t=>`<div class="pill ${t.kind==='lunch'?'l':''}" aria-hidden="true" title="${esc(s.name)}: ${t.kind} ${fmt(mm(P,t.p))} to ${fmt(mm(P,t.p+t.len))}" style="left:${pct(t.p,P)};width:${(t.len/P.N*100).toFixed(3)}%">${t.kind==='lunch'?'Lunch':''}</div>`).join('');
+    return `<div class="lane"><div class="lbl">${esc(s.name||'Unnamed')}<small>${s.rm<0?'Floater':esc(P.rooms[s.rm].name)}</small></div><div class="track t"><div class="shift" style="left:${pct(P.ix(s.a),P)};width:${((P.ix(s.b)-P.ix(s.a))/P.N*100).toFixed(3)}%"></div>${pills}</div></div>`}).join('');
+
+  const cards=order.map(si=>{const s=P.staff[si];
+    const mine=P.tasks.filter(t=>t.si===si).sort((a,b)=>a.p-b.p);
+    const li=mine.map(t=>{
+      let note='';
+      if(s.rm>=0){
+        const who=new Set();let short=false;
+        P.runs.filter(r=>r.r===s.rm&&r.from<t.p+t.len&&r.to>t.p).forEach(r=>who.add(P.staff[r.si].name));
+        for(let i=t.p;i<t.p+t.len;i++)if(P.gap[s.rm][i]>0)short=true;
+        note=short?`<em class="warn">${esc(P.rooms[s.rm].name)} is below ratio during this ${t.kind}</em>`:who.size?`<em>${[...who].map(esc).join(' and ')} covers ${esc(P.rooms[s.rm].name)}</em>`:`<em>Room stays in ratio without cover</em>`;
+      }
+      return `<li><b>${fmt(mm(P,t.p))}</b><span>${t.kind==='lunch'?'Lunch':'Break'}, ${dur(t.len*SLOT)}</span>${note}</li>`}).join('');
+    return `<article class="person"><h4>${esc(s.name||'Unnamed')}</h4><div class="meta">${s.rm<0?'Floater':esc(P.rooms[s.rm].name)}, ${fmt(s.a)} to ${fmt(s.b)}</div>${li?`<ul>${li}</ul>`:'<p class="none">Shift is under 4 hours, so no break is due.</p>'}</article>`}).join('');
+
+  const runs=P.runs.slice().sort((a,b)=>a.from-b.from||a.r-b.r).map(r=>`<li><b>${fmt(mm(P,r.from))} to ${fmt(mm(P,r.to))}</b><span>${esc(P.staff[r.si].name)} covers ${esc(P.rooms[r.r].name)}</span></li>`).join('');
+
+  el.innerHTML=`
+  <div class="panel"><h2>Room coverage through the day</h2><p class="sub">Each bar is a room. Teal means a floater is standing in while a teacher is on break.</p>
+    <ul class="legend"><li><i style="background:var(--fern-soft)"></i>Extra adult</li><li><i style="background:var(--fern)"></i>Exactly at ratio</li><li><i style="background:var(--pond)"></i>Covered by a float</li><li><i style="background:var(--berry)"></i>Below ratio</li></ul>
+    <div class="scroller" tabindex="0" aria-label="Coverage timeline, scrolls sideways on small screens"><div class="chart ${first?'reveal':''}" role="group" aria-label="Coverage timeline. The break chart below lists the same information as text.">${ticks}${lines}
+      <h3>Rooms</h3>${roomLanes}<h3>Staff shifts and breaks</h3>${staffLanes}</div></div></div>
+  <div class="panel"><div class="group-title" style="margin-top:0"><div><h2>Break chart for each person</h2><p class="sub" style="margin:0">Read it out at the morning huddle or send it to the team.</p></div>
+    <div class="tools"><button class="btn small" id="copyBtn" type="button">Copy as text</button><button class="btn ghost small" id="printBtn" type="button">Print</button></div></div>
+    <div class="people">${cards}</div></div>
+  <div class="panel"><h2>Who steps in, and when</h2><p class="sub">Every stretch where a floater or lender covers a room that would otherwise be short.</p>
+    ${runs?`<ul class="covers">${runs}</ul>`:'<p class="empty">Nobody needs to step in. Every break lands where the room already has an adult to spare.</p>'}</div>`;
+  first=false;
+}
+
+function planText(P){
+  const L=['Break plan'];
+  P.staff.forEach((s,si)=>{const mine=P.tasks.filter(t=>t.si===si).sort((a,b)=>a.p-b.p);
+    L.push('',`${s.name} (${s.rm<0?'Floater':P.rooms[s.rm].name}, ${fmt(s.a)} to ${fmt(s.b)})`);
+    if(!mine.length)L.push('  No break due');
+    mine.forEach(t=>{let c='';if(s.rm>=0){const w=new Set();P.runs.filter(r=>r.r===s.rm&&r.from<t.p+t.len&&r.to>t.p).forEach(r=>w.add(P.staff[r.si].name));if(w.size)c=` (${[...w].join(' and ')} covers)`}
+      L.push(`  ${fmt(mm(P,t.p))} ${t.kind==='lunch'?'Lunch':'Break'}, ${dur(t.len*SLOT)}${c}`)})});
+  return L.join('\n')}
+
+/* ---------- setup UI ---------- */
+function roomHTML(r,i){
+  const need=r.kids>0&&r.ratio>0?Math.ceil(r.kids/r.ratio-1e-9):0;
+  return `<div class="card" data-room="${r.id}">
+   <div class="row">
+    <label class="fld f3"><span><span class="swatch" style="background:${COLORS[i%COLORS.length]}"></span>Room name</span><input type="text" data-k="name" value="${esc(r.name)}"></label>
+    <label class="fld f2"><span>Children</span><input type="number" inputmode="numeric" min="0" max="60" data-k="kids" value="${r.kids}"></label>
+    <div class="f1" style="display:flex;align-items:end;justify-content:end"><button class="x" data-del-room="${r.id}" type="button" aria-label="Remove ${esc(r.name)}">&times;</button></div>
+    <div class="f6 ratio-line">1 adult for every <input type="number" inputmode="numeric" min="1" max="30" data-k="ratio" value="${r.ratio}" aria-label="Children per adult"> children</div>
+    <label class="fld f3"><span>Children here from</span><input type="time" step="300" data-k="from" value="${r.from}"></label>
+    <label class="fld f3"><span>until</span><input type="time" step="300" data-k="to" value="${r.to}"></label>
+   </div>
+   <div class="need" data-need>Needs ${need} adult${need===1?'':'s'} at all times</div>
+   <details class="nap"${r.napOn?' open':''}><summary>Relaxed ratio at nap time</summary>
+     <label class="chk"><input type="checkbox" data-k="napOn"${r.napOn?' checked':''}> Use a different ratio during nap</label>
+     <div class="row"><label class="fld f2"><span>Nap from</span><input type="time" step="300" data-k="napFrom" value="${r.napFrom}"></label>
+     <label class="fld f2"><span>Nap until</span><input type="time" step="300" data-k="napTo" value="${r.napTo}"></label>
+     <label class="fld f2"><span>Children per adult</span><input type="number" inputmode="numeric" min="1" max="40" data-k="napRatio" value="${r.napRatio}"></label></div>
+     <p class="note">Only turn this on if your state licensing allows it.</p></details>
+  </div>`}
+function staffHTML(s){
+  const opts=S.rooms.map(r=>`<option value="${r.id}"${r.id===s.room?' selected':''}>${esc(r.name)}</option>`).join('')+`<option value="float"${s.room==='float'?' selected':''}>Floater</option>`;
+  return `<div class="card staff-row" data-staff="${s.id}">
+    <label class="fld nm"><span>Name</span><input type="text" data-k="name" value="${esc(s.name)}"></label>
+    <div class="rm-wrap"><button class="x" data-del-staff="${s.id}" type="button" aria-label="Remove ${esc(s.name||'person')}">&times;</button></div>
+    <label class="fld"><span>Works in</span><select data-k="room">${opts}</select></label>
+    <label class="fld"><span>Starts</span><input type="time" step="300" data-k="start" value="${s.start}"></label>
+    <label class="fld"><span>Ends</span><input type="time" step="300" data-k="end" value="${s.end}"></label></div>`}
+function renderSetup(){
+  $('#rooms').innerHTML=S.rooms.map(roomHTML).join('')||'<p class="note">No rooms yet.</p>';
+  $('#staff').innerHTML=S.staff.map(staffHTML).join('')||'<p class="note">No staff yet. Add the people working today.</p>';
+  document.querySelectorAll('[data-set]').forEach(i=>{const k=i.dataset.set;i.type==='checkbox'?i.checked=!!S[k]:i.value=S[k]});
+}
+function refresh(){save();let P=null;try{P=solve(S)}catch(e){console.error(e)}window.__P=P;renderSummary(P);renderPlan(P)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
+
+document.addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.k,set=t.dataset.set;
+  if(set){S[set]=t.type==='checkbox'?t.checked:+t.value;return refresh()}
+  if(!k)return;
+  const val=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;
+  const rc=t.closest('[data-room]'),sc=t.closest('[data-staff]');
+  if(rc){const r=S.rooms.find(x=>x.id===rc.dataset.room);r[k]=val;
+    if(k==='kids'||k==='ratio'){const n=r.kids>0&&r.ratio>0?Math.ceil(r.kids/r.ratio-1e-9):0;rc.querySelector('[data-need]').textContent=`Needs ${n} adult${n===1?'':'s'} at all times`}
+    if(k==='name'){document.querySelectorAll('#staff select').forEach(sel=>{const o=sel.querySelector(`option[value="${r.id}"]`);if(o)o.textContent=r.name})}}
+  if(sc){S.staff.find(x=>x.id===sc.dataset.staff)[k]=val}
+  refresh()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.delRoom){const id=b.dataset.delRoom;S.rooms=S.rooms.filter(r=>r.id!==id);S.staff.forEach(s=>{if(s.room===id)s.room='float'});renderSetup();refresh()}
+  else if(b.dataset.delStaff){S.staff=S.staff.filter(s=>s.id!==b.dataset.delStaff);renderSetup();refresh()}
+  else if(b.dataset.fix){const [a,z,n]=b.dataset.fix.split(',').map(Number);for(let k=0;k<n;k++){const toT=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+      S.staff.push({id:uid(),name:n>1?`Extra float ${k+1}`:'Extra float',room:'float',start:toT(Math.max(0,a)),end:toT(Math.min(1439,z))})}
+      renderSetup();refresh();toast('Float added. Plan updated.')}
+  else if(b.id==='addRoom'){S.rooms.push({id:uid(),name:'Room '+(S.rooms.length+1),kids:10,ratio:5,from:'08:00',to:'17:00',napOn:false,napFrom:'12:30',napTo:'14:30',napRatio:8});renderSetup();refresh()}
+  else if(b.id==='addStaff'){S.staff.push({id:uid(),name:'',room:S.rooms[0]?S.rooms[0].id:'float',start:'08:00',end:'16:30'});renderSetup();refresh();const ins=document.querySelectorAll('#staff [data-k=name]');ins[ins.length-1].focus()}
+  else if(b.id==='sampleBtn'){S=sample();first=true;renderSetup();refresh()}
+  else if(b.id==='clearBtn'){S=empty();first=true;renderSetup();refresh()}
+  else if(b.id==='printBtn')window.print();
+  else if(b.id==='copyBtn'){const P=window.__P;if(!P)return;const txt=planText(P);
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Break plan copied'),()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Break plan copied')}catch(_){toast('Copy failed. Use Print instead.')}ta.remove()})}
+});
+renderSetup();refresh();
+})();
+</script>
+</body>
+</html>

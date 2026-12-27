@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-27",
+      "slug": "2026-12-27",
+      "title": "Ratio Breaks",
+      "category": "business",
+      "design": "organic-nature",
+      "oneLiner": "Enter your child care rooms and staff and get a break and lunch plan that keeps every room in ratio, with who covers each break.",
+      "path": "apps/2026-12-27/"
+    },
+    {
       "date": "2026-12-26",
       "slug": "2026-12-26",
       "title": "Detention Claim",
