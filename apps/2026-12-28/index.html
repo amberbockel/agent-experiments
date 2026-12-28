@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiet Quotes: the next text for every unanswered estimate</title>
+<style>
+:root{
+  --paper:#F5F6F8; --card:#FFFFFF; --ink:#16202E; --ink2:#46515F; --mute:#6B7684; --rule:#DCE1E8;
+  --pine:#0E6B58; --pine-d:#0A5242; --pine-t:#E3F1EC; --ember:#D9480F; --ember-t:#FDEBE2; --ice:#E8EDF5;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:960px;margin:0 auto;padding:40px 20px 72px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.1;max-width:20ch;text-wrap:balance}
+.lede{font-family:var(--serif);font-size:20px;line-height:1.55;color:var(--ink2);max-width:58ch;margin:20px 0 0}
+.who{font-size:14px;color:var(--mute);margin:12px 0 0;max-width:62ch}
+a{color:var(--pine)}
+:focus-visible{outline:3px solid var(--pine);outline-offset:2px;border-radius:6px}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--rule);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;
+  transition:transform .2s var(--spring),background .15s,box-shadow .2s}
+.btn:hover{background:var(--ice)}
+.btn:active{transform:scale(.95)}
+.btn.primary{background:var(--pine);border-color:var(--pine);color:#fff;box-shadow:0 6px 16px -6px rgba(14,107,88,.55)}
+.btn.primary:hover{background:var(--pine-d)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn.sm{min-height:44px;padding:0 16px;font-size:14px}
+
+/* setup */
+.setup{margin-top:36px;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:24px;box-shadow:0 18px 40px -28px rgba(22,32,46,.35)}
+.setup h2{font-size:20px}
+.setup p{margin:6px 0 16px;color:var(--ink2);font-size:15px;max-width:62ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--ink2)}
+input,textarea,select{width:100%;min-height:44px;margin-top:4px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;font-weight:400}
+textarea{resize:vertical;line-height:1.5}
+.paste{min-height:120px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.hint{font-size:13px;color:var(--mute)}
+details.add{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+.addgrid{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:end;margin-top:6px}
+
+/* summary strip */
+.strip{margin-top:44px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.stat{padding:20px 20px 20px 0}
+.stat + .stat{padding-left:20px;border-left:1px solid var(--rule)}
+.stat .n{font-family:var(--serif);font-size:44px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
+.stat.hot .n{color:var(--ember)}
+.stat .l{font-size:14px;color:var(--ink2);margin-top:4px;max-width:30ch}
+
+h2.sec{font-size:28px;margin:48px 0 4px}
+.secsub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 14px 30px -26px rgba(22,32,46,.5)}
+.card.due{border-left:5px solid var(--ember)}
+.ctop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.cname{font-family:var(--serif);font-size:20px;font-weight:600}
+.cmeta{font-size:14px;color:var(--ink2);margin-top:2px}
+.amt{font-family:var(--serif);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.amtsub{font-size:13px;color:var(--mute);text-align:right}
+.angle{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;color:var(--pine-d);background:var(--pine-t);padding:4px 10px;border-radius:999px}
+.angle.ember{color:#8a2d06;background:var(--ember-t)}
+.msg{margin-top:10px;min-height:110px;font-size:15px;line-height:1.55}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:4px;margin-top:10px}
+.dots i{width:22px;height:4px;border-radius:2px;background:var(--rule)}
+.dots i.on{background:var(--pine)}
+.mini{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.mini:last-child{border:0}
+.mini b{font-weight:600}
+.mini .s{font-size:13px;color:var(--mute)}
+.empty{padding:32px;border:1px dashed var(--rule);border-radius:16px;color:var(--ink2);text-align:center;background:rgba(255,255,255,.5)}
+.foot{margin-top:56px;font-size:13px;color:var(--mute);max-width:70ch}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .3s var(--spring);z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.wrap>header{animation:rise .7s var(--spring) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:720px){
+  .grid2,.addgrid{grid-template-columns:1fr}
+  .strip{grid-template-columns:1fr}
+  .stat + .stat{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+  .stat .n{font-size:36px}
+  .wrap{padding-top:28px}
+  .mini{grid-template-columns:1fr auto}
+  .mini .acts{grid-column:1/-1;margin:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <h1>Every estimate you sent and never heard back on, with the next text ready.</h1>
+  <p class="lede">Most quotes go quiet because nobody follows up on the right day with the right words. Paste your open estimates and get today's texts, one per customer, already written.</p>
+  <p class="who">For HVAC, plumbing, roofing and other home-service owners who quote jobs from a truck and a spreadsheet. Everything stays in this browser.</p>
+</header>
+
+<section class="setup" aria-labelledby="sh">
+  <h2 id="sh">Your open estimates</h2>
+  <p>Paste rows from your spreadsheet: customer, job, amount, date sent, follow-ups already done. Separate with tabs or commas. Dates can be 12/3, 2026-12-03 or "9d" for nine days ago.</p>
+  <div class="grid2">
+    <label>Your name<input id="me" autocomplete="given-name" placeholder="Dana"></label>
+    <label>Company<input id="co" autocomplete="organization" placeholder="Northside Heating &amp; Air"></label>
+  </div>
+  <label style="margin-top:12px">Paste estimates
+    <textarea id="paste" class="paste" spellcheck="false" placeholder="Maria Lopez, 3-ton AC replacement, 8400, 12/10, 1&#10;Greg Tanaka, furnace repair, 1250, 9d, 0"></textarea>
+  </label>
+  <div class="row">
+    <button class="btn primary" id="addPaste">Build my follow-up list</button>
+    <button class="btn" id="sample">Try with sample estimates</button>
+    <button class="btn quiet" id="clear">Clear all</button>
+    <span class="hint" id="pasteHint"></span>
+  </div>
+  <details class="add">
+    <summary>Add one estimate by hand</summary>
+    <form class="addgrid" id="addForm">
+      <label>Customer<input id="fN" required></label>
+      <label>Job<input id="fJ" required placeholder="Water heater swap"></label>
+      <label>Amount<input id="fA" required inputmode="decimal" placeholder="2400"></label>
+      <label>Date sent<input id="fD" type="date"></label>
+      <button class="btn primary" type="submit">Add</button>
+    </form>
+  </details>
+</section>
+
+<section id="out" aria-live="polite"></section>
+
+<p class="foot">Timing follows a five-touch rhythm: day 1, 3, 7, 14 and 30 after you send the estimate. Each text changes its angle so you never send "just checking in" twice. A quote stays on the list until you mark it won or lost.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const KEY='quietquotes.v1';
+const SCHED=[1,3,7,14,30];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const DAY=864e5;
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const fromIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const ageOf=q=>Math.round((today0()-fromIso(q.sent))/DAY);
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let st=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.quotes)return s}catch(e){}return{me:'',co:'',quotes:[],won:0,lost:0,wonAmt:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+function parseDate(t){
+  t=t.trim();let m;
+  if(m=t.match(/^(\d+)\s*d(ays?)?$/i)) return iso(new Date(today0()-m[1]*DAY));
+  if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  if(m=t.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/)){
+    let y=m[3]?+m[3]:today0().getFullYear(); if(y<100)y+=2000;
+    let d=new Date(y,m[1]-1,m[2]);
+    if(!m[3]&&d>today0())d=new Date(y-1,m[1]-1,m[2]);
+    return iso(d);
+  }
+  return null;
+}
+function parseRows(text){
+  const ok=[],bad=[];
+  text.split(/\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    const p=l.split(/\t|\s*\|\s*|,(?![^"]*"[^"]*(?:"[^"]*"[^"]*)*$)/).map(x=>x.trim().replace(/^"|"$/g,''));
+    if(/^customer|^name/i.test(p[0])&&p.length>2)return;
+    if(p.length<4){bad.push(l);return}
+    const amt=parseFloat(p[2].replace(/[$,\s]/g,''));
+    const d=parseDate(p[3]);
+    if(!p[0]||!(amt>0)||!d){bad.push(l);return}
+    ok.push({id:Math.random().toString(36).slice(2,9),name:p[0],job:p[1]||'the work',amt,sent:d,touches:Math.max(0,Math.min(5,parseInt(p[4]||'0',10)||0)),draft:null});
+  });
+  return{ok,bad};
+}
+
+function first(q){return q.name.split(/\s+/)[0]}
+function msgFor(q){
+  const me=st.me||'[your name]', co=st.co||'[your company]', f=first(q), j=q.job.toLowerCase();
+  const T=[
+    {a:'Confirm they got it',t:`Hi ${f}, it's ${me} from ${co}. I sent your estimate for the ${j} and wanted to make sure it came through and nothing in it was unclear. Happy to walk through any line. What questions can I answer?`},
+    {a:'Offer a way to make it fit',t:`Hi ${f}, ${me} at ${co} again. If the number for the ${j} is more than you planned, tell me what feels tight. I can usually adjust the scope, offer a simpler option, or set up monthly payments. Which would help most?`},
+    {a:'Give a reason to decide now',t:`Hi ${f}, ${me} at ${co}. Our schedule for the ${j} is filling up and I'd like to hold a slot for you. Want me to pencil in a day this week? You can still change your mind.`},
+    {a:'Ask one easy question',t:`Hi ${f}, ${me} at ${co}. Quick one on the ${j}: are you still planning to do it, or has something changed? A one-word answer is fine. I'll update my notes either way.`},
+    {a:'Close the file politely',t:`Hi ${f}, ${me} at ${co}. I haven't heard back on the ${j} estimate, so I'll close it out on my end to keep my list tidy. If you want to go ahead later, just text me and I'll honor the quote or update it. Thanks for the chance.`}
+  ];
+  return T[Math.min(q.touches,4)];
+}
+function status(q){
+  const age=ageOf(q);
+  if(q.touches>=5) return{k:'done',age,label:'All five touches sent'};
+  const due=SCHED[q.touches];
+  if(age>=due) return{k:'due',age,late:age-due,label:age===due?'Due today':`${age-due} day${age-due===1?'':'s'} overdue`};
+  return{k:'wait',age,inDays:due-age,label:`Next text in ${due-age} day${due-age===1?'':'s'}`};
+}
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+function tick(el,to){
+  if(reduce){el.textContent=money(to);return}
+  const t0=performance.now(),dur=700;
+  (function f(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=money(to*e);if(p<1)requestAnimationFrame(f)})(t0);
+}
+
+function render(){
+  $('#me').value=st.me;$('#co').value=st.co;
+  const out=$('#out');
+  if(!st.quotes.length){
+    out.innerHTML=`<h2 class="sec">Today's texts</h2><div class="empty">Nothing to follow up yet. Paste your estimates above, or try the sample to see how it works.</div>`;
+    return;
+  }
+  const rows=st.quotes.map(q=>({q,s:status(q)}));
+  const due=rows.filter(r=>r.s.k==='due').sort((a,b)=>b.q.amt-a.q.amt);
+  const wait=rows.filter(r=>r.s.k==='wait').sort((a,b)=>a.s.inDays-b.s.inDays);
+  const done=rows.filter(r=>r.s.k==='done');
+  const open=st.quotes.reduce((a,q)=>a+q.amt,0);
+  const dueAmt=due.reduce((a,r)=>a+r.q.amt,0);
+  let h=`<div class="strip">
+    <div class="stat hot"><div class="n" data-n="${dueAmt}">${money(dueAmt)}</div><div class="l">in ${due.length} estimate${due.length===1?'':'s'} that need${due.length===1?'s':''} a text today</div></div>
+    <div class="stat"><div class="n" data-n="${open}">${money(open)}</div><div class="l">open across ${st.quotes.length} estimate${st.quotes.length===1?'':'s'}</div></div>
+    <div class="stat"><div class="n" data-n="${st.wonAmt}">${money(st.wonAmt)}</div><div class="l">won from ${st.won} you followed up on${st.lost?`, ${st.lost} closed out`:''}</div></div>
+  </div>`;
+  h+=`<h2 class="sec">Send these today</h2><p class="secsub">Biggest jobs first. Edit any text before you send it.</p>`;
+  if(!due.length)h+=`<div class="empty">Nobody is due a text today. Next up: ${wait[0]?esc(wait[0].q.name)+' in '+wait[0].s.inDays+' day'+(wait[0].s.inDays===1?'':'s'):'nothing'}.</div>`;
+  due.forEach(({q,s})=>{
+    const m=msgFor(q); if(q.draft==null||q.draftFor!==q.touches){q.draft=m.t;q.draftFor=q.touches}
+    h+=`<article class="card due" data-id="${q.id}">
+      <div class="ctop"><div><div class="cname">${esc(q.name)}</div><div class="cmeta">${esc(q.job)}. Sent ${s.age} day${s.age===1?'':'s'} ago. ${s.label}.</div></div>
+      <div><div class="amt">${money(q.amt)}</div><div class="amtsub">text ${q.touches+1} of 5</div></div></div>
+      <span class="angle ${q.touches===4?'ember':''}">${m.a}</span>
+      <textarea class="msg" aria-label="Text to ${esc(q.name)}" data-draft="${q.id}">${esc(q.draft)}</textarea>
+      <div class="dots" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<q.touches?'on':''}"></i>`).join('')}</div>
+      <div class="acts">
+        <button class="btn primary sm" data-act="copy" data-id="${q.id}">Copy text</button>
+        <button class="btn sm" data-act="sent" data-id="${q.id}">Mark as sent</button>
+        <button class="btn sm" data-act="won" data-id="${q.id}">They said yes</button>
+        <button class="btn quiet sm" data-act="lost" data-id="${q.id}">Close out</button>
+      </div></article>`;
+  });
+  if(wait.length){
+    h+=`<h2 class="sec">Waiting for their turn</h2><p class="secsub">Too early to text again. Following up sooner than this reads as pushy.</p><div class="card">`;
+    wait.forEach(({q,s})=>{h+=`<div class="mini"><div><b>${esc(q.name)}</b> <span class="s">${esc(q.job)}</span><div class="s">${s.label}</div></div><div class="amt" style="font-size:18px">${money(q.amt)}</div><div class="acts" style="margin:0"><button class="btn sm" data-act="won" data-id="${q.id}">Won</button><button class="btn quiet sm" data-act="lost" data-id="${q.id}">Lost</button></div></div>`});
+    h+=`</div>`;
+  }
+  if(done.length){
+    h+=`<h2 class="sec">Out of texts</h2><p class="secsub">You've sent all five. Decide: it's won or it's closed.</p><div class="card">`;
+    done.forEach(({q})=>{h+=`<div class="mini"><div><b>${esc(q.name)}</b> <span class="s">${esc(q.job)}</span></div><div class="amt" style="font-size:18px">${money(q.amt)}</div><div class="acts" style="margin:0"><button class="btn sm" data-act="won" data-id="${q.id}">Won</button><button class="btn quiet sm" data-act="lost" data-id="${q.id}">Lost</button></div></div>`});
+    h+=`</div>`;
+  }
+  out.innerHTML=h;
+  out.querySelectorAll('.stat .n').forEach(el=>tick(el,+el.dataset.n));
+}
+
+document.addEventListener('input',e=>{
+  if(e.target.id==='me'){st.me=e.target.value;st.quotes.forEach(q=>q.draft=null);save()}
+  else if(e.target.id==='co'){st.co=e.target.value;st.quotes.forEach(q=>q.draft=null);save()}
+  else if(e.target.dataset&&e.target.dataset.draft){const q=st.quotes.find(x=>x.id===e.target.dataset.draft);if(q){q.draft=e.target.value;save()}}
+});
+['#me','#co'].forEach(s=>$(s).addEventListener('change',render));
+
+$('#addPaste').onclick=()=>{
+  const{ok,bad}=parseRows($('#paste').value);
+  if(!ok.length){$('#pasteHint').textContent=bad.length?`Couldn't read ${bad.length} row${bad.length===1?'':'s'}. Each needs customer, job, amount and date sent.`:'Paste at least one row first.';return}
+  st.quotes.push(...ok);save();$('#paste').value='';
+  $('#pasteHint').textContent=`Added ${ok.length}${bad.length?`. Skipped ${bad.length} you may want to fix.`:'.'}`;
+  render();$('#out').scrollIntoView({behavior:reduce?'auto':'smooth'});
+};
+$('#sample').onclick=()=>{
+  const d=n=>`${n}d`;
+  const t=[['Maria Lopez','3-ton AC replacement',8400,d(3),1],['Greg Tanaka','Furnace repair',1250,d(1),0],['Priya Raman','Heat pump install',11200,d(9),2],['Walt Brenner','Duct cleaning and sealing',1900,d(16),3],['Janelle Cho','Mini-split for two zones',6300,d(34),4],['Tom Okafor','Thermostat and zoning',2100,d(5),1],['Ellen Hart','Boiler tune-up plan',480,d(2),0]].map(r=>`${r[0]}, ${r[1]}, ${r[2]}, ${r[3]}, ${r[4]}`).join('\n');
+  const{ok}=parseRows(t);
+  st.quotes=ok;st.me=st.me||'Dana';st.co=st.co||'Northside Heating & Air';st.won=0;st.lost=0;st.wonAmt=0;save();render();
+  $('#out').scrollIntoView({behavior:reduce?'auto':'smooth'});
+};
+$('#clear').onclick=()=>{if(!st.quotes.length&&!st.won)return;if(confirm('Remove all estimates and totals from this browser?')){st={me:st.me,co:st.co,quotes:[],won:0,lost:0,wonAmt:0};save();render()}};
+$('#addForm').onsubmit=e=>{
+  e.preventDefault();
+  const amt=parseFloat($('#fA').value.replace(/[$,\s]/g,''));
+  if(!(amt>0)){toast('Enter the amount as a number');return}
+  st.quotes.push({id:Math.random().toString(36).slice(2,9),name:$('#fN').value.trim(),job:$('#fJ').value.trim(),amt,sent:$('#fD').value||iso(today0()),touches:0,draft:null});
+  save();e.target.reset();render();toast('Added');
+};
+$('#out').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const q=st.quotes.find(x=>x.id===b.dataset.id);if(!q)return;
+  const a=b.dataset.act;
+  if(a==='copy'){
+    const t=document.querySelector(`[data-draft="${q.id}"]`).value;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied. Paste it into your texts.'),()=>{const ta=document.querySelector(`[data-draft="${q.id}"]`);ta.select();toast('Select and copy the text')});
+    return;
+  }
+  if(a==='sent'){q.touches=Math.min(5,q.touches+1);q.draft=null;toast(q.touches>=5?'Last text sent. Mark won or closed next.':'Marked as sent. Next text scheduled.')}
+  if(a==='won'){st.won++;st.wonAmt+=q.amt;st.quotes=st.quotes.filter(x=>x!==q);toast('Won '+money(q.amt))}
+  if(a==='lost'){st.lost++;st.quotes=st.quotes.filter(x=>x!==q);toast('Closed out')}
+  save();render();
+});
+render();
+})();
+</script>
+</body>
+</html>

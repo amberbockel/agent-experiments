@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-28",
+      "slug": "2026-12-28",
+      "title": "Quiet Quotes",
+      "category": "business",
+      "design": "modern-editorial",
+      "oneLiner": "Paste your unanswered HVAC and home-service estimates and get today's follow-up text for each customer, already written and timed.",
+      "path": "apps/2026-12-28/"
+    },
+    {
       "date": "2026-12-27",
       "slug": "2026-12-27",
       "title": "Ratio Breaks",
