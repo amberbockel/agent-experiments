@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-29",
+      "slug": "2026-12-29",
+      "title": "Pawn Race",
+      "category": "games",
+      "design": "clean-dashboard-dataviz",
+      "oneLiner": "Chess with only pawns: race one across the board first, pass and play or take on the computer, with a live meter showing who is winning.",
+      "path": "apps/2026-12-29/"
+    },
+    {
       "date": "2026-12-28",
       "slug": "2026-12-28",
       "title": "Quiet Quotes",
