@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Bit Net</title>
+<style>
+:root{
+  --paper:#fafafa; --ink:#000; --mute:#5c5c5c; --line:#d4d4d4; --wash:#eeeeee;
+  --sans:"Helvetica Neue",Helvetica,Arial,"Segoe UI",system-ui,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper);color:var(--ink)}
+body{font:400 16px/1.5 var(--sans);min-height:100dvh;padding:max(var(--s3),env(safe-area-inset-top)) max(var(--s2),env(safe-area-inset-right)) max(var(--s4),env(safe-area-inset-bottom)) max(var(--s2),env(safe-area-inset-left));-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto}
+h1{font:700 clamp(2.5rem,9vw,5.5rem)/.95 var(--sans);letter-spacing:-.045em;max-width:14ch}
+.lede{font:400 1.1875rem/1.6 var(--serif);max-width:58ch;margin-top:var(--s3);color:#1a1a1a}
+.for{font-size:.875rem;color:var(--mute);margin-top:var(--s2);max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center;margin:var(--s4) 0 var(--s2)}
+.bar .sp{flex:1}
+button{font:600 .9375rem/1 var(--sans);min-height:44px;min-width:44px;padding:0 var(--s2);border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;cursor:pointer;transition:transform .25s var(--spring),background .15s,color .15s}
+button:hover{background:var(--wash)}
+button:active{transform:scale(.94)}
+button[aria-pressed="true"],button.primary{background:var(--ink);color:var(--paper)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.glyph{font-size:1.5rem;font-weight:500;line-height:1;padding:0 var(--s2)}
+.group{display:flex;gap:var(--s1);flex-wrap:wrap}
+.label{font-size:.8125rem;color:var(--mute);margin-right:4px}
+.panels{display:grid;grid-template-columns:1fr;gap:var(--s3)}
+@media(min-width:760px){.panels{grid-template-columns:1fr 1fr;gap:var(--s4)}}
+.panel header{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin-bottom:var(--s1)}
+.panel h2{font:700 1.5rem/1.1 var(--sans);letter-spacing:-.03em}
+.panel h2 small{font:400 .9375rem var(--serif);color:var(--mute);letter-spacing:0;margin-left:6px;font-style:italic}
+.cv{position:relative;aspect-ratio:1;border:1.5px solid var(--ink);background:#fff;touch-action:manipulation}
+canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.stats{display:flex;gap:var(--s4);margin-top:var(--s2);font-variant-numeric:tabular-nums}
+.stat b{display:block;font:700 2rem/1 var(--sans);letter-spacing:-.04em}
+.stat span{font-size:.8125rem;color:var(--mute)}
+.verdict{font:400 1.375rem/1.45 var(--serif);max-width:44ch;margin:var(--s5) 0 var(--s2);min-height:3em}
+.verdict b{font-weight:700}
+.note{font-size:.875rem;color:var(--mute);max-width:62ch;line-height:1.6}
+.hint{position:absolute;inset:auto 0 var(--s1) 0;text-align:center;font:italic .875rem var(--serif);color:var(--mute);pointer-events:none;transition:opacity .4s}
+.pop{animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.96)}to{transform:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Can a network learn with one bit per weight?</h1>
+  <p class="lede">Place plus and minus points. Two identical networks learn to separate them. One keeps precise 32-bit weights. The other may only use +1 or −1 for each weight.</p>
+  <p class="for">For anyone curious why 1-bit language models are suddenly small enough to run in a browser tab, and what the squeeze costs.</p>
+
+  <div class="bar" role="toolbar" aria-label="Controls">
+    <span class="label">Place</span>
+    <div class="group">
+      <button class="glyph" id="cPlus" aria-pressed="true" aria-label="Place plus points">+</button>
+      <button class="glyph" id="cMinus" aria-pressed="false" aria-label="Place minus points">−</button>
+    </div>
+    <span class="label" style="margin-left:var(--s1)">Pattern</span>
+    <div class="group" id="presets"></div>
+    <span class="sp"></span>
+    <button id="train" class="primary">Pause</button>
+    <button id="reset">Retrain</button>
+    <button id="clear">Clear</button>
+  </div>
+
+  <section class="panels" aria-label="Two networks">
+    <div class="panel" id="pF">
+      <header><h2>32-bit <small>full precision</small></h2></header>
+      <div class="cv"><canvas tabindex="0" aria-label="Full precision network. Click to add points, arrow keys move the cursor, Enter adds, Backspace removes."></canvas></div>
+      <div class="stats"><div class="stat"><b data-k="acc">0%</b><span>points right</span></div><div class="stat"><b data-k="mem">0 B</b><span>weight memory</span></div></div>
+    </div>
+    <div class="panel" id="pB">
+      <header><h2>1-bit <small>only +1 or −1</small></h2></header>
+      <div class="cv"><canvas tabindex="0" aria-label="One bit network. Click to add points, arrow keys move the cursor, Enter adds, Backspace removes."></canvas></div>
+      <div class="stats"><div class="stat"><b data-k="acc">0%</b><span>points right</span></div><div class="stat"><b data-k="mem">0 B</b><span>weight memory</span></div></div>
+    </div>
+  </section>
+
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <p class="note">Both networks have the same shape: five inputs (x, y, xy, x², y²), sixteen hidden units, one output. The 1-bit network trains hidden full-precision copies of its weights, but every prediction uses only their signs times one shared scale per layer (the straight-through trick from BinaryConnect). Biases stay full precision in both and are not counted. Circled points are ones a network still gets wrong. Everything runs on this page, offline.</p>
+</main>
+<script>
+(()=>{
+const H=16, NI=5, N_W=H*NI+H;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.2832*rnd());
+const feat=(x,y)=>[x,y,x*y,x*x,y*y];
+const sig=z=>1/(1+Math.exp(-z));
+
+function makeNet(binary,init){
+  const n={binary,
+    W1:init.W1.map(r=>r.slice()),b1:init.b1.slice(),W2:init.W2.slice(),b2:0,
+    m:null,v:null,t:0};
+  n.keys=['W1','b1','W2','b2'];
+  n.m={W1:init.W1.map(r=>r.map(()=>0)),b1:init.b1.map(()=>0),W2:init.W2.map(()=>0),b2:0};
+  n.v=JSON.parse(JSON.stringify(n.m));
+  return n;
+}
+function newInit(){return{W1:Array.from({length:H},()=>Array.from({length:NI},()=>gauss()*.8)),b1:Array.from({length:H},()=>gauss()*.3),W2:Array.from({length:H},()=>gauss()*.6)}}
+function eff(n){
+  if(!n.binary)return{W1:n.W1,W2:n.W2};
+  let s1=0;for(const r of n.W1)for(const w of r)s1+=Math.abs(w);s1/=H*NI;
+  let s2=0;for(const w of n.W2)s2+=Math.abs(w);s2/=H;
+  return{W1:n.W1.map(r=>r.map(w=>(w>=0?1:-1)*s1)),W2:n.W2.map(w=>(w>=0?1:-1)*s2)};
+}
+function fwd(n,e,f){
+  const h=new Array(H);let o=n.b2;
+  for(let j=0;j<H;j++){let z=n.b1[j];const r=e.W1[j];for(let i=0;i<NI;i++)z+=r[i]*f[i];h[j]=Math.tanh(z);o+=e.W2[j]*h[j]}
+  return{h,p:sig(o)};
+}
+function step(n,pts){
+  if(!pts.length)return 0;
+  const e=eff(n);
+  const g={W1:n.W1.map(r=>r.map(()=>0)),b1:new Array(H).fill(0),W2:new Array(H).fill(0),b2:0};
+  let loss=0;
+  for(const p of pts){
+    const {h,p:pr}=fwd(n,e,p.f), y=p.c>0?1:0, d=(pr-y)/pts.length;
+    loss-=(y?Math.log(pr+1e-7):Math.log(1-pr+1e-7))/pts.length;
+    g.b2+=d;
+    for(let j=0;j<H;j++){
+      g.W2[j]+=d*h[j];
+      const dh=d*e.W2[j]*(1-h[j]*h[j]);
+      g.b1[j]+=dh;
+      for(let i=0;i<NI;i++)g.W1[j][i]+=dh*p.f[i];
+    }
+  }
+  n.t++;const lr=.03,b1=.9,b2=.999,t=n.t;
+  const upd=(P,M,V,G,clip)=>{
+    M=b1*M+(1-b1)*G;V=b2*V+(1-b2)*G*G;
+    const mh=M/(1-Math.pow(b1,t)),vh=V/(1-Math.pow(b2,t));
+    let np=P-lr*mh/(Math.sqrt(vh)+1e-8);
+    if(clip)np=Math.max(-clip,Math.min(clip,np));
+    return[np,M,V];
+  };
+  const clip=n.binary?1.6:0;
+  for(let j=0;j<H;j++){
+    for(let i=0;i<NI;i++)[n.W1[j][i],n.m.W1[j][i],n.v.W1[j][i]]=upd(n.W1[j][i],n.m.W1[j][i],n.v.W1[j][i],g.W1[j][i],clip);
+    [n.b1[j],n.m.b1[j],n.v.b1[j]]=upd(n.b1[j],n.m.b1[j],n.v.b1[j],g.b1[j],0);
+    [n.W2[j],n.m.W2[j],n.v.W2[j]]=upd(n.W2[j],n.m.W2[j],n.v.W2[j],g.W2[j],clip);
+  }
+  [n.b2,n.m.b2,n.v.b2]=upd(n.b2,n.m.b2,n.v.b2,g.b2,0);
+  return loss;
+}
+
+/* state */
+let pts=[],cls=1,init=newInit(),nets=[makeNet(false,init),makeNet(true,init)],running=true,settle=0;
+const panels=[document.getElementById('pF'),document.getElementById('pB')];
+const views=panels.map((p,i)=>{
+  const cv=p.querySelector('canvas');
+  return{cv,ctx:cv.getContext('2d'),off:document.createElement('canvas'),
+    acc:p.querySelector('[data-k=acc]'),mem:p.querySelector('[data-k=mem]'),
+    shown:{acc:0,mem:0},cur:{x:0,y:0},showCur:false,net:nets[i]};
+});
+const G=40;
+views.forEach(v=>{v.off.width=v.off.height=G});
+
+function size(){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  views.forEach(v=>{const r=v.cv.getBoundingClientRect();v.cv.width=Math.round(r.width*dpr);v.cv.height=Math.round(r.height*dpr);v.dpr=dpr});
+}
+const toPx=(v,x,y)=>[(x+1)/2*v.cv.width,(1-(y+1)/2)*v.cv.height];
+
+function draw(v,i){
+  const n=nets[i],e=eff(n),c=v.ctx,W=v.cv.width,Hh=v.cv.height;
+  const o=v.off.getContext('2d'),img=o.createImageData(G,G);
+  for(let a=0;a<G;a++)for(let b=0;b<G;b++){
+    const x=(b+.5)/G*2-1,y=1-(a+.5)/G*2;
+    const p=fwd(n,e,feat(x,y)).p;
+    const k=Math.max(0,Math.min(1,(p-.5)*5+.5));
+    const s=Math.round(255-k*62);
+    const q=(a*G+b)*4;img.data[q]=img.data[q+1]=img.data[q+2]=s;img.data[q+3]=255;
+  }
+  o.putImageData(img,0,0);
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.clearRect(0,0,W,Hh);c.drawImage(v.off,0,0,W,Hh);
+  // zero axes
+  c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=v.dpr;c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,Hh);c.moveTo(0,Hh/2);c.lineTo(W,Hh/2);c.stroke();
+  const fs=Math.round(W*.055);
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.font=`500 ${fs}px ${getComputedStyle(document.body).fontFamily}`;
+  for(const p of pts){
+    const [px,py]=toPx(v,p.x,p.y);
+    c.font=`${p.c>0?700:400} ${fs}px Helvetica, Arial, sans-serif`;
+    c.fillText(p.c>0?'+':'−',px,py);
+    const pr=fwd(n,e,p.f).p;
+    if((pr>.5)!==(p.c>0)){c.lineWidth=1.5*v.dpr;c.beginPath();c.arc(px,py,fs*.62,0,6.2832);c.stroke()}
+  }
+  if(v.showCur){
+    const [px,py]=toPx(v,v.cur.x,v.cur.y),r=fs*.9;
+    c.lineWidth=2*v.dpr;c.setLineDash([4*v.dpr,4*v.dpr]);c.strokeRect(px-r,py-r,2*r,2*r);c.setLineDash([]);
+  }
+}
+function accOf(n){
+  if(!pts.length)return null;const e=eff(n);let ok=0;
+  for(const p of pts)if((fwd(n,e,p.f).p>.5)===(p.c>0))ok++;
+  return ok;
+}
+const fmtB=b=>b<1024?`${Math.round(b)} B`:`${(b/1024).toFixed(1)} KB`;
+const memTarget=[N_W*4,N_W/8];
+function tween(el,from,to,fmt,key,v){
+  if(reduce||from===to){v.shown[key]=to;el.textContent=fmt(to);return}
+  const t0=performance.now(),d=600;
+  (function f(t){const k=Math.min(1,(t-t0)/d),ease=1-Math.pow(1-k,3);
+    v.shown[key]=from+(to-from)*ease;el.textContent=fmt(v.shown[key]);
+    if(k<1)requestAnimationFrame(f)})(t0);
+}
+let lastAcc=[null,null];
+function stats(force){
+  const verdict=document.getElementById('verdict');
+  const oks=nets.map(accOf);
+  views.forEach((v,i)=>{
+    const a=oks[i]===null?0:Math.round(oks[i]/pts.length*100);
+    if(force||a!==lastAcc[i]){tween(v.acc,v.shown.acc,a,x=>Math.round(x)+'%','acc',v);lastAcc[i]=a;v.acc.classList.remove('pop');void v.acc.offsetWidth;if(!reduce)v.acc.classList.add('pop')}
+    if(force)tween(v.mem,0,memTarget[i],fmtB,'mem',v);
+  });
+  if(!pts.length){verdict.innerHTML='Tap either square to place a point.';return}
+  const[a,b]=oks,n=pts.length,ratio=Math.round(memTarget[0]/memTarget[1]);
+  let s;
+  if(b===n&&a===n)s=`Both networks get all ${n} points right, and the 1-bit one does it in <b>${ratio} times less</b> weight memory.`;
+  else if(b===n)s=`The 1-bit network gets every point right. The 32-bit one still misses ${n-a}.`;
+  else if(a===n)s=`The 32-bit network has this pattern. The 1-bit network misses ${n-b} of ${n}. This is what the squeeze costs.`;
+  else if(b>=a-1)s=`The 1-bit network gets <b>${b} of ${n}</b>, close to the full-precision <b>${a}</b>, in ${ratio} times less weight memory.`;
+  else s=`The 32-bit network gets <b>${a} of ${n}</b>. The 1-bit one manages <b>${b}</b>. Keep training or add more points.`;
+  verdict.innerHTML=s;
+}
+
+/* presets */
+const PRE={
+  'Two clusters':()=>{const o=[];for(let i=0;i<14;i++){o.push([-.5+gauss()*.14,-.45+gauss()*.14,1]);o.push([.5+gauss()*.14,.45+gauss()*.14,-1])}return o},
+  'Corners':()=>{const o=[];for(let i=0;i<9;i++){const sx=i%2?1:-1,sy=(i>>1)%2?1:-1;for(const [qx,qy,c] of [[.5,.5,1],[-.5,-.5,1],[.5,-.5,-1],[-.5,.5,-1]])o.push([qx+gauss()*.12,qy+gauss()*.12,c])}return o.slice(0,32)},
+  'Ring':()=>{const o=[];for(let i=0;i<16;i++){const a=i/16*6.283;o.push([Math.cos(a)*.7+gauss()*.05,Math.sin(a)*.7+gauss()*.05,-1]);if(i<10)o.push([gauss()*.16,gauss()*.16,1])}return o},
+  'Tilted band':()=>{const o=[];for(let i=0;i<24;i++){const t=rnd()*1.6-.8,w=(rnd()-.5)*.14;o.push([t+w,t*.3+w+.36,1]);o.push([t-w,t*.3-w-.36,-1])}return o}
+};
+const pr=document.getElementById('presets');
+Object.keys(PRE).forEach((name,i)=>{
+  const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{[...pr.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');load(PRE[name]())};
+  pr.appendChild(b);
+});
+const clamp=v=>Math.max(-.95,Math.min(.95,v));
+function load(list){
+  pts=list.map(([x,y,c])=>({x:clamp(x),y:clamp(y),c,f:feat(clamp(x),clamp(y))}));
+  restart();
+}
+function restart(){
+  init=newInit();nets=[makeNet(false,init),makeNet(true,init)];views.forEach((v,i)=>v.net=nets[i]);
+  settle=0;lastAcc=[null,null];stats(true);wake();
+}
+
+/* input */
+function addAt(v,x,y){
+  x=clamp(x);y=clamp(y);
+  const hit=pts.findIndex(p=>Math.hypot(p.x-x,p.y-y)<.07);
+  if(hit>=0)pts.splice(hit,1);else pts.push({x,y,c:cls,f:feat(x,y)});
+  document.querySelectorAll('.hint').forEach(h=>h.style.opacity=0);
+  stats();wake();
+}
+views.forEach(v=>{
+  v.cv.addEventListener('pointerdown',ev=>{
+    const r=v.cv.getBoundingClientRect();
+    addAt(v,((ev.clientX-r.left)/r.width)*2-1,1-((ev.clientY-r.top)/r.height)*2);
+  });
+  v.cv.addEventListener('focus',()=>{v.showCur=true;wake()});
+  v.cv.addEventListener('blur',()=>{v.showCur=false;wake()});
+  v.cv.addEventListener('keydown',ev=>{
+    const s=.06;let m=true;
+    if(ev.key==='ArrowLeft')v.cur.x-=s;else if(ev.key==='ArrowRight')v.cur.x+=s;
+    else if(ev.key==='ArrowUp')v.cur.y+=s;else if(ev.key==='ArrowDown')v.cur.y-=s;
+    else if(ev.key==='Enter'||ev.key===' '){addAt(v,v.cur.x,v.cur.y)}
+    else if(ev.key==='Backspace'||ev.key==='Delete'){const k=pts.reduce((b,p,i)=>Math.hypot(p.x-v.cur.x,p.y-v.cur.y)<Math.hypot(pts[b].x-v.cur.x,pts[b].y-v.cur.y)?i:b,0);if(pts.length){pts.splice(k,1);stats();}}
+    else m=false;
+    if(m){ev.preventDefault();v.cur.x=clamp(v.cur.x);v.cur.y=clamp(v.cur.y);wake()}
+  });
+  const h=document.createElement('div');h.className='hint';h.textContent='tap to add or remove a point';v.cv.parentNode.appendChild(h);
+});
+const setCls=c=>{cls=c;cPlus.setAttribute('aria-pressed',c>0);cMinus.setAttribute('aria-pressed',c<0)};
+cPlus.onclick=()=>setCls(1);cMinus.onclick=()=>setCls(-1);
+const trainBtn=document.getElementById('train');
+trainBtn.onclick=()=>{running=!running;trainBtn.textContent=running?'Pause':'Train';trainBtn.classList.toggle('primary',running);wake()};
+document.getElementById('reset').onclick=()=>{restart()};
+document.getElementById('clear').onclick=()=>{pts=[];[...pr.children].forEach(x=>x.setAttribute('aria-pressed','false'));restart()};
+
+/* loop */
+let raf=0,idle=0;
+function wake(){idle=0;if(!raf)raf=requestAnimationFrame(frame)}
+function frame(){
+  raf=0;
+  if(running&&pts.length){for(let k=0;k<6;k++)nets.forEach(n=>step(n,pts));idle=0}
+  else idle++;
+  views.forEach((v,i)=>draw(v,i));
+  if(running&&pts.length&&++settle%20===0)stats();
+  if(running&&pts.length||idle<3)raf=requestAnimationFrame(frame);
+}
+new ResizeObserver(()=>{size();wake()}).observe(document.querySelector('main'));
+size();
+pr.children[0].click();
+})();
+</script>
+</body>
+</html>
