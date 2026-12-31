@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2026-12-31",
+      "slug": "2026-12-31",
+      "title": "Chime Garden",
+      "category": "delightful",
+      "design": "soft-gradient-depth",
+      "oneLiner": "Plant glowing bells on a grid, let a slow light sweep them into music, and watch the garden ring in the new year at your local midnight.",
+      "path": "apps/2026-12-31/"
+    },
+    {
       "date": "2026-12-30",
       "slug": "2026-12-30",
       "title": "One Bit Net",

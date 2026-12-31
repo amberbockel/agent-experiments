@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chime Garden</title>
+<style>
+:root{
+  --ink:#1d1a3a; --mist:#f6f1ff; --dusk:#2a2563; --rose:#ff8fb1; --peach:#ffc38a; --mint:#8fe3d0; --sky:#8fb6ff;
+  --sans:"Avenir Next","Hiragino Sans","Segoe UI Variable Display","SF Pro Rounded",ui-rounded,system-ui,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:#fff;min-height:100dvh;overflow-x:hidden;
+  background:radial-gradient(120% 80% at 15% 0%,#5b4bd6 0%,transparent 55%),radial-gradient(100% 70% at 100% 100%,#d65b9a 0%,transparent 55%),linear-gradient(160deg,#241f5e,#15123a);
+  background-attachment:fixed;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  -webkit-font-smoothing:antialiased}
+main{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:24px;min-height:calc(100dvh - 40px)}
+header{display:flex;flex-direction:column;gap:8px;max-width:34rem}
+h1{font-size:clamp(2rem,6vw,3.25rem);font-weight:300;letter-spacing:-.02em;line-height:1.05}
+.lede{font-size:1.0625rem;line-height:1.55;color:#e4defa}
+.clock{display:flex;gap:12px;align-items:stretch}
+.unit{flex:1;background:rgba(255,255,255,.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:16px 8px 12px;text-align:center;box-shadow:0 18px 40px -18px rgba(255,143,177,.55);transition:transform .4s var(--spring)}
+.unit b{display:block;font-size:clamp(1.75rem,7vw,3rem);font-weight:200;font-variant-numeric:tabular-nums;line-height:1.1}
+.unit span{font-size:.8125rem;color:#cfc6f2}
+.unit.tick{transform:translateY(-2px) scale(1.03)}
+.stage{position:relative;border-radius:32px;padding:12px;background:rgba(255,255,255,.08);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 80px -30px rgba(10,6,50,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none;border-radius:22px;cursor:pointer;outline-offset:4px}
+@media (max-width:560px){canvas{aspect-ratio:4/5}}
+canvas:focus-visible{outline:3px solid var(--mint)}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;font-size:1.125rem;line-height:1.4;color:#fff;text-shadow:0 2px 20px rgba(20,10,80,.6);transition:opacity .6s,transform .6s;max-width:16rem}
+.hint.gone{opacity:0;transform:translate(-50%,-60%)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:inherit;min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font-weight:600;cursor:pointer;transition:transform .25s var(--spring),background .2s,box-shadow .2s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+button:hover{background:rgba(255,255,255,.22);box-shadow:0 10px 24px -10px rgba(255,143,177,.8)}
+button:active{transform:scale(.94)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button.primary{background:linear-gradient(135deg,var(--rose),var(--peach));color:var(--ink);border-color:transparent;box-shadow:0 14px 30px -12px rgba(255,143,177,.9)}
+.tempo{display:flex;align-items:center;gap:12px;margin-left:auto;font-size:.9375rem;color:#e4defa}
+input[type=range]{width:140px;accent-color:var(--peach);min-height:44px}
+.status{font-size:1rem;line-height:1.5;color:#e4defa;min-height:1.5em}
+footer{font-size:.875rem;color:#bfb5ea;line-height:1.5;padding-bottom:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Chime Garden</h1>
+  <p class="lede">Plant glowing bells on the grid and a slow light sweeps across them. When your clock reaches midnight, the whole garden rings in the new year.</p>
+</header>
+
+<section class="clock" aria-label="Time until the new year" role="timer">
+  <div class="unit"><b id="d">0</b><span>days</span></div>
+  <div class="unit"><b id="h">00</b><span>hours</span></div>
+  <div class="unit"><b id="m">00</b><span>minutes</span></div>
+  <div class="unit" id="su"><b id="s">00</b><span>seconds</span></div>
+</section>
+
+<section class="stage">
+  <canvas id="c" tabindex="0" role="application" aria-label="Chime grid. Click or press Enter to plant a bell. Arrow keys move the cursor."></canvas>
+  <div class="hint" id="hint">Tap anywhere to plant a bell</div>
+</section>
+
+<div class="bar">
+  <button class="primary" id="play">Start the music</button>
+  <button id="seed">Plant a tune</button>
+  <button id="finale">Ring in the year now</button>
+  <button id="clear">Clear</button>
+  <label class="tempo">Speed <input id="tempo" type="range" min="50" max="130" value="76" aria-label="Speed"></label>
+</div>
+<p class="status" id="status" aria-live="polite"></p>
+<footer>Sound is made in your browser, nothing is downloaded or sent anywhere. Time uses your device clock.</footer>
+</main>
+
+<script>
+(()=>{
+const COLS=16, ROWS=7;
+// D major pentatonic, high to low
+const NOTES=[880.00,739.99,659.25,587.33,493.88,440.00,369.99];
+const HUES=[['#ff8fb1','#ffc38a'],['#ffc38a','#ffe29a'],['#8fe3d0','#b7ffe9'],['#8fb6ff','#c2d8ff'],['#b79bff','#e2d4ff'],['#ff8fb1','#ffb8cf'],['#8fe3d0','#8fb6ff']];
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const grid=Array.from({length:ROWS},()=>Array(COLS).fill(0));
+let W=0,H=0,dpr=1,step=-1,playing=false,last=0,acc=0,cursor={r:3,c:0},ripples=[],sparks=[],pop={};
+let ac=null,master=null;
+const $=id=>document.getElementById(id);
+
+function size(){dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',size);
+
+function audio(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;master.connect(lp);lp.connect(ac.destination)}
+  if(ac.state==='suspended')ac.resume();
+}
+function bell(f,when=0,vol=.22){
+  if(!ac)return;const t=ac.currentTime+when;
+  [[1,1],[2.76,.28],[5.4,.1]].forEach(([m,g])=>{
+    const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=f*m;
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol*g,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+2.4/(m>1?m*.6:1));
+    o.connect(v);v.connect(master);o.start(t);o.stop(t+2.6)})
+}
+function cell(x,y){const pad=14;const cw=(W-pad*2)/COLS,ch=(H-pad*2)/ROWS;return{c:Math.max(0,Math.min(COLS-1,Math.floor((x-pad)/cw))),r:Math.max(0,Math.min(ROWS-1,Math.floor((y-pad)/ch))),cw,ch,pad}}
+function center(r,c){const pad=14,cw=(W-pad*2)/COLS,ch=(H-pad*2)/ROWS;return{x:pad+cw*(c+.5),y:pad+ch*(r+.5),cw,ch}}
+
+function toggle(r,c,silent){
+  grid[r][c]=grid[r][c]?0:1;pop[r+','+c]=performance.now();
+  if(grid[r][c]){audio();if(!silent)bell(NOTES[r]);ripple(r,c)}
+  $('hint').classList.add('gone');updateStatus();
+}
+function ripple(r,c){const p=center(r,c);ripples.push({x:p.x,y:p.y,t:performance.now(),r,big:false})}
+function burst(x,y,col,n=14){if(reduce)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=40+Math.random()*120;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,t:performance.now(),col})}}
+
+cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();const k=cell(e.clientX-b.left,e.clientY-b.top);cursor={r:k.r,c:k.c};toggle(k.r,k.c)});
+cv.addEventListener('keydown',e=>{
+  const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+  if(m){e.preventDefault();cursor.r=(cursor.r+m[0]+ROWS)%ROWS;cursor.c=(cursor.c+m[1]+COLS)%COLS}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(cursor.r,cursor.c)}
+});
+
+function count(){return grid.flat().reduce((a,b)=>a+b,0)}
+function updateStatus(msg){$('status').textContent=msg||(count()?count()+(count()===1?' bell planted.':' bells planted.')+(playing?'':' Press Start the music to hear them.'):'')}
+
+function tickStep(){
+  step=(step+1)%COLS;
+  for(let r=0;r<ROWS;r++)if(grid[r][step]){bell(NOTES[r]);ripple(r,step);const p=center(r,step);burst(p.x,p.y,HUES[r][1],8)}
+}
+function loop(now){
+  const bpm=+$('tempo').value;const interval=60000/bpm/2;
+  if(playing){if(!last)last=now;acc+=now-last;while(acc>=interval){acc-=interval;tickStep()}}
+  last=now;draw(now);requestAnimationFrame(loop)
+}
+function draw(now){
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(20,14,70,.55)');g.addColorStop(1,'rgba(60,20,90,.45)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // playhead glow
+  if(step>=0&&playing){const p=center(0,step);const gr=ctx.createLinearGradient(p.x-p.cw*1.2,0,p.x+p.cw*1.2,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.16)');gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.fillRect(p.x-p.cw*1.2,0,p.cw*2.4,H)}
+  // grid dots + bells
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const p=center(r,c);const rad=Math.min(p.cw,p.ch)*.5;
+    if(!grid[r][c]){ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,6.283);ctx.fill()}
+    else{
+      let s=1;const t=pop[r+','+c];if(t){const k=(now-t)/420;if(k<1&&!reduce)s=1+Math.sin(k*Math.PI)*.35*(1-k)+(1-k)*.0;}
+      const hit=playing&&step===c;if(hit&&!reduce)s*=1.22;
+      const R=rad*.62*s;const[a,b]=HUES[r];
+      const gl=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,R*2.6);gl.addColorStop(0,a+'88');gl.addColorStop(1,a+'00');
+      ctx.fillStyle=gl;ctx.beginPath();ctx.arc(p.x,p.y,R*2.6,0,6.283);ctx.fill();
+      const o=ctx.createRadialGradient(p.x-R*.35,p.y-R*.4,R*.1,p.x,p.y,R);o.addColorStop(0,'#fff');o.addColorStop(.35,b);o.addColorStop(1,a);
+      ctx.fillStyle=o;ctx.shadowColor=a;ctx.shadowBlur=hit?28:14;ctx.beginPath();ctx.arc(p.x,p.y,R,0,6.283);ctx.fill();ctx.shadowBlur=0;
+    }
+  }
+  // ripples
+  ripples=ripples.filter(q=>now-q.t<1400);
+  for(const q of ripples){const k=(now-q.t)/1400;const col=HUES[q.r][0];ctx.strokeStyle=col;ctx.globalAlpha=(1-k)*.55;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,10+k*(q.big?260:110),0,6.283);ctx.stroke();ctx.globalAlpha=1}
+  sparks=sparks.filter(s=>now-s.t<1100);
+  for(const s of sparks){const k=(now-s.t)/1000;ctx.globalAlpha=Math.max(0,1-k);ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x+s.vx*k,s.y+s.vy*k+k*k*90,2.4,0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;
+  // cursor (keyboard)
+  if(document.activeElement===cv){const p=center(cursor.r,cursor.c);ctx.strokeStyle='#8fe3d0';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(p.x-p.cw/2+2,p.y-p.ch/2+2,p.cw-4,p.ch-4,10);ctx.stroke()}
+}
+
+function ringFinale(label){
+  audio();$('hint').classList.add('gone');
+  const order=[6,5,4,3,2,1,0,1,2,3,4,5,6,3,0,0];
+  order.forEach((r,i)=>{
+    setTimeout(()=>{bell(NOTES[r],0,.26);bell(NOTES[r]/2,0,.12);
+      const c=Math.round(i/(order.length-1)*(COLS-1));const p=center(r,c);
+      ripples.push({x:p.x,y:p.y,t:performance.now(),r,big:true});burst(p.x,p.y,HUES[r][1],18)},i*(reduce?0:150));
+  });
+  updateStatus(label||'Happy new year.');
+}
+$('finale').onclick=()=>ringFinale('Happy new year! Rung early, just for you.');
+$('play').onclick=()=>{audio();playing=!playing;last=0;$('play').textContent=playing?'Pause':'Start the music';$('hint').classList.add('gone');updateStatus()};
+$('clear').onclick=()=>{grid.forEach(r=>r.fill(0));updateStatus('Garden cleared.');setTimeout(()=>updateStatus(),1200)};
+$('seed').onclick=()=>{
+  grid.forEach(r=>r.fill(0));let r=3;
+  for(let c=0;c<COLS;c+=2){r=Math.max(0,Math.min(ROWS-1,r+Math.floor(Math.random()*5)-2));grid[r][c]=1;if(Math.random()<.35)grid[(r+2)%ROWS][c+1]=1;}
+  $('hint').classList.add('gone');updateStatus();if(!playing)$('play').click();
+};
+
+// countdown to next local New Year
+let rang=false;
+function nextYear(){const n=new Date();return new Date(n.getFullYear()+1,0,1,0,0,0)}
+let target=nextYear(),prevS=-1;
+function clock(){
+  let ms=target-new Date();
+  if(ms<=0){if(!rang){rang=true;ringFinale('Happy new year!');}target=nextYear();ms=target-new Date();setTimeout(()=>rang=false,5000)}
+  const t=Math.floor(ms/1000),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60;
+  $('d').textContent=d;$('h').textContent=String(h).padStart(2,'0');$('m').textContent=String(m).padStart(2,'0');$('s').textContent=String(s).padStart(2,'0');
+  if(s!==prevS){prevS=s;const u=$('su');u.classList.add('tick');setTimeout(()=>u.classList.remove('tick'),180)}
+}
+setInterval(clock,250);clock();
+size();requestAnimationFrame(loop);
+// gentle first-load demo bells (silent audio, visual only)
+if(!reduce)setTimeout(()=>{[[3,2],[1,5],[4,8],[2,11]].forEach(([r,c],i)=>setTimeout(()=>{if(!count()){ripple(r,c)}},i*350))},600);
+})();
+</script>
+</body>
+</html>
