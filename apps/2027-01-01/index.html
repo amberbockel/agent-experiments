@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gate Keeper: decide what your AI agent may do alone</title>
+<style>
+:root{
+  --paper:#f3f2ee; --ink:#12141a; --mute:#5d616b; --line:#d5d3cc; --card:#fbfaf8;
+  --go:#0d7a5f; --ask:#1f3bff; --never:#12141a;
+  --ease:cubic-bezier(.2,.9,.25,1.2);
+  --sans:"Helvetica Neue",Helvetica,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 var(--sans);color:var(--ink);background:var(--paper);min-height:100dvh;padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ask);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto}
+header{padding:48px 0 32px;display:grid;gap:24px;grid-template-columns:1fr;border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(2.25rem,7vw,4.5rem);line-height:1;letter-spacing:-.04em;font-weight:700;max-width:14ch}
+.lede{font-size:1.125rem;line-height:1.55;max-width:56ch}
+.lede b{font-weight:700}
+.who{color:var(--mute);font-size:.9375rem;max-width:60ch}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{min-height:44px;padding:0 20px;border:1.5px solid var(--ink);background:transparent;border-radius:999px;cursor:pointer;font-weight:600;transition:transform .2s var(--ease),background .15s,color .15s}
+.chip:hover{background:var(--ink);color:var(--paper)}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+main{display:grid;gap:32px;padding:32px 0 64px;grid-template-columns:1fr}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px}.out{position:sticky;top:24px;align-self:start}}
+h2{font-size:1.25rem;letter-spacing:-.01em;line-height:1.2;font-weight:700}
+.tally{margin:16px 0 24px}
+.bar{display:flex;height:16px;border-radius:2px;overflow:hidden;background:var(--line);gap:2px}
+.bar i{display:block;height:100%;transition:flex-grow .6s var(--ease);min-width:0}
+.bar .a{background:var(--go)}.bar .k{background:var(--ask)}.bar .n{background:var(--never)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.num{font-size:2.5rem;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.numl{font-size:.875rem;color:var(--mute);margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.rows{list-style:none;padding:0;border-top:1px solid var(--ink)}
+.row{border-bottom:1px solid var(--line);padding:16px 0;animation:in .4s both}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.name{font-weight:600;font-size:1.0625rem;line-height:1.3;flex:1 1 200px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:56px;padding:0 12px;font-size:.9375rem;font-weight:600;transition:background .2s,color .2s}
+.seg label+label span{border-left:1.5px solid var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--ask);outline-offset:-3px}
+.seg.lane input[value=alone]:checked+span{background:var(--go);color:#fff}
+.seg.lane input[value=ask]:checked+span{background:var(--ask);color:#fff}
+.seg.lane input[value=never]:checked+span{background:var(--never);color:#fff}
+.seg.rate input:checked+span{background:var(--ink);color:var(--paper)}
+.why{margin-top:8px;color:var(--mute);font-size:.9375rem;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.link{background:none;border:0;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:.9375rem}
+details summary{list-style:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;font-size:.9375rem}
+details summary::-webkit-details-marker{display:none}
+.rates{display:grid;gap:12px;margin:4px 0 8px}
+@media(min-width:560px){.rates{grid-template-columns:repeat(3,auto);justify-content:start;gap:16px 24px}}
+.rates fieldset{border:0;padding:0;min-width:0}
+.rates legend{font-size:.875rem;color:var(--mute);margin-bottom:4px;padding:0}
+.rates .seg span{min-width:48px;padding:0 8px;font-size:.875rem}
+.add{display:flex;gap:8px;margin-top:24px}
+.add input{flex:1;min-width:0;min-height:48px;padding:0 16px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card)}
+.btn{min-height:48px;padding:0 24px;border:0;border-radius:8px;background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer;transition:transform .2s var(--ease),background .15s}
+.btn:hover{background:var(--ask)}.btn:active{transform:scale(.96)}
+.out .card{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:24px;box-shadow:8px 8px 0 -0px rgba(31,59,255,.12)}
+pre{font:.8125rem/1.65 var(--mono);white-space:pre-wrap;word-break:break-word;margin:16px 0;max-height:52vh;overflow:auto;padding:16px;background:var(--paper);border-radius:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.alt:hover{background:var(--ink);color:var(--paper)}
+.btn.done{background:var(--go);color:#fff}
+.note{margin-top:16px;color:var(--mute);font-size:.875rem;max-width:56ch}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:.875rem;max-width:70ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Gate Keeper</h1>
+  <p class="lede"><b>Your AI agent either asks permission for everything or asks for none.</b> Sort its actions into do alone, ask first and never, and get a permissions block to paste into its instructions.</p>
+  <p class="who">For owners and ops leads handing real work (email, refunds, deploys, invoices) to an agent.</p>
+  <div class="presets" role="group" aria-label="Start from a set of actions">
+    <button class="chip" data-p="code" aria-pressed="true">Coding agent</button>
+    <button class="chip" data-p="inbox" aria-pressed="false">Inbox and support</button>
+    <button class="chip" data-p="books" aria-pressed="false">Books and payments</button>
+    <button class="chip" data-p="blank" aria-pressed="false">Start empty</button>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="h-act">
+    <h2 id="h-act">What the agent can do</h2>
+    <div class="tally" aria-live="polite">
+      <div class="bar" aria-hidden="true"><i class="a"></i><i class="k"></i><i class="n"></i></div>
+      <div class="nums">
+        <div><div class="num" id="nA">0</div><div class="numl"><span class="dot" style="background:var(--go)"></span>Alone</div></div>
+        <div><div class="num" id="nK">0</div><div class="numl"><span class="dot" style="background:var(--ask)"></span>Ask first</div></div>
+        <div><div class="num" id="nN">0</div><div class="numl"><span class="dot" style="background:var(--never)"></span>Never</div></div>
+      </div>
+    </div>
+    <ul class="rows" id="rows"></ul>
+    <form class="add" id="addf">
+      <label class="sr" for="newa">Add an action</label>
+      <input id="newa" placeholder="Add an action, e.g. Cancel a subscription" autocomplete="off" maxlength="80">
+      <button class="btn" type="submit">Add</button>
+    </form>
+  </section>
+  <aside class="out" aria-labelledby="h-out">
+    <div class="card">
+      <h2 id="h-out">Permissions block</h2>
+      <pre id="pol" tabindex="0"></pre>
+      <div class="acts">
+        <button class="btn" id="copy">Copy block</button>
+        <button class="btn alt" id="dl">Download .md</button>
+      </div>
+      <p class="note">Each action starts in the lane its ratings suggest: hard to undo, seen by outsiders, or costly pushes it toward ask first, and all three together means never. Tap a lane to overrule it. Everything stays in your browser.</p>
+    </div>
+  </aside>
+</main>
+<footer>Agents are moving from answering to acting, and nearly a third of new YC startups now pitch one. The open question for each is what it may do without asking. Built from that question, not from any one product.</footer>
+</div>
+<script>
+const P={
+code:[["Read files in the repo",0,0,0],["Run the test suite",0,0,0],["Edit files on a working branch",0,0,0],["Install a new dependency",1,0,0],["Call a paid API while testing",0,0,1],["Push to main",1,1,1],["Force push to a shared branch",2,1,0],["Deploy to production",1,2,1],["Run a migration on the production database",2,2,1],["Delete a cloud resource",2,1,2]],
+inbox:[["Read the shared inbox",0,0,0],["Draft a reply for review",0,0,0],["Tag and file tickets",0,1,0],["Send a reply to a known customer",2,2,0],["Offer a discount code",1,2,1],["Refund under $50",1,2,1],["Refund over $500",2,2,2],["Email the whole customer list",2,2,1],["Delete a customer record",2,1,1]],
+books:[["Read bank and invoice data",0,0,0],["Categorize transactions",0,1,0],["Draft an invoice",0,0,0],["Send an invoice to a client",1,2,0],["Pay a vendor under $200",2,1,1],["Pay a vendor over $2,000",2,2,2],["Change bank details on a vendor",2,2,2],["File a tax form",2,2,2],["Export data to your accountant",1,1,0]],
+blank:[]};
+const R=[["Easy","Hard","No"],["Just me","My team","Outsiders"],["$0","Some","A lot"]];
+const RL=["Undo","Who sees it","Spend"];
+const LN={alone:"Alone",ask:"Ask first",never:"Never"};
+let items=[],preset="code",id=0,copyT;
+const $=s=>document.querySelector(s);
+function suggest(r){const[u,w,m]=r;
+ const t=[];if(u==2)t.push("can't be undone");if(w==2)t.push("reaches people outside");if(m==2)t.push("costs real money");
+ if(u==2&&((w==2&&m>=1)||(m==2&&w>=1)))return["never",t.join(", ")+", and more than one of these compounds"];
+ if(t.length)return["ask",t.join(", ")];
+ if(u+w+m>=3)return["ask","several mild risks add up"];
+ return["alone",u+w+m==0?"safe, private and free":"low risk if it goes wrong"]}
+function load(p){preset=p;items=P[p].map(a=>({id:++id,n:a[0],r:[a[1],a[2],a[3]],o:null}));document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==p));save();render()}
+function save(){try{localStorage.setItem("gatekeeper1",JSON.stringify({items,preset,id}))}catch(e){}}
+function lane(it){return it.o||suggest(it.r)[0]}
+function seg(name,cls,opts,val,labels){return `<div class="seg ${cls}" role="radiogroup" aria-label="${name}">`+opts.map((o,i)=>`<label><input type="radio" name="${name}" value="${o}"${o==val?" checked":""}><span>${labels[i]}</span></label>`).join("")+`</div>`}
+function render(){
+ const ul=$("#rows");ul.innerHTML="";
+ if(!items.length)ul.innerHTML='<li class="row"><p class="name">No actions yet. Pick a starting set above or add your own below.</p></li>';
+ items.forEach((it,i)=>{const[s,why]=suggest(it.r),l=lane(it);
+  const li=document.createElement("li");li.className="row";li.style.animationDelay=Math.min(i*30,300)+"ms";li.dataset.id=it.id;
+  const nm="Lane for "+it.n;
+  li.innerHTML=`<div class="top"><span class="name"></span>${seg(nm,"lane",["alone","ask","never"],l,["Alone","Ask first","Never"])}</div>
+  <div class="why"><span>${it.o&&it.o!=s?`You chose ${LN[it.o]}; ratings suggest ${LN[s]}.`:`Suggested ${LN[s]}: ${why}.`}</span>${it.o&&it.o!=s?'<button class="link" data-a="reset">Use suggestion</button>':""}</div>
+  <details><summary>Rate it</summary><div class="rates">${RL.map((t,k)=>`<fieldset><legend>${t}</legend>${seg(t+" for "+it.n,"rate",[0,1,2],it.r[k],R[k])}</fieldset>`).join("")}</div><button class="link" data-a="del">Remove this action</button></details>`;
+  li.querySelector(".name").textContent=it.n;ul.appendChild(li)});
+ update(false)}
+const shown={A:0,K:0,N:0};
+function tick(el,key,to){const from=shown[key];shown[key]=to;if(from==to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to;return}
+ const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/400);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+function update(){
+ const c={alone:0,ask:0,never:0};items.forEach(i=>c[lane(i)]++);
+ tick($("#nA"),"A",c.alone);tick($("#nK"),"K",c.ask);tick($("#nN"),"N",c.never);
+ const b=document.querySelectorAll(".bar i");[c.alone,c.ask,c.never].forEach((v,i)=>b[i].style.flexGrow=v);
+ $("#pol").textContent=policy();save()}
+function policy(){
+ if(!items.length)return"Add actions to build your policy.";
+ const g=l=>items.filter(i=>lane(i)==l);
+ const sec=(t,h,l,withWhy)=>{const a=g(l);return a.length?`### ${t}\n${h}\n`+a.map(i=>`- ${i.n}`+(withWhy?` (${suggest(i.r)[1]})`:"")).join("\n")+"\n\n":""};
+ return `## Agent permissions\n\n`+sec("Do alone","Go ahead without asking.","alone",false)+sec("Ask first","Stop, say what you plan to do and why, and wait for a yes.","ask",true)+sec("Never","Do not do these, even if asked. Say no and suggest a person handle it.","never",true)+`When an action is not listed, treat it as Ask first.`}
+$("#rows").addEventListener("change",e=>{
+ const li=e.target.closest(".row");if(!li)return;const it=items.find(x=>x.id==li.dataset.id);if(!it)return;
+ const nm=e.target.name;
+ if(nm.startsWith("Lane for"))it.o=e.target.value;
+ else{const k=RL.findIndex(t=>nm.startsWith(t+" for"));it.r[k]=+e.target.value}
+ const open=li.querySelector("details").open,f=nm;
+ render();const nl=$(`.row[data-id="${it.id}"]`);if(open)nl.querySelector("details").open=true;
+ const back=[...nl.querySelectorAll("input")].find(x=>x.name==f&&x.checked);back&&back.focus()});
+$("#rows").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;
+ const li=b.closest(".row"),it=items.find(x=>x.id==li.dataset.id);
+ if(b.dataset.a=="reset"){it.o=null;render()}else{items=items.filter(x=>x!=it);render();$("#newa").focus()}});
+document.querySelector(".presets").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)load(c.dataset.p)});
+$("#addf").addEventListener("submit",e=>{e.preventDefault();const v=$("#newa").value.trim();if(!v)return;
+ items.push({id:++id,n:v,r:[1,1,1],o:null});$("#newa").value="";render();
+ const l=$("#rows").lastElementChild;l.querySelector("details").open=true;l.scrollIntoView({block:"nearest"})});
+$("#copy").addEventListener("click",async()=>{const b=$("#copy");
+ try{await navigator.clipboard.writeText($("#pol").textContent)}catch(e){const r=document.createRange();r.selectNodeContents($("#pol"));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}
+ b.textContent="Copied";b.classList.add("done");clearTimeout(copyT);copyT=setTimeout(()=>{b.textContent="Copy block";b.classList.remove("done")},1600)});
+$("#dl").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("#pol").textContent+"\n"],{type:"text/markdown"}));a.download="agent-permissions.md";a.click();URL.revokeObjectURL(a.href)});
+try{const s=JSON.parse(localStorage.getItem("gatekeeper1"));if(s&&Array.isArray(s.items)){items=s.items;preset=s.preset;id=s.id||items.length;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==preset));render()}else load("code")}catch(e){load("code")}
+</script>
+</body>
+</html>

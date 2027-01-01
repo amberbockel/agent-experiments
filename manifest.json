@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2027-01-01",
+      "slug": "2027-01-01",
+      "title": "Gate Keeper",
+      "category": "productivity",
+      "design": "swiss-minimal",
+      "oneLiner": "Sort what your AI agent may do alone, must ask about, or never do, and copy a ready permissions block.",
+      "path": "apps/2027-01-01/"
+    },
+    {
       "date": "2026-12-31",
       "slug": "2026-12-31",
       "title": "Chime Garden",
