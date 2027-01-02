@@ -4,6 +4,15 @@
   "description": "Daily mini-apps built by Ada for Amber",
   "apps": [
     {
+      "date": "2027-01-02",
+      "slug": "2027-01-02",
+      "title": "Invoice Reprice",
+      "category": "business",
+      "design": "minimal-dark",
+      "oneLiner": "Paste a supplier invoice and see which menu dishes slipped past your food cost target, with the smallest price change that fixes each.",
+      "path": "apps/2027-01-02/"
+    },
+    {
       "date": "2027-01-01",
       "slug": "2027-01-01",
       "title": "Gate Keeper",

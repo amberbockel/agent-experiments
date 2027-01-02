@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Invoice Reprice</title>
+<meta name="theme-color" content="#0d1118">
+<style>
+:root{
+  --bg:#0c1016;--panel:#141a23;--panel2:#1a222d;--line:#263140;
+  --ink:#e8edf3;--mute:#8f9db0;--dim:#66758a;
+  --amber:#ffb547;--amber-soft:rgba(255,181,71,.14);
+  --ok:#5fd3a6;--ok-soft:rgba(95,211,166,.13);--bad:#ff7a6b;--bad-soft:rgba(255,122,107,.14);
+  --ease:cubic-bezier(.34,1.56,.64,1);
+  --sans:"Avenir Next","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100dvh;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:radial-gradient(900px 500px at 85% -10%,rgba(255,181,71,.07),transparent 60%),var(--bg);line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto}
+header{padding:24px 0 32px;max-width:760px}
+.brand{font-size:14px;color:var(--mute);letter-spacing:.01em;margin-bottom:24px;display:flex;gap:8px;align-items:center}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 16px var(--amber)}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.08;letter-spacing:-.025em;font-weight:650;max-width:18ch}
+.lede{margin-top:16px;color:var(--mute);font-size:17px;line-height:1.6;max-width:60ch}
+.lede b{color:var(--ink);font-weight:550}
+.grid{display:grid;gap:24px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}.inputs{position:sticky;top:24px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 24px 48px -28px rgba(0,0,0,.6)}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:14px;margin-bottom:16px}
+.tab{flex:1;min-height:44px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:14px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+.tab[aria-selected=true]{background:var(--panel2);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+.hint{font-size:14px;color:var(--mute);margin-bottom:12px;line-height:1.55}
+textarea{width:100%;min-height:290px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:13px/1.7 var(--mono);padding:14px;transition:border-color .2s,box-shadow .2s}
+textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+button{font:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-size:14px;transition:transform .25s var(--ease),border-color .2s,background .2s}
+.btn:hover{border-color:var(--dim)}.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1b1300;font-weight:650}
+.btn.primary:hover{background:#ffc168}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.target{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.target label{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.target output{color:var(--ink);font-family:var(--mono)}
+input[type=range]{width:100%;height:44px;accent-color:var(--amber);background:transparent}
+.summary{display:grid;gap:12px;margin-bottom:24px}
+@media(min-width:560px){.summary{grid-template-columns:repeat(3,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.stat .n{font-size:34px;letter-spacing:-.02em;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .l{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.4}
+.stat.hot{background:linear-gradient(160deg,var(--amber-soft),var(--panel) 70%);border-color:rgba(255,181,71,.35)}
+.stat.hot .n{color:var(--amber)}
+h2{font-size:20px;letter-spacing:-.01em;font-weight:600;margin:0 0 12px}
+.changes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.chip{display:flex;gap:8px;align-items:baseline;padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+.chip.up{border-color:rgba(255,122,107,.4)}.chip.up em{color:var(--bad)}
+.chip.dn em{color:var(--ok)}
+.chip em{font-style:normal;font-family:var(--mono);font-size:13px}
+.warn{color:var(--amber);font-size:14px;margin-bottom:16px}
+.dish{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:12px;transition:border-color .25s}
+.dish.over{border-color:rgba(255,122,107,.35)}
+.dish.animate{animation:in .5s var(--ease) backwards}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.name{font-size:18px;font-weight:600}
+.sub{font-size:14px;color:var(--mute);margin-top:2px;max-width:56ch}
+.price{text-align:right;font-variant-numeric:tabular-nums}
+.price .old{color:var(--dim);text-decoration:line-through;font-size:14px;margin-right:8px}
+.price .new{font-size:26px;font-weight:650;letter-spacing:-.02em}
+.price .new.same{color:var(--ink)}.price .new.bump{color:var(--amber)}
+.meter{position:relative;height:10px;border-radius:99px;background:var(--bg);margin:18px 0 8px;overflow:visible}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.ghost{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--line)}
+.tick{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);border-radius:2px}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn2{background:var(--amber-soft);color:var(--amber)}
+.act{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.act label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.act input{width:20px;height:20px;accent-color:var(--amber)}
+.out{margin-top:24px}
+.out pre{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;font:13px/1.7 var(--mono);white-space:pre-wrap;color:var(--ink)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;background:var(--ink);color:#0c1016;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:600;transition:all .35s var(--ease);pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+footer{margin-top:48px;color:var(--dim);font-size:13px;max-width:62ch}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><i></i>Invoice Reprice</div>
+  <h1>Your supplier raised prices. Which dishes stopped making money?</h1>
+  <p class="lede">For restaurant owners and chefs who cost the menu once and never catch up. Paste this week's invoice and see <b>every dish it hurt</b>, and the smallest menu price that fixes it.</p>
+</header>
+
+<div class="grid">
+  <section class="inputs card" aria-label="Your numbers">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-inv" aria-selected="true" data-t="inv">New invoice</button>
+      <button class="tab" role="tab" id="t-old" aria-selected="false" data-t="old">Prices you costed at</button>
+      <button class="tab" role="tab" id="t-menu" aria-selected="false" data-t="menu">Menu</button>
+    </div>
+    <p class="hint" id="hint"></p>
+    <textarea id="ta" spellcheck="false" aria-labelledby="hint"></textarea>
+    <div class="target">
+      <label for="tg">Food cost you aim for <output id="tgo">30%</output></label>
+      <input type="range" id="tg" min="20" max="40" value="30">
+    </div>
+    <div class="row">
+      <button class="btn" id="sample">Reset to sample kitchen</button>
+      <button class="btn" id="commit">Save invoice prices as my new costing</button>
+    </div>
+  </section>
+
+  <section aria-live="polite" id="results"></section>
+</div>
+<footer>Works in your browser only. Nothing is uploaded. Quantities are per plate and must use the same unit as the price (price per lb means lb per plate; price per each means count).</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SAMPLE={
+old:`chicken thigh 3.60 /lb
+rice 0.90 /lb
+lemon 0.70 /each
+beef chuck 6.80 /lb
+butter 4.20 /lb
+flour 0.55 /lb
+egg 0.28 /each
+tomato 1.90 /lb
+mozzarella 5.10 /lb
+olive oil 7.50 /lb
+salmon 11.20 /lb
+potato 0.95 /lb
+cream 3.10 /pt`,
+inv:`Weekly protein and produce order
+chicken thigh  4.15/lb
+beef chuck  8.10/lb
+butter  5.40/lb
+egg  0.41 each
+salmon  12.80/lb
+olive oil  8.60/lb
+tomato  1.85/lb
+mozzarella  5.10/lb`,
+menu:`Lemon roast chicken | 19 | chicken thigh 1.3, rice 0.3, lemon 0.3, butter 0.1 | 60
+Braised short rib | 28 | beef chuck 0.9, potato 0.4, butter 0.15, cream 0.2 | 35
+Margherita pizza | 16 | flour 0.4, tomato 0.5, mozzarella 0.55, olive oil 0.06 | 80
+Pan-roasted salmon | 29 | salmon 0.6, potato 0.3, butter 0.1, lemon 0.2 | 40
+Egg tagliatelle | 17 | egg 4, flour 0.6, butter 0.3, cream 0.5 | 55`};
+const HINTS={
+inv:'Paste lines from your supplier invoice: item name, then the new price. Lines that are not prices are skipped.',
+old:'The prices your menu was last costed at, one per line. Only items that changed on the invoice matter.',
+menu:'One dish per line: name | menu price | ingredient qty per plate, … | plates sold per week (optional).'};
+const LS='invoice-reprice-v1';
+let state=load()||{...SAMPLE,target:30,tab:'inv'};
+function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+const $=s=>document.querySelector(s);
+const ta=$('#ta');
+const norm=s=>s.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const money=n=>'$'+n.toFixed(2);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function parsePrices(text){
+  const map={};
+  text.split('\n').forEach(l=>{
+    const m=l.trim().match(/^(.*?)[\s,:=$-]*\$?(\d+(?:\.\d+)?)\s*(?:\/\s*\w+|per\s+\w+|each|ea)?\s*$/i);
+    if(m){const n=norm(m[1]);if(n&&n.length>1)map[n]=parseFloat(m[2])}
+  });return map;
+}
+function parseMenu(text){
+  return text.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const p=l.split('|').map(s=>s.trim());
+    if(p.length<3)return null;
+    const price=parseFloat(p[1].replace('$',''));
+    if(!(price>0))return null;
+    const ings=p[2].split(',').map(s=>{
+      const m=s.trim().match(/^(.*?)\s*(\d+(?:\.\d+)?)$/);return m?{n:norm(m[1]),q:parseFloat(m[2])}:null}).filter(Boolean);
+    return{name:p[0],price,ings,sold:parseFloat(p[3])||0};
+  }).filter(Boolean);
+}
+function findKey(map,n){
+  if(n in map)return n;
+  return Object.keys(map).find(k=>k.includes(n)||n.includes(k));
+}
+function analyze(){
+  const oldP=parsePrices(state.old),inv=parsePrices(state.inv),dishes=parseMenu(state.menu);
+  const newP={...oldP};const changes=[];const unmatched=[];
+  Object.entries(inv).forEach(([n,v])=>{
+    const k=findKey(oldP,n);
+    if(k){if(Math.abs(v-oldP[k])>1e-9)changes.push({n:k,o:oldP[k],v,pct:(v-oldP[k])/oldP[k]*100});newP[k]=v}
+    else unmatched.push(n);
+  });
+  const t=state.target/100,missing=new Set();
+  const rows=dishes.map(d=>{
+    let oc=0,nc=0,drv=null;
+    d.ings.forEach(i=>{
+      const k=findKey(oldP,i.n);
+      if(!k){missing.add(i.n);return}
+      oc+=oldP[k]*i.q;nc+=newP[k]*i.q;
+      const dl=(newP[k]-oldP[k])*i.q;if(!drv||dl>drv.dl)drv={k,dl};
+    });
+    const need=nc/t,sug=Math.ceil(need*2-1e-9)/2;
+    const newPct=nc/d.price*100,oldPct=oc/d.price*100;
+    const over=newPct>state.target+0.05;
+    const price=over?Math.max(sug,d.price):d.price;
+    return{...d,oc,nc,oldPct,newPct,over,sug:price,bump:(price-d.price)/d.price*100,drv:drv&&drv.dl>0.005?drv:null,weekly:(nc-oc)*d.sold};
+  }).sort((a,b)=>(b.over-a.over)||(b.newPct-b.oldPct)-(a.newPct-a.oldPct));
+  return{changes,unmatched,missing:[...missing],rows,newP};
+}
+
+function countTo(el,to,fmt){
+  if(reduce){el.textContent=fmt(to);return}
+  const s=performance.now(),d=900;
+  (function f(t){const p=Math.min(1,(t-s)/d),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(f)})(s);
+}
+const sel=new Set();let first=true;
+function render(){
+  const a=analyze(),R=$('#results');
+  if(!a.rows.length){R.innerHTML='<div class="card empty">Add at least one dish on the Menu tab, like <code>Soup | 9 | stock 1, carrot 0.5 | 30</code>.</div>';return}
+  const over=a.rows.filter(r=>r.over);
+  const weekly=a.rows.reduce((s,r)=>s+r.weekly,0);
+  const recover=over.reduce((s,r)=>s+(r.sug-r.price)*r.sold,0);
+  over.forEach(r=>{if(!sel.has(r.name)&&!r._seen)sel.add(r.name)});
+  const chips=a.changes.sort((x,y)=>y.pct-x.pct).map(c=>`<span class="chip ${c.pct>0?'up':'dn'}">${esc(c.n)}<em>${c.pct>0?'+':''}${c.pct.toFixed(1)}%</em></span>`).join('');
+  let h=`<div class="summary">
+   <div class="stat hot"><div class="n" data-c="${over.length}" data-f="int">0</div><div class="l">${over.length===1?'dish is':'dishes are'} now over your ${state.target}% food cost target</div></div>
+   <div class="stat"><div class="n" data-c="${weekly}" data-f="money">$0</div><div class="l">more you pay per week for the same plates sold</div></div>
+   <div class="stat"><div class="n" data-c="${recover}" data-f="money">$0</div><div class="l">per week won back if you accept every price below</div></div></div>`;
+  h+=`<h2>What moved on this invoice</h2><div class="changes">${chips||'<span class="hint">No prices changed. Paste an invoice on the left.</span>'}</div>`;
+  if(a.unmatched.length)h+=`<p class="warn">Not on your costing list, so skipped: ${a.unmatched.map(esc).join(', ')}. Add them to Prices you costed at.</p>`;
+  if(a.missing.length)h+=`<p class="warn">Dishes use items with no price, counted as $0: ${a.missing.map(esc).join(', ')}.</p>`;
+  h+=`<h2>Dishes, worst first</h2>`;
+  a.rows.forEach((r,i)=>{
+    const max=Math.max(60,r.newPct*1.1);
+    const on=sel.has(r.name);
+    const steep=r.bump>8;
+    h+=`<article class="dish ${r.over?'over':''} ${first?'animate':''}" style="animation-delay:${i*60}ms">
+     <div class="top"><div><div class="name">${esc(r.name)}</div>
+      <div class="sub">${r.drv?`Biggest driver: ${esc(r.drv.k)} (+${money(r.drv.dl)} per plate).`:'Not affected by this invoice.'}</div></div>
+      <div class="price">${r.over&&on&&r.sug>r.price?`<span class="old">${money(r.price)}</span><span class="new bump">${money(r.sug)}</span>`:`<span class="new same">${money(r.price)}</span>`}</div></div>
+     <div class="meter" role="img" aria-label="Food cost ${r.newPct.toFixed(1)} percent, target ${state.target} percent">
+      <div class="ghost" style="width:${r.oldPct/max*100}%"></div>
+      <div class="fill" style="width:0;background:${r.over?'var(--bad)':'var(--ok)'}" data-w="${r.newPct/max*100}"></div>
+      <div class="tick" style="left:${state.target/max*100}%"></div></div>
+     <div class="meta"><span>Food cost <b>${r.oldPct.toFixed(1)}%</b> to <b>${r.newPct.toFixed(1)}%</b> (line = ${state.target}%)</span>
+      <span>Plate cost <b>${money(r.oc)}</b> to <b>${money(r.nc)}</b></span>
+      ${r.over?'<span class="pill bad">Over target</span>':r.newPct>r.oldPct+0.05?'<span class="pill warn2">Slipping, still fine</span>':'<span class="pill ok">Healthy</span>'}</div>
+     ${r.over?`<div class="act"><label><input type="checkbox" data-n="${esc(r.name)}" ${on?'checked':''}> Raise to ${money(r.sug)} (${r.bump>=0?'+':''}${r.bump.toFixed(1)}%)</label>
+       ${steep?'<span class="pill warn2">Steep jump: consider trimming the portion instead</span>':''}
+       ${r.sold?`<span style="color:var(--mute)">Wins back ${money((r.sug-r.price)*r.sold)} per week</span>`:''}</div>`:''}
+    </article>`;
+  });
+  const lines=a.rows.map(r=>{const on=r.over&&sel.has(r.name)&&r.sug>r.price;return `${r.name}: ${on?`${money(r.price)} -> ${money(r.sug)}`:money(r.price)}`});
+  h+=`<div class="out card"><h2>Updated menu prices</h2><pre id="menuOut">${esc(lines.join('\n'))}</pre>
+   <div class="row"><button class="btn primary" id="copy">Copy price list</button></div></div>`;
+  R.innerHTML=h;
+  R.querySelectorAll('[data-c]').forEach(el=>{const f=el.dataset.f==='int'?v=>Math.round(v)+'':v=>'$'+Math.round(v).toLocaleString();countTo(el,+el.dataset.c,f)});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>R.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%')));
+  R.querySelectorAll('[data-n]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.n):sel.delete(c.dataset.n);first=false;render()});
+  $('#copy').onclick=()=>{const t=$('#menuOut').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Price list copied'),()=>{const r=document.createRange();r.selectNodeContents($('#menuOut'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Selected. Press copy')})};
+  first=false;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000)}
+function showTab(t){
+  state.tab=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  ta.value=state[t];$('#hint').textContent=HINTS[t];ta.setAttribute('aria-label',t);
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{showTab(b.dataset.t)});
+let dt;ta.oninput=()=>{state[state.tab]=ta.value;save();clearTimeout(dt);dt=setTimeout(()=>{first=false;render()},250)};
+$('#tg').value=state.target;$('#tgo').textContent=state.target+'%';
+$('#tg').oninput=e=>{state.target=+e.target.value;$('#tgo').textContent=state.target+'%';save();sel.clear();first=false;render()};
+$('#sample').onclick=()=>{Object.assign(state,SAMPLE,{target:30});sel.clear();$('#tg').value=30;$('#tgo').textContent='30%';showTab(state.tab);save();first=true;render();toast('Sample kitchen loaded')};
+$('#commit').onclick=()=>{
+  const a=analyze();
+  state.old=Object.entries(a.newP).map(([k,v])=>`${k} ${v.toFixed(2)}`).join('\n');state.inv='';
+  save();showTab('old');first=false;render();toast('Costing updated. Paste next invoice any time')};
+showTab(state.tab||'inv');render();
+</script>
+</body>
+</html>
